@@ -53,7 +53,11 @@
     - Fixed during the check:
       - **The bottom showed RE2 while the top focused PokeDaisy at launch.** The display arrives after the first frame, and the dual-screen grid was a separate call site, so it was rebuilt and focus passed through RE2. Now there is one grid at one position for every layout, and focusing a card in code also selects it. A regression test covers this.
       - **Coming back from the browser reset the bottom screen.** `SecondScreen` (scroll, screenshot, details mode) is now kept across stop and start for the same display.
-- [ ] 5.2 API 29 emulator: single-screen layouts with the screenshot strip. Then add a secondary display (Extended controls → Displays, or `adb emu` display commands) while Twinstall runs, and confirm the live switch both ways keeps the focused app. Take screenshots.
+- [x] 5.2 API 29 emulator: single-screen layouts with the screenshot strip. Then add a secondary display (Extended controls → Displays, or `adb emu` display commands) while Twinstall runs, and confirm the live switch both ways keeps the focused app. Take screenshots.
+  - 2026-12-11, `Pixel_4` (API 29): passed, with no crashes.
+    - **One screen:** in the details page, the screenshot strip takes focus with a border, and D-pad right paged Duo Launcher to 2/4.
+    - **Adding a display:** with Duo Launcher focused, `settings put global overlay_display_devices 1280x960/320` added a presentation display while the app ran. The top switched to the full-width grid with the second-screen hint, and the overlay showed Duo Launcher's details.
+    - **Removing it:** `settings delete global overlay_display_devices` switched back to the one-pane grid with Duo Launcher still focused.
 
 ## 6. Docs
 
