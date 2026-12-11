@@ -1,12 +1,12 @@
 # Twinstall
 
-A curated downloader and installer for games and apps recompiled for the **Retroid Pocket Duo** (Android 15 / API 35), especially titles that use its second screen (e.g. PokeDaisy). Unlike Obtainium (generic source tracker) or GAFT (a link list for the AYN Thor), Twinstall browses a curated catalog and installs and updates the APKs itself.
+A curated downloader and installer for games and apps recompiled for the **Retroid Pocket Duo** (Android 16 / API 36), especially titles that use its second screen (e.g. PokeDaisy). Unlike Obtainium (generic source tracker) or GAFT (a link list for the AYN Thor), Twinstall browses a curated catalog and installs and updates the APKs itself.
 
 The living roadmap and architecture are in `docs/PROJECT_PLAN.md`. Read it before starting a new change.
 
 ## Stack
 - Kotlin + Jetpack Compose, Gradle Kotlin DSL with a version catalog (`gradle/libs.versions.toml`)
-- minSdk 29, targetSdk 35
+- minSdk 29, targetSdk 36
 - OkHttp + kotlinx.serialization (network/JSON), Room (local state), WorkManager (background checks)
 - Package: `io.github.poudigne.twinstall`
 
@@ -45,5 +45,5 @@ openspec validate --all
 - CI: `.github/workflows/ci.yml` (JDK 25, same as the Android Studio JBR). Claude opens PRs but never merges them.
 
 ## Build notes
-- `compileSdk` is 37.2 because current AndroidX/Compose libraries require it. `targetSdk` stays **35** on purpose (the Duo runs Android 15). `OldTargetApi` is suppressed in `app/lint.xml`.
+- `compileSdk` is 37.2 because current AndroidX/Compose libraries require it. `targetSdk` stays **36** on purpose (the Duo runs Android 16). `OldTargetApi` is suppressed in `app/lint.xml`.
 - AGP 9 has built-in Kotlin support, so there is no `org.jetbrains.kotlin.android` plugin. Only the Compose compiler plugin is applied.

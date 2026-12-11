@@ -20,7 +20,7 @@ The repo has only `CLAUDE.md`, `docs/PROJECT_PLAN.md` and `openspec/`. It has no
 ## Decisions
 
 ### Toolchain: Android Studio on the dev machine
-Install Android Studio (`winget install Google.AndroidStudio`). It bundles a JDK (JBR 17+), the SDK manager and the emulator. Milestone 4 needs the emulator's simulated secondary display. Set `JAVA_HOME` to the bundled JBR and `ANDROID_HOME` to `%LOCALAPPDATA%\Android\Sdk`, then install platform 35 and build-tools.
+Install Android Studio (`winget install Google.AndroidStudio`). It bundles a JDK (JBR 17+), the SDK manager and the emulator. Milestone 4 needs the emulator's simulated secondary display. Set `JAVA_HOME` to the bundled JBR and `ANDROID_HOME` to `%LOCALAPPDATA%\Android\Sdk`, then install build-tools and the API 36 emulator image (AGP installs the compile platform itself).
 - *Alternative:* Temurin JDK 17 plus the command-line SDK tools only. Lighter, but we'd still need the emulator, and it means more manual PATH setup.
 
 ### Build: Gradle Kotlin DSL, version catalog, single module
@@ -28,7 +28,7 @@ Install Android Studio (`winget install Google.AndroidStudio`). It bundles a JDK
 - All plugin and library versions go in `gradle/libs.versions.toml`, with no inline versions.
 - Use the latest stable AGP, Kotlin (with the Compose compiler Gradle plugin `org.jetbrains.kotlin.plugin.compose`), and Compose BOM at implementation time. Check them against the official release notes, and record the chosen versions in the catalog only.
 - Bytecode target 17 via `compileOptions`, with no JVM toolchain. Gradle runs on Android Studio's bundled JBR (JDK 25, found at implementation time), and CI uses Temurin 25 to match.
-- `compileSdk` 37.2 (`release(37) { minorApiLevel = 2 }`), because current AndroidX/Compose require at least 37.1. `targetSdk` stays 35 as the spec requires. AGP auto-installs the platform.
+- `compileSdk` 37.2 (`release(37) { minorApiLevel = 2 }`), because current AndroidX/Compose require at least 37.1. `targetSdk` is 36 as the spec requires, matching the Duo (Android 16). AGP auto-installs the platform.
 - AGP 9 has built-in Kotlin, so only the Compose compiler plugin is applied.
 - The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/*`) is committed. We generate it once with a downloaded Gradle distribution, run from a scratch directory outside the repo, and `distributionSha256Sum` pins the wrapper's download.
 - *Alternative:* Android Studio's "New Project" wizard. Faster, but it adds template noise (example instrumented tests, unused themes) and isn't reproducible from the CLI.

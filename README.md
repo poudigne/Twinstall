@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/poudigne/Twinstall/actions/workflows/ci.yml/badge.svg)](https://github.com/poudigne/Twinstall/actions/workflows/ci.yml)
 
-A curated downloader and installer for games and apps recompiled for the **Retroid Pocket Duo** (Android 15), with a focus on titles that use its second screen.
+A curated downloader and installer for games and apps recompiled for the **Retroid Pocket Duo** (Android 16), with a focus on titles that use its second screen.
 
 Think [Obtainium](https://github.com/ImranR98/Obtainium), but with a curated catalog, built for a dual-screen handheld and a controller.
 

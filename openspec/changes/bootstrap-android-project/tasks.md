@@ -23,9 +23,10 @@
 - [x] 4.2 Implement `HomeScreen`, showing "Twinstall", the version label from `BuildConfig.VERSION_NAME`, and one element that takes focus at launch with a visible focus border. Put version-label formatting in a pure function. Verify that `./gradlew assembleDebug` succeeds.
 - [x] 4.3 Add a JUnit test for the version-label function. Verify that `./gradlew testDebugUnitTest` passes and that a deliberately broken assertion makes it fail (then revert).
 - [x] 4.4 Run `./gradlew lint` and fix or justify every error. Verify that lint exits 0 and its report shows 0 errors.
-- [ ] 4.5 On-device/emulator check: install on an API 35 emulator (and the Duo if connected) with `adb install -r`. Confirm the launcher shows "Twinstall", the version is visible, the D-pad shows focus without touch, and B/Back exits. If B doesn't exit on the Duo, add an explicit key mapping and re-check. Also install on an API 29 emulator to confirm minSdk.
-  - 2026-12-10, Duo (Android 16 / API 36, build `sun`): passed. Installed with `adb install -r`. Label "Twinstall" and "Version 0.1.0" are visible on the top screen, the D-pad shows the focus border with no touch, and the physical B button exits to the launcher, so no extra key mapping is needed.
-  - Still open: the API 35 and API 29 emulator runs. They are blocked because SVM is off in the BIOS, so the emulator has no hardware acceleration.
+- [ ] 4.5 On-device/emulator check: install on an API 36 emulator (and the Duo if connected) with `adb install -r`. Confirm the launcher shows "Twinstall", the version is visible, the D-pad shows focus without touch, and B/Back exits. If B doesn't exit on the Duo, add an explicit key mapping and re-check. Also install on an API 29 emulator to confirm minSdk.
+  - 2026-12-10, Duo (Android 16 / API 36, build `sun`): passed. Installed with `adb install -r`. Label "Twinstall" and "Version 0.1.0" are visible on the top screen, the D-pad shows the focus border with no touch, and the physical B button exits to the launcher, so no extra key mapping is needed. Re-checked after the targetSdk 36 bump (predictive back on by default): same result, and B still exits.
+  - Still open: the API 36 and API 29 emulator runs. They are blocked because SVM is off in the BIOS, so the emulator has no hardware acceleration.
+- [x] 4.6 Raise `targetSdk` from 35 to 36, because the Duo runs Android 16, and update the spec, design, proposal, `openspec/config.yaml`, `CLAUDE.md`, `README.md` and `docs/PROJECT_PLAN.md` to match. Verify that `./gradlew assembleDebug lint testDebugUnitTest` passes, lint reports no issues (`OldTargetApi` stays suppressed because compileSdk is 37), and the Duo check in 4.5 still passes.
 
 ## 5. Continuous integration
 
@@ -36,7 +37,8 @@
 
 ## 6. Documentation
 
-- [ ] 6.1 Add `README.md` (what Twinstall is, status, how to build, link to `docs/PROJECT_PLAN.md`) and replace the `CLAUDE.md` "Commands" section with the real commands. Verify that every documented command runs as written.
+- [x] 6.1 Add `README.md` (what Twinstall is, status, how to build, link to `docs/PROJECT_PLAN.md`) and replace the `CLAUDE.md` "Commands" section with the real commands. Verify that every documented command runs as written.
+  - 2026-12-10: ran every command in the README and `CLAUDE.md` (the CI command, then `assembleDebug`, `testDebugUnitTest`, `lint` and `adb install -r` one at a time, plus `openspec validate --all`). All passed.
 - [x] 6.2 Mark Milestone 1 as in review in `docs/PROJECT_PLAN.md`, and confirm `openspec validate bootstrap-android-project --strict` passes.
 
 ## Workflow follow-up
