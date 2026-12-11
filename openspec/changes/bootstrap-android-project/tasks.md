@@ -24,6 +24,8 @@
 - [x] 4.3 Add a JUnit test for the version-label function. Verify that `./gradlew testDebugUnitTest` passes and that a deliberately broken assertion makes it fail (then revert).
 - [x] 4.4 Run `./gradlew lint` and fix or justify every error. Verify that lint exits 0 and its report shows 0 errors.
 - [ ] 4.5 On-device/emulator check: install on an API 35 emulator (and the Duo if connected) with `adb install -r`. Confirm the launcher shows "Twinstall", the version is visible, the D-pad shows focus without touch, and B/Back exits. If B doesn't exit on the Duo, add an explicit key mapping and re-check. Also install on an API 29 emulator to confirm minSdk.
+  - 2026-12-10, Duo (Android 16 / API 36, build `sun`): passed. Installed with `adb install -r`. Label "Twinstall" and "Version 0.1.0" are visible on the top screen, the D-pad shows the focus border with no touch, and the physical B button exits to the launcher, so no extra key mapping is needed.
+  - Still open: the API 35 and API 29 emulator runs. They are blocked because SVM is off in the BIOS, so the emulator has no hardware acceleration.
 
 ## 5. Continuous integration
 
