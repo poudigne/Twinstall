@@ -43,6 +43,9 @@ import io.github.poudigne.twinstall.R
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.catalog.DualScreen
 
+/** Height reserved for the dual-screen badge (taller than the badge itself). */
+private val BadgeSlotHeight = 28.dp
+
 /** Tile colors for the letter placeholder, picked from the app id so they stay stable. */
 private val PlaceholderColors = listOf(
     Color(0xFF4A3F7A), Color(0xFF2F5D57), Color(0xFF6B3E4E), Color(0xFF3D5578), Color(0xFF6A5A2E),
@@ -126,11 +129,14 @@ fun AppCard(app: CatalogApp, onFocused: () -> Unit, onClick: () -> Unit, modifie
             text = app.name,
             style = MaterialTheme.typography.titleSmall,
             textAlign = TextAlign.Center,
+            // Always reserve two lines, so one- and two-line names give cards the same height.
+            minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(),
         )
-        Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+        // Fixed slot for the badge, present or not, so every card has the same height.
+        Box(Modifier.height(BadgeSlotHeight), contentAlignment = Alignment.Center) {
             DualScreenBadge(app.dualScreen)
         }
     }

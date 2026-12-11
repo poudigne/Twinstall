@@ -1,6 +1,11 @@
 package io.github.poudigne.twinstall.ui.browse
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.test.assertIsDisplayed
@@ -43,6 +48,27 @@ class AppCardAndDetailsTest {
 
         compose.runOnIdle { focus.requestFocus() }
         compose.onNodeWithTag("card-melonds").assertIsFocused()
+    }
+
+    @Test
+    fun cardsHaveTheSameHeightWithOrWithoutBadgeAndLongName() {
+        val plain = TestApps.app("plain", io.github.poudigne.twinstall.catalog.Category.GAME, name = "Short")
+        val long = TestApps.app(
+            "long", io.github.poudigne.twinstall.catalog.Category.GAME,
+            name = "A rather long app name that wraps onto two lines",
+            dualScreen = io.github.poudigne.twinstall.catalog.DualScreen.NATIVE,
+        )
+        compose.setContent {
+            TwinstallTheme {
+                Row(Modifier.width(300.dp)) {
+                    AppCard(plain, onFocused = {}, onClick = {}, modifier = Modifier.width(140.dp))
+                    AppCard(long, onFocused = {}, onClick = {}, modifier = Modifier.width(140.dp))
+                }
+            }
+        }
+        val plainHeight = compose.onNodeWithTag("card-plain").getUnclippedBoundsInRoot().height
+        val longHeight = compose.onNodeWithTag("card-long").getUnclippedBoundsInRoot().height
+        assertEquals(plainHeight, longHeight)
     }
 
     @Test
