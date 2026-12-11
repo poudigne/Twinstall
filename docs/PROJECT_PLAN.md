@@ -113,7 +113,7 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 | 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback. Move the self-contained `AppDetailsPane` from Milestone 3 to the bottom display | ✅ Done ([PR #5](https://github.com/poudigne/Twinstall/pull/5), archived 2026-12-11) |
 | 5 | `release-resolution-and-install` | GitHub release lookup, asset matching, download with progress, PackageInstaller install | ✅ Done ([PR #6](https://github.com/poudigne/Twinstall/pull/6), archived 2026-12-11) |
 | 6 | `installed-tracking-and-updates` | Room tracking, version compare (installed `versionName` and release tags differ per app, e.g. Azahar `2127.1-vanilla` vs tag `2127.1`: expect per-app quirks, possibly a catalog field to map them), "Update available" badges, Installed tab; uninstall from Twinstall (Android's confirmation, `REQUEST_DELETE_PACKAGES`), also offered when an update fails because the installed copy has a different signature | ✅ Done ([PR #8](https://github.com/poudigne/Twinstall/pull/8), archived 2026-12-11) |
-| 7 | `background-update-notifications` | WorkManager periodic check + notifications; settings for interval and token | ☐ |
+| 7 | `background-update-notifications` | WorkManager periodic check + notifications; settings for interval and token | ✅ Done ([PR #9](https://github.com/poudigne/Twinstall/pull/9), archived 2026-12-11) |
 | 8 | `release-v1` | App signing; Twinstall publishes its own APK on GitHub Releases and updates itself through its own catalog entry | ☐ |
 
 ### After v1

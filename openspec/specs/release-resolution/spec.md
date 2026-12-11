@@ -22,7 +22,7 @@ For a catalog app, Twinstall SHALL determine its latest version and APK URL from
 - **THEN** the newest prerelease is used
 
 ### Requirement: Limit requests to sources
-Twinstall SHALL resolve an app only when its release information is needed: its details are shown, it is installed or updated, or it is installed and Twinstall launches or returns to the foreground (to find updates). It SHALL reuse a result for at least 30 minutes, and SHALL send conditional requests (ETag) to GitHub, so browsing does not exhaust GitHub's anonymous rate limit.
+Twinstall SHALL resolve an app only when its release information is needed: its details are shown, it is installed or updated, it is installed and Twinstall launches or returns to the foreground, or a background update check runs. It SHALL reuse a result for at least 30 minutes, and SHALL send conditional requests (ETag) to GitHub, so browsing does not exhaust GitHub's rate limit. When the user has set a GitHub token, requests to GitHub SHALL send it.
 
 #### Scenario: Browse back and forth
 - **WHEN** the user moves away from an app and back within 30 minutes
@@ -35,6 +35,10 @@ Twinstall SHALL resolve an app only when its release information is needed: its 
 #### Scenario: Launch checks only installed apps
 - **WHEN** Twinstall launches with 4 of 11 catalog apps installed and an empty cache
 - **THEN** it looks up those 4 apps (plus the focused one) and no others
+
+#### Scenario: Token raises the limit
+- **WHEN** a GitHub token is set in Settings and Twinstall looks up a GitHub release
+- **THEN** the request is authenticated with that token
 
 ### Requirement: Resolution failures are explained
 When resolution fails, the details SHALL say why in plain words (no network, source unreachable, no matching APK, page changed), and the primary action SHALL be unavailable until a later resolution succeeds.
