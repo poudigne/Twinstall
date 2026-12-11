@@ -57,7 +57,7 @@ python catalog/tools/check_sources.py --only <id>            # resolves the live
 | D-pad | Move through the grid (the details follow the focused app) |
 | L1 / R1 | Previous / next category |
 | Y | Search |
-| Select | More options for the focused app (Uninstall) |
+| Select | More options for the focused app (Open without updating, Skip this version, Uninstall) |
 | Right stick | Scroll the details (faster with more tilt) |
 | L2 / R2 | Previous / next screenshot |
 | X | Open the app's homepage |
@@ -86,6 +86,12 @@ How Twinstall decides there's an update:
 - **Apps installed elsewhere** (e.g. by Obtainium): their version name is compared with the latest tag, leniently: numbers in order, alpha < beta < rc < release, other suffixes ignored. A catalog entry can add `versionNamePattern` for an app this still gets wrong.
 
 Every app has one channel ("stable") for now; tracking is ready for more (nightly, beta) later.
+
+### More options (Select)
+
+A always updates an app that has an update. Press **Select** for the rest:
+- **Open without updating** starts the installed copy as it is.
+- **Skip vX** hides that release: no update mark, no count, A opens the app. The next release is offered again, and **Offer vX again** undoes the skip.
 
 ### Uninstalling
 

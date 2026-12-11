@@ -40,4 +40,4 @@ When an install fails, Twinstall SHALL say why in plain words and keep the app's
 
 #### Scenario: Signature conflict
 - **WHEN** an app installed from another source is updated and Android rejects the update because the signatures differ
-- **THEN** Twinstall says that the installed copy comes from a different source and must be uninstalled first, and pressing Select opens the menu with Uninstall focused
+- **THEN** Twinstall says that the installed copy comes from a different source and must be uninstalled first, and pressing Select opens the menu with Uninstall focused (even when other actions are listed above it)

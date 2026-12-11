@@ -49,6 +49,9 @@
     <string name="legend_screenshots">Screenshots</string>
     <string name="legend_homepage">Homepage</string>
     <string name="legend_more">More</string>
+    <string name="menu_open">Open without updating</string>
+    <string name="menu_skip_update">Skip %1$s</string>
+    <string name="menu_unskip_update">Offer %1$s again</string>
     <string name="menu_uninstall">Uninstall</string>
     <string name="menu_close">Close</string>
 

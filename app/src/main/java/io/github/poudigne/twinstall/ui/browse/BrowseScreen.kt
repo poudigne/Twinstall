@@ -88,6 +88,12 @@ interface BrowseActions {
 
     /** Asks Android to uninstall [app]; Android confirms (app-menu spec). */
     fun uninstall(app: CatalogApp)
+
+    /** Launches [app] as it is, even with an update available (app-menu spec, "Open"). */
+    fun openApp(app: CatalogApp)
+
+    /** Skips [app]'s latest release, or offers it again (app-tracking spec, "Skip this version"). */
+    fun skipUpdate(app: CatalogApp, skip: Boolean)
 }
 
 /**
@@ -311,16 +317,22 @@ fun BrowseScreen(
             // The "More options" menu, over whichever layout is shown.
             val menuApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == menu.openFor }
             if (menuApp != null) {
+                val menuItems = menuActions(menuApp, state)
                 AppMenuDialog(
                     app = menuApp,
-                    actions = menuActions(menuApp, state),
+                    actions = menuItems,
+                    initialFocus = initialMenuAction(menuApp, state, menuItems),
                     onChoose = { action ->
                         menu.openFor = null
                         when (action) {
+                            MenuAction.OPEN -> actions.openApp(menuApp)
+                            MenuAction.SKIP_UPDATE -> actions.skipUpdate(menuApp, true)
+                            MenuAction.UNSKIP_UPDATE -> actions.skipUpdate(menuApp, false)
                             MenuAction.UNINSTALL -> actions.uninstall(menuApp)
                         }
                     },
                     onDismiss = { menu.openFor = null },
+                    latestTag = state.latestTag(menuApp),
                 )
             }
 
