@@ -27,6 +27,7 @@ import io.github.poudigne.twinstall.R
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.ui.browse.AppDetailsPane
 import io.github.poudigne.twinstall.ui.browse.BrowseUiState
+import io.github.poudigne.twinstall.ui.browse.menuActions
 
 /**
  * What the second display shows (dual-screen spec): the selected app's details with their
@@ -39,6 +40,7 @@ fun SecondScreenDetails(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
     onPrimaryAction: (CatalogApp) -> Unit = {},
+    onMore: ((CatalogApp) -> Unit)? = null,
 ) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(
@@ -62,6 +64,7 @@ fun SecondScreenDetails(
                     action = state.actionFor(app),
                     download = state.downloads[app.id],
                     onAction = { onPrimaryAction(app) },
+                    onMore = onMore?.let { open -> { open(app) } }?.takeIf { menuActions(app, state).isNotEmpty() },
                     screenshotHeight = 220.dp,
                     modifier = Modifier.fillMaxSize(),
                 )

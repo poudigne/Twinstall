@@ -16,10 +16,11 @@
 
 ## 3. UI
 
-- [ ] 3.1 `UpdateMark` (up arrow in a filled circle, primary color), shown instead of the installed mark when an update is available, sharing `InstalledBadgePlacement`. Capture both placements with both marks on the Duo and let the user pick one placement; then remove the switch. Verify with a Robolectric test: update mark vs installed mark, and equal heights.
-- [ ] 3.2 Installed tab: `BrowseCategory.INSTALLED` after ALL, `filterApps` with installed apps and updates first, "Installed · N" label, empty message. Verify with unit tests for filtering and order, and a Robolectric test for R1 from All, the label, and L1/R1 wrapping.
-- [ ] 3.3 Select menu: root key handling for `Key.ButtonSelect`, the menu dialog (D-pad and A, first row focused, B closes), the "Select More" legend (dimmed without actions), and a "More" touch button in the details. Verify with Robolectric tests: it opens for an installed app with Uninstall focused, B closes it with focus back on the card, Select does nothing for an app that isn't installed, and the legend.
-- [ ] 3.4 Uninstall: `REQUEST_DELETE_PACKAGES` in the manifest, `ACTION_DELETE` from the menu, and the signature-conflict message pointing to Select → Uninstall. Verify with a Robolectric test that choosing Uninstall starts `ACTION_DELETE` for the package, and that the conflict text names Select.
+- [x] 3.1 `UpdateMark` (up arrow in a filled circle, primary color), shown instead of the installed mark when an update is available, sharing `InstalledBadgePlacement`. Capture both placements with both marks on the Duo and let the user pick one placement; then remove the switch. Verify with a Robolectric test: update mark vs installed mark, and equal heights. Done: the update mark and the Robolectric test. Both placements are captured on the Duo in 4.1; the pick was deferred because the user was away (task 3.5).
+- [x] 3.2 Installed tab: `BrowseCategory.INSTALLED` after ALL, `filterApps` with installed apps and updates first, "Installed · N" label, empty message. Verify with unit tests for filtering and order, and a Robolectric test for R1 from All, the label, and L1/R1 wrapping.
+- [x] 3.3 Select menu: root key handling for `Key.ButtonSelect`, the menu dialog (D-pad and A, first row focused, B closes), the "Select More" legend (dimmed without actions), and a "More" touch button in the details. Verify with Robolectric tests: it opens for an installed app with Uninstall focused, B closes it with focus back on the card, Select does nothing for an app that isn't installed, and the legend.
+- [x] 3.4 Uninstall: `REQUEST_DELETE_PACKAGES` in the manifest, `ACTION_DELETE` from the menu, and the signature-conflict message pointing to Select → Uninstall. Verify with a Robolectric test that choosing Uninstall starts `ACTION_DELETE` for the package, and that the conflict text names Select.
+- [ ] 3.5 The user picks the mark placement from the Duo captures, then remove the `InstalledBadgePlacement` switch (it stays on BESIDE_CHIP until then).
 
 ## 4. Devices (Duo)
 

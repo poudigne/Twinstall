@@ -14,6 +14,8 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -43,6 +45,7 @@ class BrowseScreenTest {
 
     private val opened = mutableListOf<String>()
     private val primaryActions = mutableListOf<String>()
+    private val uninstalled = mutableListOf<String>()
     private val catalogState = MutableStateFlow(CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE))
 
     private var installed = emptyMap<String, io.github.poudigne.twinstall.apps.InstalledApp>()
@@ -82,6 +85,9 @@ class BrowseScreenTest {
             }
             override fun runPrimaryAction(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
                 primaryActions += app.id
+            }
+            override fun uninstall(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
+                uninstalled += app.id
             }
         }
         compose.setContent {
@@ -223,6 +229,53 @@ class BrowseScreenTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("action-melonds", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun installedTabCountsUpdatesAndListsThemFirst() {
+        // Every release resolves to v1.0: melonDS 0.9 has an update, PokeDaisy 1.0 doesn't.
+        installed = mapOf(
+            "com.example.pokedaisy" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.pokedaisy", "1.0", 1),
+            "com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "0.9", 1),
+        )
+        launch()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Installed · 1", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("update-melonds", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("installed-pokedaisy", useUnmergedTree = true).assertExists()
+
+        press("card-pokedaisy", Key.ButtonR1)
+        compose.onNodeWithTag("tab-INSTALLED").assertIsSelected()
+        compose.onNodeWithTag("card-melonds").assertIsFocused() // updates first
+        compose.onNodeWithTag("card-azahar").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun selectOpensTheMoreMenuForInstalledAppsOnly() {
+        installed = mapOf("com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "1.0", 1))
+        launch()
+        // PokeDaisy isn't installed: Select does nothing, and the legend dims it.
+        press("card-pokedaisy", Key.ButtonSelect)
+        compose.onNode(isDialog()).assertDoesNotExist()
+
+        press("card-pokedaisy", Key.DirectionRight)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("installed-melonds", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("legend-Select", useUnmergedTree = true).assertExists()
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithTag("menu-uninstall").assertIsFocused()
+
+        // B closes it without doing anything; focus is back on the card.
+        compose.onNodeWithTag("menu-uninstall").performKeyInput { pressKey(Key.ButtonB) }
+        compose.onNode(isDialog()).assertDoesNotExist()
+        compose.onNodeWithTag("card-melonds").assertIsFocused()
+        assertEquals(emptyList<String>(), uninstalled)
+
+        // Select, then A on Uninstall.
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithTag("menu-uninstall").performKeyInput { pressKey(Key.ButtonA) }
+        compose.runOnIdle { assertEquals(listOf("melonds"), uninstalled) }
+        compose.onNode(isDialog()).assertDoesNotExist()
     }
 
     @Test

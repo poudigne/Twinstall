@@ -56,7 +56,7 @@ fun InstallPermissionDialog(appName: String, onOpenSettings: () -> Unit, onDismi
  * Focusable even in touch mode (the controller needs focus from the start), and gamepad A clicks:
  * `clickable` doesn't map it on every device.
  */
-private fun Modifier.dialogButton(onClick: () -> Unit): Modifier = this
+internal fun Modifier.dialogButton(onClick: () -> Unit): Modifier = this
     .focusProperties { canFocus = true }
     .onPreviewKeyEvent {
         if (it.key != Key.ButtonA) return@onPreviewKeyEvent false

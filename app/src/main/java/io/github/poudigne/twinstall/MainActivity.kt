@@ -36,6 +36,8 @@ import io.github.poudigne.twinstall.dualscreen.presentationDisplay
 import io.github.poudigne.twinstall.install.InstallNotifications
 import io.github.poudigne.twinstall.install.InstallPermissionDialog
 import io.github.poudigne.twinstall.install.InstallPermissionGate
+import io.github.poudigne.twinstall.ui.browse.AppMenuState
+import io.github.poudigne.twinstall.ui.browse.uninstallIntent
 import io.github.poudigne.twinstall.ui.browse.BrowseActions
 import io.github.poudigne.twinstall.ui.browse.BrowseCategory
 import io.github.poudigne.twinstall.ui.browse.BrowseScreen
@@ -78,7 +80,11 @@ class MainActivity : ComponentActivity() {
         override fun select(appId: String) = viewModel.select(appId)
         override fun openUrl(url: String) = openInBrowser(url)
         override fun runPrimaryAction(app: CatalogApp) = this@MainActivity.runPrimaryAction(app)
+        override fun uninstall(app: CatalogApp) = this@MainActivity.uninstall(app)
     }
+
+    /** The "More options" menu, shared with the second display's "More" button. */
+    private val appMenu = AppMenuState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,6 +107,7 @@ class MainActivity : ComponentActivity() {
                     actions = actions,
                     secondScreen = secondScreen,
                     rightStick = rightStick,
+                    menu = appMenu,
                 )
                 val pendingApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == permissionGate.pendingAppId }
                 if (permissionGate.dialogShown && pendingApp != null) {
@@ -183,7 +190,13 @@ class MainActivity : ComponentActivity() {
         val shown = DetailsPresentation(this, display) {
             TwinstallTheme {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
-                SecondScreenDetails(state, screen, onOpenUrl = ::openInBrowser, onPrimaryAction = ::runPrimaryAction)
+                SecondScreenDetails(
+                    state,
+                    screen,
+                    onOpenUrl = ::openInBrowser,
+                    onPrimaryAction = ::runPrimaryAction,
+                    onMore = { app -> appMenu.openFor = app.id },
+                )
             }
         }
         // The system dismisses a presentation whose display goes away: fall back to one screen.
@@ -245,6 +258,15 @@ class MainActivity : ComponentActivity() {
         } catch (e: ActivityNotFoundException) {
             permissionGate.dismiss()
             Toast.makeText(this, R.string.install_permission_title, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Android's uninstall confirmation; the outcome shows on resume, when installed apps are re-read. */
+    private fun uninstall(app: CatalogApp) {
+        try {
+            startActivity(uninstallIntent(app.packageName))
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "No uninstaller for ${app.packageName}", e)
         }
     }
 

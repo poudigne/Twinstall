@@ -78,6 +78,7 @@ fun AppDetailsPane(
     action: PrimaryAction? = null,
     download: DownloadState? = null,
     onAction: () -> Unit = {},
+    onMore: (() -> Unit)? = null,
     pageMode: Boolean = false,
     firstFocus: FocusRequester = remember { FocusRequester() },
     screenshotHeight: Dp = 160.dp,
@@ -108,7 +109,7 @@ fun AppDetailsPane(
                 }
                 if (action != null) {
                     Spacer(Modifier.height(10.dp))
-                    ActionRow(app.id, action, download, onAction)
+                    ActionRow(app.id, action, download, onAction, onMore = onMore)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(app.description, style = MaterialTheme.typography.bodyLarge)

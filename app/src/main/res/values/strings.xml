@@ -48,6 +48,9 @@
     <string name="legend_scroll">Scroll</string>
     <string name="legend_screenshots">Screenshots</string>
     <string name="legend_homepage">Homepage</string>
+    <string name="legend_more">More</string>
+    <string name="menu_uninstall">Uninstall</string>
+    <string name="menu_close">Close</string>
 
     <!-- Details -->
     <string name="details_setup">Setup</string>
@@ -77,7 +80,7 @@
     <string name="download_queued">Queued</string>
     <string name="download_running">Downloading…</string>
     <string name="download_percent">%1$d %%</string>
-    <string name="install_failed_conflict">The installed copy comes from a different source. Uninstall it first, then Twinstall can install this one.</string>
+    <string name="install_failed_conflict">The installed copy comes from a different source. Uninstall it first (Select, then Uninstall), then Twinstall can install this one.</string>
     <string name="install_failed_incompatible">This app isn’t compatible with this device.</string>
     <string name="install_failed_storage">Not enough storage to install this app.</string>
     <string name="install_failed_download">The download failed or was interrupted. Try again.</string>
@@ -98,4 +101,5 @@
     <string name="install_permission_open">Open setting</string>
     <string name="install_permission_cancel">Cancel</string>
     <string name="badge_installed">Installed</string>
+    <string name="badge_update">Update available</string>
 </resources>

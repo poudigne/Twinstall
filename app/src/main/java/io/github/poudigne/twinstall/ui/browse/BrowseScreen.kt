@@ -85,6 +85,9 @@ interface BrowseActions {
 
     /** Runs [app]'s primary action: install, update, open or cancel (app-install spec). */
     fun runPrimaryAction(app: CatalogApp)
+
+    /** Asks Android to uninstall [app]; Android confirms (app-menu spec). */
+    fun uninstall(app: CatalogApp)
 }
 
 /**
@@ -105,6 +108,7 @@ fun BrowseScreen(
     modifier: Modifier = Modifier,
     secondScreen: SecondScreen? = null,
     rightStick: RightStickState = remember { RightStickState() },
+    menu: AppMenuState = remember { AppMenuState() },
 ) {
     val cardFocus = remember { mutableStateMapOf<String, FocusRequester>() }
     fun cardRequester(id: String) = cardFocus.getOrPut(id) { FocusRequester() }
@@ -196,6 +200,11 @@ fun BrowseScreen(
                             val app = currentState.selectedApp ?: return@onPreviewKeyEvent true
                             ({ actions.runPrimaryAction(app) })
                         }
+                        // Select: the "More options" menu, when the selected app has extra actions.
+                        Key.ButtonSelect -> {
+                            val app = currentState.selectedApp
+                            ({ if (app != null && menuActions(app, currentState).isNotEmpty()) menu.openFor = app.id })
+                        }
                         Key.ButtonL1 -> actions::previousCategory
                         Key.ButtonR1 -> actions::nextCategory
                         Key.ButtonY -> actions::openSearch
@@ -250,6 +259,7 @@ fun BrowseScreen(
                             action = state.actionFor(selected),
                             download = state.downloads[selected.id],
                             onAction = { actions.runPrimaryAction(selected) },
+                            onMore = { menu.openFor = selected.id }.takeIf { menuActions(selected, state).isNotEmpty() },
                             pageMode = true,
                             firstFocus = detailsFocus,
                         )
@@ -288,6 +298,7 @@ fun BrowseScreen(
                                             action = state.actionFor(selected),
                                             download = state.downloads[selected.id],
                                             onAction = { actions.runPrimaryAction(selected) },
+                                            onMore = { menu.openFor = selected.id }.takeIf { menuActions(selected, state).isNotEmpty() },
                                         )
                                     }
                                 }
@@ -295,6 +306,22 @@ fun BrowseScreen(
                         }
                     }
                 }
+            }
+
+            // The "More options" menu, over whichever layout is shown.
+            val menuApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == menu.openFor }
+            if (menuApp != null) {
+                AppMenuDialog(
+                    app = menuApp,
+                    actions = menuActions(menuApp, state),
+                    onChoose = { action ->
+                        menu.openFor = null
+                        when (action) {
+                            MenuAction.UNINSTALL -> actions.uninstall(menuApp)
+                        }
+                    },
+                    onDismiss = { menu.openFor = null },
+                )
             }
 
             // Back layers, innermost last (the last enabled handler wins). With none enabled,
@@ -380,6 +407,7 @@ private fun AppGrid(
                 modifier = Modifier.focusRequester(cardRequester(app.id)),
                 download = state.downloads[app.id],
                 installed = app.packageName in state.installed,
+                hasUpdate = state.hasUpdate(app),
             )
         }
     }
@@ -419,6 +447,10 @@ private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle
             } else if (selected != null) {
                 val action = state.actionFor(selected)
                 add(LegendItem(listOf("A"), stringResource(actionLabel(action)), enabled = action.runnable))
+            }
+            // Select: the "More options" menu, dimmed when the selected app has nothing to offer.
+            if (selected != null) {
+                add(LegendItem(listOf("Select"), stringResource(R.string.legend_more), enabled = menuActions(selected, state).isNotEmpty()))
             }
             // On the details page, B belongs to the page (its footer shows "B Back").
             if (!pageOpen) add(LegendItem(listOf("B"), stringResource(R.string.legend_exit)))

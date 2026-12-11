@@ -80,4 +80,20 @@ class BrowseLogicTest {
         assertEquals("melonds", resolveSelection(null, emulators))
         assertNull(resolveSelection("azahar", emptyList()))
     }
+
+    @Test
+    fun installedTabListsInstalledAppsWithUpdatesFirst() {
+        val apps = listOf(
+            app("pokedaisy", Category.GAME),
+            app("melonds", Category.EMULATOR),
+            app("azahar", Category.EMULATOR),
+            app("soh", Category.GAME),
+        )
+        val installed = setOf("com.example.pokedaisy", "com.example.azahar", "com.example.soh")
+        val ids = filterApps(apps, BrowseCategory.INSTALLED, "", installed) { it.id == "soh" }.map { it.id }
+        // soh has an update, so it comes first; the others keep catalog order; melonDS isn't installed.
+        assertEquals(listOf("soh", "pokedaisy", "azahar"), ids)
+        assertEquals(listOf("azahar"), filterApps(apps, BrowseCategory.INSTALLED, "azah", installed).map { it.id })
+        assertEquals(emptyList<String>(), filterApps(apps, BrowseCategory.INSTALLED, "", emptySet()).map { it.id })
+    }
 }
