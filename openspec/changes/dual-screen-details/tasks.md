@@ -36,7 +36,7 @@
 
 ## 5. Devices
 
-- [ ] 5.1 Duo, Wi-Fi on. Take screenshots of both displays (`screencap -d`) at each step:
+- [x] 5.1 Duo, Wi-Fi on. Take screenshots of both displays (`screencap -d`) at each step:
   - Launch: full-width grid on top, the first app's details on the bottom.
   - The D-pad updates the bottom screen.
   - A then D-pad down scrolls the bottom screen. Left and right page through FF7Recomp's screenshots.
@@ -45,6 +45,14 @@
   - Home and back: Twinstall's bottom screen comes back.
   - Touch on the bottom screen scrolls and swipes.
   Ask the user to confirm the physical buttons. Record and fix issues before ticking.
+  - 2026-12-11: passed with both displays captured at each step, and you confirmed it with the physical buttons and touch.
+    - **Launch:** a 5-column full-width grid on top, the focused app's details on the bottom, and the second-screen hint.
+    - **Details mode:** the green hint and bottom frame appear. D-pad right ×2 went to screenshot 3/4, and D-pad down scrolled to the setup text and the homepage button. A opened Chrome while grid focus stayed on FF7Recomp.
+    - **Touch:** a swipe on the bottom screen scrolled it. The focused display stayed 0, and the D-pad still moved the grid.
+    - **Exit:** B then B exited, and Cocoon came back on the bottom screen. Home and returning works too.
+    - Fixed during the check:
+      - **The bottom showed RE2 while the top focused PokeDaisy at launch.** The display arrives after the first frame, and the dual-screen grid was a separate call site, so it was rebuilt and focus passed through RE2. Now there is one grid at one position for every layout, and focusing a card in code also selects it. A regression test covers this.
+      - **Coming back from the browser reset the bottom screen.** `SecondScreen` (scroll, screenshot, details mode) is now kept across stop and start for the same display.
 - [ ] 5.2 API 29 emulator: single-screen layouts with the screenshot strip. Then add a secondary display (Extended controls → Displays, or `adb emu` display commands) while Twinstall runs, and confirm the live switch both ways keeps the focused app. Take screenshots.
 
 ## 6. Docs
