@@ -37,7 +37,15 @@
     <string name="search_hint">Search name, description or tags</string>
     <string name="search_no_results">No apps match “%1$s”.</string>
     <string name="category_empty">No apps in this category yet.</string>
-    <string name="controls_hint">L1/R1 category · Y search · A details · B back</string>
+    <!-- Controls legends (button chips + label) -->
+    <string name="legend_category">Category</string>
+    <string name="legend_search">Search</string>
+    <string name="legend_details">Details</string>
+    <string name="legend_exit">Exit</string>
+    <string name="legend_back">Back</string>
+    <string name="legend_scroll">Scroll</string>
+    <string name="legend_screenshots">Screenshots</string>
+    <string name="legend_homepage">Homepage</string>
 
     <!-- Details -->
     <string name="details_setup">Setup</string>

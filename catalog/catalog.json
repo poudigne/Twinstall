@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T12:00:00Z",
+  "updatedAt": "2026-12-11T18:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -14,6 +14,12 @@
       "minSdk": 26,
       "homepage": "https://pokedaisy.com",
       "icon": "https://pokedaisy.com/apple-touch-icon.png",
+      "screenshots": [
+        "https://pokedaisy.com/media/companion-party.webp",
+        "https://pokedaisy.com/media/companion-map.webp",
+        "https://pokedaisy.com/media/companion-battle.webp",
+        "https://pokedaisy.com/media/companion-dex.webp"
+      ],
       "tags": [
         "pokemon",
         "companion",
@@ -39,6 +45,11 @@
       "minSdk": 30,
       "homepage": "https://gbaduo.com",
       "icon": "https://raw.githubusercontent.com/khumam/gba-duo/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/khumam/gba-duo-companions/main/overview/pokemon-firered-companion-overview.png",
+        "https://raw.githubusercontent.com/khumam/gba-duo-companions/main/overview/zelda-the-minish-cap-companion-overview.png",
+        "https://raw.githubusercontent.com/khumam/gba-duo-companions/main/overview/metroid-fusion-companion-overview.png"
+      ],
       "tags": [
         "game-boy",
         "gba"
@@ -61,6 +72,12 @@
       "minSdk": 26,
       "homepage": "https://github.com/iosue-iulianus/retro-ds",
       "icon": "https://raw.githubusercontent.com/iosue-iulianus/retro-ds/retrods/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/iosue-iulianus/retro-ds/retrods/docs/media/game-list.webp",
+        "https://raw.githubusercontent.com/iosue-iulianus/retro-ds/retrods/docs/media/alttp-world-map.webp",
+        "https://raw.githubusercontent.com/iosue-iulianus/retro-ds/retrods/docs/media/super-metroid-map.webp",
+        "https://raw.githubusercontent.com/iosue-iulianus/retro-ds/retrods/docs/media/pause-menu.webp"
+      ],
       "tags": [
         "snes",
         "ps1"
@@ -83,6 +100,12 @@
       "minSdk": 29,
       "homepage": "https://github.com/GenKnot/DuoLauncher",
       "icon": "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/docs/screenshots/en_home.png",
+        "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/docs/screenshots/en_game.png",
+        "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/docs/screenshots/en_list.png",
+        "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/docs/screenshots/en_d3ds.png"
+      ],
       "tags": [
         "launcher"
       ],
@@ -104,6 +127,12 @@
       "minSdk": 29,
       "homepage": "https://github.com/bhuiyah/ff7-recomp-android",
       "icon": "https://raw.githubusercontent.com/bhuiyah/ff7-recomp-android/main/docs/images/icon.svg",
+      "screenshots": [
+        "https://raw.githubusercontent.com/bhuiyah/ff7-recomp-android/main/docs/images/dual-screen-field.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff7-recomp-android/main/docs/images/dual-screen-battle.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff7-recomp-android/main/docs/images/dual-screen-world-map.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff7-recomp-android/main/docs/images/launcher-mods.jpg"
+      ],
       "tags": [
         "recomp",
         "final-fantasy"
@@ -170,6 +199,11 @@
       "minSdk": 24,
       "homepage": "https://github.com/rafaelvcaetano/melonDS-android",
       "icon": "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/.github/images/screenshot_mobile0.png",
+        "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/.github/images/screenshot_mobile1.png",
+        "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/.github/images/screenshot_mobile2.png"
+      ],
       "tags": [
         "nds"
       ],

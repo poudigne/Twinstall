@@ -4,23 +4,57 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
+import android.view.Display
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import io.github.poudigne.twinstall.dualscreen.DetailsPresentation
+import io.github.poudigne.twinstall.dualscreen.SecondScreen
+import io.github.poudigne.twinstall.dualscreen.SecondScreenDetails
+import io.github.poudigne.twinstall.dualscreen.presentationDisplay
 import io.github.poudigne.twinstall.ui.browse.BrowseActions
 import io.github.poudigne.twinstall.ui.browse.BrowseCategory
 import io.github.poudigne.twinstall.ui.browse.BrowseScreen
 import io.github.poudigne.twinstall.ui.browse.BrowseViewModel
+import io.github.poudigne.twinstall.ui.browse.RightStickState
 import io.github.poudigne.twinstall.ui.theme.TwinstallTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: BrowseViewModel by viewModels { BrowseViewModel.Factory }
+
+    /** Non-null while details are shown on a second display (dual-screen spec). */
+    private var secondScreen by mutableStateOf<SecondScreen?>(null)
+    private var presentation: DetailsPresentation? = null
+
+    /** The right stick, which scrolls the shown details (see dispatchGenericMotionEvent). */
+    private val rightStick = RightStickState()
+
+    private val actions = object : BrowseActions {
+        override fun selectCategory(category: BrowseCategory) = viewModel.selectCategory(category)
+        override fun nextCategory() = viewModel.nextCategory()
+        override fun previousCategory() = viewModel.previousCategory()
+        override fun openSearch() = viewModel.openSearch()
+        override fun setQuery(query: String) = viewModel.setQuery(query)
+        override fun closeSearch() = viewModel.closeSearch()
+        override fun select(appId: String) = viewModel.select(appId)
+        override fun openUrl(url: String) = openInBrowser(url)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The app theme is always dark, so the system bars must use light icons whatever
@@ -32,23 +66,84 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             TwinstallTheme {
-                val viewModel: BrowseViewModel = viewModel(factory = BrowseViewModel.Factory)
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
-                val actions = remember(viewModel) {
-                    object : BrowseActions {
-                        override fun selectCategory(category: BrowseCategory) = viewModel.selectCategory(category)
-                        override fun nextCategory() = viewModel.nextCategory()
-                        override fun previousCategory() = viewModel.previousCategory()
-                        override fun openSearch() = viewModel.openSearch()
-                        override fun setQuery(query: String) = viewModel.setQuery(query)
-                        override fun closeSearch() = viewModel.closeSearch()
-                        override fun select(appId: String) = viewModel.select(appId)
-                        override fun openUrl(url: String) = openInBrowser(url)
-                    }
-                }
-                BrowseScreen(state = state, versionName = BuildConfig.VERSION_NAME, actions = actions)
+                BrowseScreen(
+                    state = state,
+                    versionName = BuildConfig.VERSION_NAME,
+                    actions = actions,
+                    secondScreen = secondScreen,
+                    rightStick = rightStick,
+                )
             }
         }
+        // Follow the second display only while started: the presentation must not outlive the
+        // visible activity, so the bottom screen goes back to the system when we leave.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                presentationDisplay(this@MainActivity).collect(::useSecondDisplay)
+            }
+        }
+    }
+
+    /**
+     * Compose gets no joystick events, so read the right stick's vertical axis here (AXIS_RZ on the
+     * Retroid Pocket Duo, checked on the device). The event is never consumed: the system still
+     * turns the hat and left-stick axes of the same events into D-pad keys.
+     */
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (event.isFromSource(InputDevice.SOURCE_JOYSTICK) && event.actionMasked == MotionEvent.ACTION_MOVE) {
+            rightStick.vertical = event.getAxisValue(MotionEvent.AXIS_RZ)
+        }
+        return super.dispatchGenericMotionEvent(event)
+    }
+
+    override fun onStop() {
+        // Hand the bottom screen back, but keep secondScreen (scroll and screenshot position)
+        // so coming back, e.g. from the homepage in the browser, lands where the user left off.
+        presentation?.dismiss()
+        presentation = null
+        super.onStop()
+    }
+
+    private fun useSecondDisplay(display: Display?) {
+        if (display != null && presentation?.display?.displayId == display.displayId) return
+        presentation?.dismiss()
+        presentation = null
+        if (display == null) {
+            secondScreen = null
+            return
+        }
+
+        val screen = secondScreen?.takeIf { it.displayId == display.displayId }
+            ?: SecondScreen(display.displayId)
+        val shown = DetailsPresentation(this, display) {
+            TwinstallTheme {
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                SecondScreenDetails(state, screen, onOpenUrl = ::openInBrowser)
+            }
+        }
+        // The system dismisses a presentation whose display goes away: fall back to one screen.
+        shown.setOnDismissListener {
+            if (presentation === shown) {
+                presentation = null
+                secondScreen = null
+            }
+        }
+        try {
+            shown.show()
+        } catch (e: RuntimeException) {
+            // The display vanished, or the system refused the window (e.g. Android 10 overlay
+            // displays asking for WAKE_LOCK). Never crash over the second screen: use one screen.
+            Log.w(TAG, "Can't show details on display ${display.displayId}, using one screen", e)
+            secondScreen = null
+            return
+        }
+        presentation = shown
+        secondScreen = screen
+    }
+
+    private companion object {
+        const val TAG = "Twinstall"
     }
 
     private fun openInBrowser(url: String) {

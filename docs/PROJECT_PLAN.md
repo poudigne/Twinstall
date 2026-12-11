@@ -69,15 +69,20 @@ Twinstall/
 - Optional: `icon` (PNG, WebP, JPEG or SVG; omitted when the project publishes no image, and the app shows a letter tile), `screenshots`, `tags`. All URLs are HTTPS. Regexes are Java regexes kept within the subset Python also accepts.
 
 ### Controller mapping
-| Button | Grid | Details | Search |
+No modes. Grid controls move focus; details controls act on the shown details (beside the grid, on the Duo's bottom screen, or on the phone page) **without** moving focus. Keys always reach the top window.
+
+| Button | Grid | Details controls (any layout) | Search |
 |---|---|---|---|
-| D-pad | Move (details follow focus on wide screens) | Scroll / reach "Open homepage" | Down: back to the grid |
-| A | Open details (wide: focus moves into the pane; narrow: full-screen page) | Activate the button | n/a |
-| B | Exit the app | Back to the same card | Clear and close |
+| D-pad | Move (details follow focus) | Narrow page only: scroll through sections | Down: back to the grid |
+| Right stick (AXIS_RZ) | | Scroll, speed ∝ tilt² past a 0.2 dead zone | |
+| L2 / R2 | | Previous / next screenshot | |
+| X | | Open the homepage (always consumed: an unhandled X becomes Delete) | same |
+| A | Narrow: open the details page. Wide/Duo: reserved for **Install** (Milestone 5) | | n/a |
+| B | Exit the app | Narrow page: back to the same card | Clear and close |
 | L1 / R1 | Previous / next category (wraps) | same | same |
 | Y | Open search | same | n/a |
 
-Focus is always visible (3 dp border). Cards are focusable even in touch mode, so a controller user sees focus from launch.
+Focus is always visible (3 dp border); cards are focusable even in touch mode. Legends are button chips in one style (`ControlsLegend`): grid controls in the header, details controls in a footer pinned under the details (`DetailsControlsFooter`).
 
 ### App packages (`app/src/main/java/.../twinstall/`)
 | Package | Responsibility |
@@ -87,11 +92,11 @@ Focus is always visible (3 dp border). Cards are focusable even in touch mode, s
 | `install/` | Download to cache with progress, then install through a `PackageInstaller` session. Needs `REQUEST_INSTALL_PACKAGES` and handles the "install unknown apps" permission flow. |
 | `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). |
 | `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
-| `dualscreen/` | Detect the second display with `DisplayManager` and render details on it through a Compose-hosted `Presentation`. On one display, fall back to a list-detail layout. |
+| `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map the details buttons (X, L2, R2). On one display, the browser uses its list-detail layouts. |
 | `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |
 
-### Key risk: how the Duo exposes its second screen
-We don't yet know whether the bottom screen is a secondary `Display` that `Presentation` can use, or whether it needs `ActivityOptions.setLaunchDisplayId`. We also don't know how input focus is routed between the two screens. Milestone 4 starts with a small spike activity on the real device to settle this.
+### Second screen: how the Duo exposes it (resolved in Milestone 4)
+The bottom screen is display 2, "Built-in Screen#2": 1280×960 at 320 dpi (640×480 dp), `FLAG_PRESENTATION`, trusted, same display group as the top screen (display 0, 1920×1080 at 369 dpi). A `Presentation` draws on it over the Cocoon launcher's `ExternalDisplayActivity`, and dismissing it in `onStop` gives the screen back. Keys go to the top-focused display, which stays 0 **only if the presentation window is `FLAG_NOT_FOCUSABLE`**: otherwise one tap on the bottom screen moves key focus there. Touch still reaches a non-focusable presentation.
 
 ## Roadmap
 Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-change` → `openspec-archive-change`), delivered in one PR. The change is archived on the branch before merging. CI's "OpenSpec archived" check and the `main` branch protection enforce this.
@@ -101,7 +106,7 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 | 1 | `bootstrap-android-project` | Gradle (Kotlin DSL, version catalog), Compose, minSdk 29 / targetSdk 36, app runs; git repo; GitHub Actions build + lint | ✅ Done ([PR #1](https://github.com/poudigne/Twinstall/pull/1), archived 2026-12-10) |
 | 2 | `catalog-feed` | schema.json + catalog.json seeded with real entries (PokeDaisy, …); CI schema validation; app fetches and caches the feed | ✅ Done ([PR #3](https://github.com/poudigne/Twinstall/pull/3), archived 2026-12-11) |
 | 3 | `catalog-browsing-ui` | Grid, categories, search, details incl. setup instructions; full controller navigation | ✅ Done ([PR #4](https://github.com/poudigne/Twinstall/pull/4), archived 2026-12-11) |
-| 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback. Move the self-contained `AppDetailsPane` from Milestone 3 to the bottom display | ☐ |
+| 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback. Move the self-contained `AppDetailsPane` from Milestone 3 to the bottom display | ✅ Done ([PR #5](https://github.com/poudigne/Twinstall/pull/5), archived 2026-12-11) |
 | 5 | `release-resolution-and-install` | GitHub release lookup, asset matching, download with progress, PackageInstaller install | ☐ |
 | 6 | `installed-tracking-and-updates` | Room tracking, version compare, "Update available" badges, Installed tab | ☐ |
 | 7 | `background-update-notifications` | WorkManager periodic check + notifications; settings for interval and token | ☐ |

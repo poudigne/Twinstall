@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -38,6 +37,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.m3.Markdown
 import io.github.poudigne.twinstall.R
@@ -61,96 +61,116 @@ fun sourceLabel(source: AppSource): SourceLabel = when (source) {
 }
 
 /**
- * Everything about one app. Self-contained so Milestone 4 can render it on the bottom screen.
- * Text sections are focusable (with a visible outline) so the D-pad scrolls through them;
- * [firstFocus] lets the browser move focus into the pane.
+ * Everything about one app; rendered beside the grid, as a full-screen page, or on the second
+ * screen, with the details controls in a footer pinned under the scrolling content.
+ *
+ * [controller] holds the scroll and screenshot position, so the browser's details controls
+ * (right stick, L2/R2, X) drive it from the top window without moving focus. Only as a
+ * full-screen page ([pageMode]) is anything focusable: there the D-pad scrolls through the
+ * outlined sections, starting at [firstFocus]. Beside the grid or on the second screen the pane
+ * never takes focus, so the D-pad stays on the grid.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppDetailsPane(
     app: CatalogApp,
     onOpenUrl: (String) -> Unit,
+    controller: DetailsController,
     modifier: Modifier = Modifier,
+    pageMode: Boolean = false,
     firstFocus: FocusRequester = remember { FocusRequester() },
+    screenshotHeight: Dp = 160.dp,
 ) {
-    Column(
-        modifier = modifier
-            .testTag("details-${app.id}")
-            .fillMaxWidth()
-            // A new app starts at the top of its details.
-            .verticalScroll(remember(app.id) { ScrollState(0) })
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        FocusableSection(Modifier.focusRequester(firstFocus)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIcon(app, size = 72.dp)
-                Column(Modifier.padding(start = 16.dp)) {
-                    Text(app.name, style = MaterialTheme.typography.headlineSmall)
-                    Text(
-                        "${stringResource(categoryLabel(app.category))} · ${stringResource(dualScreenLabel(app.dualScreen))}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Text(app.description, style = MaterialTheme.typography.bodyLarge)
-        }
-
-        FocusableSection {
-            SectionTitle(stringResource(R.string.details_setup))
-            Markdown(content = app.setup, modifier = Modifier.testTag("setup-${app.id}"))
-        }
-
-        FocusableSection {
-            if (app.tags.isNotEmpty()) {
-                SectionTitle(stringResource(R.string.details_tags))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    app.tags.forEach { tag ->
+    // A new app starts at the top of its details, on its first screenshot.
+    val state = controller.stateFor(app)
+    Column(modifier.fillMaxWidth().testTag("details-${app.id}")) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(state.scroll)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            FocusableSection(pageMode, Modifier.focusRequester(firstFocus)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AppIcon(app, size = 72.dp)
+                    Column(Modifier.padding(start = 16.dp)) {
+                        Text(app.name, style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            "#$tag",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            "${stringResource(categoryLabel(app.category))} · ${stringResource(dualScreenLabel(app.dualScreen))}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.secondary,
                         )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
+                Text(app.description, style = MaterialTheme.typography.bodyLarge)
             }
-            SectionTitle(stringResource(R.string.details_source))
-            val source = sourceLabel(app.source)
-            Text(
-                stringResource(
-                    if (source.kind == SourceLabel.Kind.GITHUB) R.string.details_source_github else R.string.details_source_website,
-                    source.value,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
 
-        var buttonFocused by remember { mutableStateOf(false) }
-        Button(
-            onClick = { onOpenUrl(app.homepage) },
-            // Material buttons barely change when focused: add the app's focus border.
-            border = if (buttonFocused) BorderStroke(3.dp, MaterialTheme.colorScheme.secondary) else null,
-            modifier = Modifier
-                .testTag("homepage-${app.id}")
-                .onFocusChanged { buttonFocused = it.isFocused }
-                .focusProperties { canFocus = true }
-                .onPreviewKeyEvent {
-                    if (it.key != Key.ButtonA) return@onPreviewKeyEvent false
-                    if (it.type == KeyEventType.KeyUp) onOpenUrl(app.homepage)
-                    true
-                },
-        ) {
-            Text(stringResource(R.string.details_open_homepage))
+            ScreenshotStrip(
+                appId = app.id,
+                urls = app.screenshots,
+                pager = state.screenshots,
+                height = screenshotHeight,
+            )
+
+            FocusableSection(pageMode) {
+                SectionTitle(stringResource(R.string.details_setup))
+                Markdown(content = app.setup, modifier = Modifier.testTag("setup-${app.id}"))
+            }
+
+            FocusableSection(pageMode) {
+                if (app.tags.isNotEmpty()) {
+                    SectionTitle(stringResource(R.string.details_tags))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        app.tags.forEach { tag ->
+                            Text(
+                                "#$tag",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+                SectionTitle(stringResource(R.string.details_source))
+                val source = sourceLabel(app.source)
+                Text(
+                    stringResource(
+                        if (source.kind == SourceLabel.Kind.GITHUB) R.string.details_source_github else R.string.details_source_website,
+                        source.value,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
+            var buttonFocused by remember { mutableStateOf(false) }
+            Button(
+                onClick = { onOpenUrl(app.homepage) },
+                // Material buttons barely change when focused: add the app's focus border.
+                border = if (buttonFocused) BorderStroke(3.dp, MaterialTheme.colorScheme.secondary) else null,
+                modifier = Modifier
+                    .testTag("homepage-${app.id}")
+                    .onFocusChanged { buttonFocused = it.isFocused }
+                    // Focusable only on the full-screen page; elsewhere X opens the homepage.
+                    .focusProperties { canFocus = pageMode }
+                    .onPreviewKeyEvent {
+                        if (it.key != Key.ButtonA) return@onPreviewKeyEvent false
+                        if (it.type == KeyEventType.KeyUp) onOpenUrl(app.homepage)
+                        true
+                    },
+            ) {
+                Text(stringResource(R.string.details_open_homepage))
+            }
         }
+        DetailsControlsFooter(screenshotsEnabled = app.screenshots.size >= 2, showBack = pageMode)
     }
 }
 
-/** A block of text that can hold focus, so the D-pad scrolls the pane; focus is outlined. */
+/** A block of text that can hold focus on the full-screen page, so the D-pad scrolls it; focus is outlined. */
 @Composable
-private fun FocusableSection(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun FocusableSection(focusable: Boolean, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     Column(
@@ -158,7 +178,7 @@ private fun FocusableSection(modifier: Modifier = Modifier, content: @Composable
             .fillMaxWidth()
             .border(2.dp, if (focused) MaterialTheme.colorScheme.secondary else Color.Transparent, shape)
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
+            .focusable(enabled = focusable)
             .padding(10.dp),
         content = content,
     )

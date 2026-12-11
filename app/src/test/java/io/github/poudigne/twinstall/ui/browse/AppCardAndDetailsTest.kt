@@ -74,7 +74,7 @@ class AppCardAndDetailsTest {
     @Test
     fun detailsShowEverySectionAndOpenHomepage() {
         val opened = mutableListOf<String>()
-        compose.setContent { TwinstallTheme { AppDetailsPane(pokedaisy, onOpenUrl = { opened += it }) } }
+        compose.setContent { TwinstallTheme { AppDetailsPane(pokedaisy, onOpenUrl = { opened += it }, controller = DetailsController()) } }
 
         compose.onNodeWithText("PokeDaisy").assertIsDisplayed()
         compose.onNodeWithText("Game · Built for two screens").assertIsDisplayed()

@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,6 +52,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +62,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.poudigne.twinstall.R
 import io.github.poudigne.twinstall.catalog.CatalogApp
+import io.github.poudigne.twinstall.dualscreen.DetailsButton
+import io.github.poudigne.twinstall.dualscreen.SecondScreen
+import io.github.poudigne.twinstall.dualscreen.detailsButtonAction
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
@@ -80,11 +85,23 @@ interface BrowseActions {
 }
 
 /**
- * The catalog browser (catalog-browsing spec). Controller mapping: D-pad moves, A enters the
- * details, B (Back) leaves search/details or exits, L1/R1 switch category, Y opens search.
+ * The catalog browser (catalog-browsing spec). Grid controls: D-pad moves, L1/R1 switch category,
+ * Y opens search, B (Back) closes search or the details page and otherwise exits, and A opens the
+ * details page on narrow screens (on wide layouts it is reserved for installing).
+ *
+ * Details controls, modeless and the same in every layout (dual-screen spec): the right stick
+ * scrolls the details, L2/R2 page screenshots and X opens the homepage, without moving grid focus.
+ * With a [secondScreen] the details live on the second display and the grid spans the full width.
  */
 @Composable
-fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActions, modifier: Modifier = Modifier) {
+fun BrowseScreen(
+    state: BrowseUiState,
+    versionName: String?,
+    actions: BrowseActions,
+    modifier: Modifier = Modifier,
+    secondScreen: SecondScreen? = null,
+    rightStick: RightStickState = remember { RightStickState() },
+) {
     val cardFocus = remember { mutableStateMapOf<String, FocusRequester>() }
     fun cardRequester(id: String) = cardFocus.getOrPut(id) { FocusRequester() }
     val detailsFocus = remember { FocusRequester() }
@@ -94,7 +111,11 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
 
     var lastFocusedId by rememberSaveable { mutableStateOf<String?>(null) }
     var detailsOpen by rememberSaveable { mutableStateOf(false) } // one-pane details page
-    var detailsHaveFocus by remember { mutableStateOf(false) } // two-pane details pane
+
+    // Where the shown details keep their scroll and screenshot position: the second display's, or
+    // this screen's (side pane or page). The details controls act on it.
+    val localDetails = remember { DetailsController() }
+    val currentDetails by rememberUpdatedState(secondScreen?.details ?: localDetails)
 
     val scope = rememberCoroutineScope()
     val currentState by rememberUpdatedState(state)
@@ -113,7 +134,13 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
             if (gridState.layoutInfo.visibleItemsInfo.none { it.key == target }) {
                 runCatching { gridState.scrollToItem(index) }
             }
-            if (cardFocus[target]?.requestFocusSafely() == true) return
+            if (cardFocus[target]?.requestFocusSafely() == true) {
+                // Keep the details (beside, or on the second screen) on the card we focused, even
+                // if another card briefly had focus while the layout changed.
+                lastFocusedId = target
+                actions.select(target)
+                return
+            }
             withFrameNanos { }
         }
         tabsFocus.requestFocusSafely()
@@ -123,8 +150,27 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
         scope.launch { awaitFocusCard(id) }
     }
 
-    fun focusDetails() {
-        scope.launch { detailsFocus.awaitFocus() }
+    // Right stick: scroll the shown details while the stick is tilted. The frame loop only runs
+    // while tilted, so the UI can go idle otherwise.
+    val maxScrollPxPerSecond = with(LocalDensity.current) { MAX_STICK_SCROLL.toPx() }
+    // derivedStateOf: recompose only when the stick crosses the dead zone, not on every motion event.
+    val stickTilted by remember(rightStick) { derivedStateOf { stickScrollFactor(rightStick.vertical) != 0f } }
+    LaunchedEffect(stickTilted) {
+        if (!stickTilted) return@LaunchedEffect
+        var lastFrame = 0L
+        while (true) {
+            withFrameNanos { now ->
+                if (lastFrame != 0L) {
+                    val app = currentState.selectedApp
+                    val factor = stickScrollFactor(rightStick.vertical)
+                    if (app != null && factor != 0f) {
+                        val seconds = (now - lastFrame) / 1_000_000_000f
+                        currentDetails.stateFor(app).scroll.dispatchRawDelta(factor * maxScrollPxPerSecond * seconds)
+                    }
+                }
+                lastFrame = now
+            }
+        }
     }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -137,18 +183,32 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
                         Key.ButtonL1 -> actions::previousCategory
                         Key.ButtonR1 -> actions::nextCategory
                         Key.ButtonY -> actions::openSearch
-                        else -> return@onPreviewKeyEvent false
+                        else -> {
+                            // Details controls (X, L2, R2): act on the shown details, never on focus.
+                            val button = detailsButtonAction(event.key) ?: return@onPreviewKeyEvent false
+                            val details = currentDetails
+                            ({ scope.launch { performDetailsButton(button, details, currentState, actions) } })
+                        }
                     }
-                    // Act on key-up so a held button doesn't repeat; swallow both halves.
+                    // Act on key-up so a held button doesn't repeat; swallow both halves (this also
+                    // stops an unhandled X from turning into Delete in the search field).
                     if (event.type == KeyEventType.KeyUp) action()
                     true
                 },
         ) {
-            val twoPane = maxWidth >= TwoPaneMinWidth
+            val dualScreen = secondScreen != null
+            val wide = maxWidth >= TwoPaneMinWidth
+            val twoPane = wide && !dualScreen
             val selected = state.selectedApp
 
             Column(Modifier.fillMaxSize()) {
-                Header(state, versionName, statusBesideTitle = twoPane)
+                Header(
+                    state,
+                    versionName,
+                    statusBesideTitle = wide,
+                    showDetailsButton = !wide && !dualScreen,
+                    pageOpen = !twoPane && !dualScreen && detailsOpen,
+                )
                 CategoryTabs(state.category, actions::selectCategory, Modifier.focusRequester(tabsFocus))
                 if (state.searchOpen) {
                     SearchField(
@@ -163,47 +223,60 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
                 when (state.phase) {
                     BrowseUiState.Phase.LOADING -> CenterMessage(stringResource(R.string.catalog_status_loading), loading = true)
                     BrowseUiState.Phase.NO_CATALOG -> CenterMessage(stringResource(R.string.catalog_status_unavailable))
-                    BrowseUiState.Phase.READY -> when {
-                        !twoPane && detailsOpen && selected != null ->
-                            AppDetailsPane(selected, actions::openUrl, Modifier.fillMaxSize(), firstFocus = detailsFocus)
-                        twoPane -> Row(Modifier.fillMaxSize()) {
+                    BrowseUiState.Phase.READY -> if (!twoPane && !dualScreen && detailsOpen && selected != null) {
+                        AppDetailsPane(
+                            app = selected,
+                            onOpenUrl = actions::openUrl,
+                            controller = localDetails,
+                            modifier = Modifier.fillMaxSize(),
+                            pageMode = true,
+                            firstFocus = detailsFocus,
+                        )
+                    } else {
+                        // One grid at one place in the tree for every layout, so switching layouts
+                        // (e.g. the second display appearing) keeps it and its focus.
+                        Row(Modifier.fillMaxSize()) {
                             AppGrid(
                                 state = state,
                                 gridState = gridState,
                                 cardRequester = ::cardRequester,
                                 onCardFocused = { id -> lastFocusedId = id; actions.select(id) },
-                                onCardClick = { id -> actions.select(id); focusDetails() },
-                                modifier = Modifier.weight(0.58f).fillMaxHeight(),
+                                onCardClick = { id ->
+                                    actions.select(id)
+                                    lastFocusedId = id
+                                    // Narrow screens open the details page. On wide layouts the
+                                    // details are already shown, and A is reserved for installing.
+                                    if (!twoPane && !dualScreen) detailsOpen = true
+                                },
+                                modifier = Modifier.weight(if (twoPane) 0.58f else 1f).fillMaxHeight(),
                             )
-                            VerticalDivider()
-                            Box(
-                                Modifier
-                                    .weight(0.42f)
-                                    .fillMaxHeight()
-                                    .onFocusChanged { detailsHaveFocus = it.hasFocus },
-                            ) {
-                                if (selected != null) {
-                                    AppDetailsPane(selected, actions::openUrl, Modifier.fillMaxSize(), firstFocus = detailsFocus)
+                            if (twoPane) {
+                                VerticalDivider()
+                                Box(Modifier.weight(0.42f).fillMaxHeight()) {
+                                    if (selected != null) {
+                                        AppDetailsPane(selected, actions::openUrl, localDetails, Modifier.fillMaxSize())
+                                    }
                                 }
                             }
                         }
-                        else -> AppGrid(
-                            state = state,
-                            gridState = gridState,
-                            cardRequester = ::cardRequester,
-                            onCardFocused = { id -> lastFocusedId = id; actions.select(id) },
-                            onCardClick = { id -> actions.select(id); lastFocusedId = id; detailsOpen = true },
-                            modifier = Modifier.fillMaxSize(),
-                        )
                     }
                 }
             }
 
             // Back layers, innermost last (the last enabled handler wins). With none enabled,
             // Back reaches the system and the app exits.
-            BackHandler(enabled = !twoPane && detailsOpen) { detailsOpen = false }
-            BackHandler(enabled = twoPane && detailsHaveFocus) { focusCard(lastFocusedId) }
+            BackHandler(enabled = !twoPane && !dualScreen && detailsOpen) { detailsOpen = false }
             BackHandler(enabled = state.searchOpen) { actions.closeSearch() }
+
+            // The second display came or went: keep the same app focused in the new layout.
+            var layoutSeen by remember { mutableStateOf(false) }
+            LaunchedEffect(dualScreen) {
+                if (layoutSeen) {
+                    detailsOpen = false
+                    awaitFocusCard(lastFocusedId)
+                }
+                layoutSeen = true
+            }
 
             // Focus the details when the one-pane page opens, and the card again when it closes.
             LaunchedEffect(detailsOpen) {
@@ -273,7 +346,7 @@ private fun AppGrid(
 }
 
 @Composable
-private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle: Boolean) {
+private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle: Boolean, showDetailsButton: Boolean, pageOpen: Boolean) {
     val status = catalogStatusText(catalogStatusLine(state.catalogState))
     Row(
         Modifier
@@ -295,13 +368,33 @@ private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle
     }
     // Narrow screens: the status gets its own line instead of colliding with the version.
     if (!statusBesideTitle) StatusText(status, Modifier.padding(horizontal = 20.dp))
-    Text(
-        stringResource(R.string.controls_hint),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-        modifier = Modifier.padding(horizontal = 20.dp),
+    ControlsLegend(
+        buildList {
+            add(LegendItem(listOf("L1", "R1"), stringResource(R.string.legend_category)))
+            add(LegendItem(listOf("Y"), stringResource(R.string.legend_search)))
+            // On the details page, A and B belong to the page (its footer shows "B Back").
+            if (showDetailsButton && !pageOpen) add(LegendItem(listOf("A"), stringResource(R.string.legend_details)))
+            if (!pageOpen) add(LegendItem(listOf("B"), stringResource(R.string.legend_exit)))
+        },
+        Modifier.padding(horizontal = 20.dp, vertical = 4.dp).testTag("controls-legend"),
     )
 }
+
+/** One details control (X, L2, R2) on the shown details (dual-screen spec, "Details controls"). */
+private suspend fun performDetailsButton(button: DetailsButton, details: DetailsController, state: BrowseUiState, actions: BrowseActions) {
+    val app = state.selectedApp ?: return
+    val screenshots = details.stateFor(app).screenshots
+    when (button) {
+        DetailsButton.OPEN_HOMEPAGE -> actions.openUrl(app.homepage)
+        DetailsButton.PREVIOUS_SCREENSHOT ->
+            if (screenshots.currentPage > 0) screenshots.animateScrollToPage(screenshots.currentPage - 1)
+        DetailsButton.NEXT_SCREENSHOT ->
+            if (screenshots.currentPage < screenshots.pageCount - 1) screenshots.animateScrollToPage(screenshots.currentPage + 1)
+    }
+}
+
+/** Right stick at full tilt scrolls about one and a half bottom screens per second. */
+private val MAX_STICK_SCROLL = 720.dp
 
 /** The catalog status line: plain text, never focusable (catalog-sync spec). */
 @Composable

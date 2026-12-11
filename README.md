@@ -38,6 +38,7 @@ Rules:
 - `packageName` must be the APK's real application ID (check with `aapt2 dump badging <apk>`).
 - `setup` says what the user must supply (their own ROM, game files…) and how. Never link to ROMs, BIOS, firmware or game data.
 - Every URL is HTTPS.
+- `screenshots` (optional): 3–5 images the project itself publishes (README, `docs/` or site images; raw GitHub URLs), ideally showing the second screen. Skip animated clips. Don't host screenshots in this repo.
 - `icon`: link the project's own icon (PNG, WebP, JPEG or SVG), e.g. the raw GitHub URL of `mipmap-xxxhdpi/ic_launcher.png`, or the site's `apple-touch-icon.png`. Leave it out if the project publishes no image file: the app shows a lettered tile instead. Don't host icons in this repo.
 
 Check your entry before opening a PR (needs Python 3 and `pip install jsonschema`):
@@ -47,17 +48,24 @@ python catalog/tools/validate_catalog.py                     # what CI's "Catalo
 python catalog/tools/check_sources.py --only <id>            # resolves the live source: prints version + APK URL
 ```
 
-`check_sources.py` contacts GitHub and the apps' sites, checks that each `icon` serves an image, and warns about entries without one. Set `GITHUB_TOKEN` to avoid GitHub's anonymous rate limit.
+`check_sources.py` contacts GitHub and the apps' sites, checks that each `icon` and screenshot serves an image, and warns about entries without one. Set `GITHUB_TOKEN` to avoid GitHub's anonymous rate limit.
 
 ## Controls
 
 | Button | Action |
 |---|---|
-| D-pad | Move through the grid, or scroll the details |
-| A | Open the focused app's details |
-| B | Leave the details or search; on the grid, exit |
+| D-pad | Move through the grid (the details follow the focused app) |
 | L1 / R1 | Previous / next category |
 | Y | Search |
+| Right stick | Scroll the details (faster with more tilt) |
+| L2 / R2 | Previous / next screenshot |
+| X | Open the app's homepage |
+| A | On a phone: open the details page. Elsewhere, reserved for installing (coming soon) |
+| B | Close search or the details page; on the grid, exit |
+
+There is no mode to enter: the details controls work wherever the details are shown, and the on-screen legends (top: grid, under the details: details) always show them in the same style.
+
+**On the Retroid Pocket Duo** the grid uses the top screen and the focused app's details (with screenshots) show on the bottom screen, driven by the controls above. You can also scroll, swipe and tap the bottom screen directly. When you leave Twinstall, the bottom screen goes back to your launcher.
 
 ## Contributing
 

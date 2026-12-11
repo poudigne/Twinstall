@@ -75,7 +75,7 @@ The catalog SHALL NOT link to ROMs, BIOS files, firmware, or copyrighted game da
 - **THEN** its entry's `setup` text names the files the user must supply and links only to the app's own documentation
 
 ### Requirement: Seed entries are live
-Every entry in the catalog SHALL resolve against its live source when added: its source yields an APK and a version, and its `icon` URL, when present, serves an image. A source-check tool SHALL report, per entry, the version and APK it finds or the reason it failed, and SHALL warn about entries without an icon.
+Every entry in the catalog SHALL resolve against its live source when added: its source yields an APK and a version, its `icon` URL, when present, serves an image, and each of its `screenshots` URLs serves an image. A source-check tool SHALL report, per entry, the version and APK it finds or the reason it failed, and SHALL warn about entries without an icon.
 
 #### Scenario: Run the source check
 - **WHEN** a maintainer runs the source-check tool
@@ -88,3 +88,7 @@ Every entry in the catalog SHALL resolve against its live source when added: its
 #### Scenario: No icon
 - **WHEN** an entry has no `icon`
 - **THEN** the source-check tool resolves the entry and prints a warning that it has no icon
+
+#### Scenario: Broken screenshot URL
+- **WHEN** one of an entry's `screenshots` URLs returns an error or a non-image response
+- **THEN** the source-check tool reports that entry as failed and names the screenshot

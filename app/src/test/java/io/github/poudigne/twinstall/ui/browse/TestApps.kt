@@ -25,7 +25,8 @@ internal object TestApps {
 
     val apps = listOf(
         app("pokedaisy", Category.GAME, "PokeDaisy", DualScreen.NATIVE, listOf("pokemon"),
-            AppSource.Html("https://www.pokedaisy.com/releases/latest", "a", "(a)")),
+            AppSource.Html("https://www.pokedaisy.com/releases/latest", "a", "(a)"))
+            .copy(screenshots = listOf("https://example.com/p1.png", "https://example.com/p2.png", "https://example.com/p3.png")),
         app("melonds", Category.EMULATOR, "melonDS", DualScreen.OPTIONAL, listOf("nds")),
         app("azahar", Category.EMULATOR, "Azahar", DualScreen.OPTIONAL, listOf("3ds")),
         app("launcher", Category.APP, "Duo Launcher", DualScreen.NATIVE),

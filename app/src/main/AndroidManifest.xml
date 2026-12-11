@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 10 refuses to add a Presentation window to some secondary displays (e.g. overlay
+         displays) without it. Install-time permission: no prompt. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:name=".TwinstallApplication"
