@@ -32,6 +32,24 @@ jobs:
           fi
           echo "No active OpenSpec changes."
 
+  catalog:
+    name: Catalog valid
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Schema plus the rules a schema can't express (unique ids and packages, regexes).
+      # Offline only: live sources are checked with catalog/tools/check_sources.py.
+      - name: Validate catalog
+        run: |
+          pip install --quiet jsonschema
+          python catalog/tools/validate_catalog.py
+
   build:
     name: Build, lint, test
     runs-on: ubuntu-latest

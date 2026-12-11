@@ -1,4 +1,17 @@
 <resources>
     <string name="app_name">Twinstall</string>
     <string name="home_catalog_placeholder">Catalog coming soon</string>
+
+    <plurals name="catalog_app_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <!-- %1$s: app count ("11 apps"), %2$s: catalog date -->
+    <string name="catalog_status_live">%1$s · catalog of %2$s</string>
+    <string name="catalog_status_offline_saved">Offline: saved catalog (%1$s, %2$s)</string>
+    <string name="catalog_status_offline_bundled">Offline: built-in catalog (%1$s, %2$s)</string>
+    <string name="catalog_status_update_failed">Catalog update failed. Showing %1$s from %2$s.</string>
+    <string name="catalog_status_needs_app_update">Update Twinstall to read the latest catalog. Showing %1$s from %2$s.</string>
+    <string name="catalog_status_loading">Loading catalog…</string>
+    <string name="catalog_status_unavailable">No catalog available. Check your connection.</string>
 </resources>

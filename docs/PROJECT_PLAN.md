@@ -13,13 +13,13 @@ Twinstall is a curated downloader and installer for the **Retroid Pocket Duo** (
 ## v1 scope
 - Browse the catalog: categories, search, details, screenshots
 - Per-game setup instructions (e.g. "requires your own ROM dump"). Info only; no ROM handling.
-- Download and install APKs from GitHub releases
+- Download and install APKs from GitHub releases, or from a project's own download page (`html` source, e.g. PokeDaisy)
 - Track installed apps and show available updates
 - Background update checks with notifications
 - Full controller navigation
 - Dual screen: browse on top, details on the bottom, single-screen fallback
 
-**Out of scope for v1:** non-GitHub sources (GitLab, F-Droid, direct links), user-added sources, ROM or asset downloads, accounts, and the Play Store.
+**Out of scope for v1:** other source types (GitLab, F-Droid, fixed direct links), user-added sources, ROM or asset downloads, accounts, and the Play Store.
 
 ## Architecture
 
@@ -27,48 +27,51 @@ Twinstall is a curated downloader and installer for the **Retroid Pocket Duo** (
 ```
 Twinstall/
   app/                  Android app (single Gradle module to start)
-  catalog/catalog.json  the feed, served via raw.githubusercontent.com
-  catalog/schema.json   JSON Schema; CI validates PRs against it
-  catalog/assets/       icons/screenshots (or hotlinked from game repos)
+  catalog/catalog.json  the feed, served via raw.githubusercontent.com (and bundled in each APK)
+  catalog/schema.json   JSON Schema; CI's "Catalog valid" check validates PRs against it
+  catalog/tools/        validate_catalog.py (offline checks, run in CI), check_sources.py (live source check)
   docs/  openspec/  CLAUDE.md
 ```
 
-### Catalog format (draft)
+### Catalog format
+`catalog/schema.json` is the source of truth; `openspec/specs/catalog-format` has the rules. Versions are never stored: each entry's `source` says how to find the latest APK and version, so the catalog only changes when an app is added or its source moves.
+
 ```json
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10T00:00:00Z",
+  "updatedAt": "2026-12-11T00:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
       "name": "PokeDaisy",
-      "packageName": "<from the APK>",
+      "packageName": "com.pokedaisy.app",
       "category": "game",
       "description": "…",
       "dualScreen": "native",
-      "source": {
-        "type": "github",
-        "repo": "<owner>/<repo>",
-        "assetPattern": ".*\\.apk$",
-        "includePrerelease": false
-      },
-      "icon": "https://…",
-      "screenshots": ["https://…"],
       "setup": "Markdown: which files the user must supply and the steps",
-      "tags": ["pokemon", "recomp"],
-      "minSdk": 29,
-      "homepage": "https://github.com/<owner>/<repo>"
+      "minSdk": 26,
+      "homepage": "https://pokedaisy.com",
+      "tags": ["pokemon", "companion"],
+      "source": {
+        "type": "html",
+        "url": "https://pokedaisy.com/releases/latest",
+        "apkPattern": "PokeDaisy-[0-9.]+\\.apk$",
+        "versionPattern": "PokeDaisy-([0-9.]+)\\.apk$"
+      }
     }
   ]
 }
 ```
 - `category`: `game` | `emulator` | `app` | `tool`
 - `dualScreen`: `native` (built for two screens) | `optional` | `none`
+- `source.type: "github"`: `repo`, `assetPattern`, `includePrerelease`. Latest = newest matching release.
+- `source.type: "html"`: `url`, `apkPattern`, `versionPattern`. Latest = first link on the page matching `apkPattern`; group 1 of `versionPattern` is the version (same model as Obtainium's HTML source).
+- Optional: `icon`, `screenshots`, `tags`. All URLs are HTTPS. Regexes are Java regexes kept within the subset Python also accepts.
 
 ### App packages (`app/src/main/java/.../twinstall/`)
 | Package | Responsibility |
 |---|---|
-| `catalog/` | Fetch and cache the feed (OkHttp + ETag, kotlinx.serialization). Keep the last good copy for offline use. |
+| `catalog/` | Fetch and cache the feed (OkHttp + ETag, kotlinx.serialization). Keep the last good copy for offline use, with a copy bundled in the APK for the first launch. |
 | `github/` | GitHub Releases API client. Picks the asset with `assetPattern`. Handles rate limits: 60 req/h unauthenticated, ETag conditional requests, optional personal token in Settings. |
 | `install/` | Download to cache with progress, then install through a `PackageInstaller` session. Needs `REQUEST_INSTALL_PACKAGES` and handles the "install unknown apps" permission flow. |
 | `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). |
@@ -85,7 +88,7 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 | # | Change | Outcome | Status |
 |---|---|---|---|
 | 1 | `bootstrap-android-project` | Gradle (Kotlin DSL, version catalog), Compose, minSdk 29 / targetSdk 36, app runs; git repo; GitHub Actions build + lint | ✅ Done ([PR #1](https://github.com/poudigne/Twinstall/pull/1), archived 2026-12-10) |
-| 2 | `catalog-feed` | schema.json + catalog.json seeded with real entries (PokeDaisy, …); CI schema validation; app fetches and caches the feed | ☐ |
+| 2 | `catalog-feed` | schema.json + catalog.json seeded with real entries (PokeDaisy, …); CI schema validation; app fetches and caches the feed | ✅ Done ([PR #3](https://github.com/poudigne/Twinstall/pull/3), archived 2026-12-11) |
 | 3 | `catalog-browsing-ui` | Grid, categories, search, details incl. setup instructions; full controller navigation | ☐ |
 | 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback | ☐ |
 | 5 | `release-resolution-and-install` | GitHub release lookup, asset matching, download with progress, PackageInstaller install | ☐ |
@@ -102,4 +105,3 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 
 ## Open questions
 - Whether to host the catalog in a separate repo later (for contributor PRs without app noise)
-- The seed list of games for the catalog (PokeDaisy plus others)
