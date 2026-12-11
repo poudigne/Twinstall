@@ -29,8 +29,8 @@
 
 - [x] 5.1 Ask the user to run `gh auth refresh -h github.com -s workflow`. Verify that `gh auth status` lists the `workflow` scope.
 - [x] 5.2 Write `.github/workflows/ci.yml` (pull_request + push on main, concurrency cancel, `contents: read`, setup-java Temurin 25, setup-gradle, `./gradlew assembleDebug lint testDebugUnitTest`, upload the APK artifact and, with `if: always()`, the lint and test reports). Verify that GitHub accepts the workflow and starts a run on push.
-- [ ] 5.3 Commit, push the branch and open a PR to `main` with `gh pr create`. Verify with `gh pr checks --watch` that CI passes and the run offers the APK, lint and test artifacts.
-- [ ] 5.4 Negative check: push a temporary commit with a failing test and confirm CI fails on the PR and the test report artifact is still uploaded. Then revert it and confirm CI is green again.
+- [x] 5.3 Commit, push the branch and open a PR to `main` with `gh pr create`. Verify with `gh pr checks --watch` that CI passes and the run offers the APK, lint and test artifacts.
+- [x] 5.4 Negative check: push a temporary commit with a failing test and confirm CI fails on the PR and the test report artifact is still uploaded. Then revert it and confirm CI is green again.
 
 ## 6. Documentation
 
