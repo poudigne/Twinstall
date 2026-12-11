@@ -22,7 +22,9 @@ openspec/   specs (current behavior) and changes (planned work)
 Every feature or behavior change goes through OpenSpec:
 1. `openspec-propose` creates `openspec/changes/<name>/` (proposal, specs, design, tasks)
 2. Review the proposal, then `openspec-apply-change` implements the tasks
-3. `openspec-archive-change` merges the specs into `openspec/specs/` when done
+3. `openspec-archive-change` merges the specs into `openspec/specs/`. Do this on the feature branch **before** the PR is merged, so propose, apply and archive all land in the same PR.
+
+`main` is protected: no direct pushes, even for admins. Every change goes through a PR that needs two passing checks: "Build, lint, test" and "OpenSpec archived" (fails while any change outside `openspec/changes/archive/` is active). The PR must also be up to date with `main`.
 
 Roadmap milestones map one-to-one to change names (see `docs/PROJECT_PLAN.md`). Don't write feature code without a change.
 
@@ -42,7 +44,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 openspec validate --all
 ```
 - `gh` lives at `/c/Program Files/GitHub CLI/gh.exe` if it isn't on PATH.
-- CI: `.github/workflows/ci.yml` (JDK 25, same as the Android Studio JBR). Claude opens PRs but never merges them.
+- CI: `.github/workflows/ci.yml` (JDK 25, same as the Android Studio JBR). Claude works on a branch, opens PRs, and never merges them.
 
 ## Build notes
 - `compileSdk` is 37.2 because current AndroidX/Compose libraries require it. `targetSdk` stays **36** on purpose (the Duo runs Android 16). `OldTargetApi` is suppressed in `app/lint.xml`.

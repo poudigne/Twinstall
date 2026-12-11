@@ -80,11 +80,11 @@ Twinstall/
 We don't yet know whether the bottom screen is a secondary `Display` that `Presentation` can use, or whether it needs `ActivityOptions.setLaunchDisplayId`. We also don't know how input focus is routed between the two screens. Milestone 4 starts with a small spike activity on the real device to settle this.
 
 ## Roadmap
-Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-change` → `openspec-archive-change`).
+Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-change` → `openspec-archive-change`), delivered in one PR. The change is archived on the branch before merging. CI's "OpenSpec archived" check and the `main` branch protection enforce this.
 
 | # | Change | Outcome | Status |
 |---|---|---|---|
-| 1 | `bootstrap-android-project` | Gradle (Kotlin DSL, version catalog), Compose, minSdk 29 / targetSdk 36, app runs; git repo; GitHub Actions build + lint | 🔍 In review ([PR #1](https://github.com/poudigne/Twinstall/pull/1)) |
+| 1 | `bootstrap-android-project` | Gradle (Kotlin DSL, version catalog), Compose, minSdk 29 / targetSdk 36, app runs; git repo; GitHub Actions build + lint | ✅ Done ([PR #1](https://github.com/poudigne/Twinstall/pull/1), archived 2026-12-10) |
 | 2 | `catalog-feed` | schema.json + catalog.json seeded with real entries (PokeDaisy, …); CI schema validation; app fetches and caches the feed | ☐ |
 | 3 | `catalog-browsing-ui` | Grid, categories, search, details incl. setup instructions; full controller navigation | ☐ |
 | 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback | ☐ |
