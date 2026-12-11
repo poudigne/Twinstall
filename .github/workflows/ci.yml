@@ -14,6 +14,24 @@ permissions:
   contents: read
 
 jobs:
+  openspec-archived:
+    name: OpenSpec archived
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # Every OpenSpec change must be archived (specs synced to openspec/specs/) before merging.
+      - name: Fail if any OpenSpec change is still active
+        run: |
+          active=$(find openspec/changes -mindepth 1 -maxdepth 1 -type d ! -name archive -printf '%f\n' 2>/dev/null | sort)
+          if [ -n "$active" ]; then
+            echo "::error::Archive these OpenSpec changes before merging (openspec-archive-change):"
+            echo "$active" | sed 's/^/  - /'
+            exit 1
+          fi
+          echo "No active OpenSpec changes."
+
   build:
     name: Build, lint, test
     runs-on: ubuntu-latest
