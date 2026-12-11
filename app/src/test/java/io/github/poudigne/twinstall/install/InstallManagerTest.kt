@@ -5,6 +5,8 @@ import io.github.poudigne.twinstall.catalog.Category
 import io.github.poudigne.twinstall.release.Resolution
 import io.github.poudigne.twinstall.ui.browse.TestApps
 import java.io.File
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -75,13 +77,19 @@ class InstallManagerTest {
 
         serve(); serve()
         val seen = mutableListOf<Map<String, DownloadState>>()
-        manager.processQueue { _, _ -> seen += manager.states.value }
+        val notified = mutableListOf<Int?>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { manager.states.collect { seen += it } }
+        manager.processQueue { _, percent -> notified += percent }
+        collector.cancel()
 
         assertEquals(listOf("gbaduo", "retrods"), installed)
         // While GBADuo downloads, RetroDS waits.
-        assertEquals(DownloadState.Downloading(null), seen.first()["gbaduo"])
-        assertEquals(DownloadState.Queued, seen.first()["retrods"])
+        val gbaduoRunning = seen.filter { it["gbaduo"] is DownloadState.Downloading }
+        assertTrue(gbaduoRunning.isNotEmpty())
+        assertTrue(gbaduoRunning.all { it["retrods"] == DownloadState.Queued })
         assertTrue(seen.any { it["gbaduo"] == DownloadState.Downloading(100) })
+        // The notification isn't updated on every percent (Android rate-limits notifications).
+        assertTrue(notified.size < 10)
         // Both wait for Android's install result; the queue is empty.
         assertEquals(mapOf("gbaduo" to DownloadState.Installing, "retrods" to DownloadState.Installing), manager.states.value)
         assertEquals(null, manager.currentItem())
@@ -92,7 +100,14 @@ class InstallManagerTest {
         manager.request(gbaduo, resolution("gbaduo"))
         manager.request(retrods, resolution("retrods"))
         serve(); serve()
-        manager.processQueue { item, percent -> if (item.appId == "gbaduo" && (percent ?: 0) > 0) manager.cancel("gbaduo") }
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            manager.states.collect { states ->
+                val gba = states["gbaduo"]
+                if (gba is DownloadState.Downloading && (gba.percent ?: 0) > 0) manager.cancel("gbaduo")
+            }
+        }
+        manager.processQueue { _, _ -> }
+        job.cancel()
 
         assertEquals(listOf("retrods"), installed)
         assertFalse("gbaduo" in manager.states.value)

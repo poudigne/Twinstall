@@ -38,6 +38,7 @@ class InstallManager(
     private val onInstalled: () -> Unit = {},
     private val notifyConfirmation: (PendingConfirmation) -> Unit = {},
     private val uiStarted: () -> Boolean = { true },
+    private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 },
 ) {
     private val progress = MutableStateFlow<Map<String, Int?>>(emptyMap())
     private val installing = MutableStateFlow<Set<String>>(emptySet())
@@ -95,6 +96,7 @@ class InstallManager(
             setProgress(item.appId, null)
             foreground.show(item, null)
             var lastPercent: Int? = -1
+            var lastNotified = nowMs()
             val result = downloader.download(
                 item,
                 onProgress = { done, total ->
@@ -102,7 +104,11 @@ class InstallManager(
                     if (percent != lastPercent) {
                         lastPercent = percent
                         setProgress(item.appId, percent)
-                        foreground.show(item, percent)
+                        // Android drops notification updates beyond ~10 per second: keep well under.
+                        if (nowMs() - lastNotified >= NOTIFICATION_INTERVAL_MS) {
+                            lastNotified = nowMs()
+                            foreground.show(item, percent)
+                        }
                     }
                 },
                 isCancelled = { queue.head?.appId != item.appId },
@@ -177,6 +183,8 @@ class InstallManager(
         _states.value = states
     }
 }
+
+private const val NOTIFICATION_INTERVAL_MS = 500L
 
 /** PackageInstaller's status, reduced to what Twinstall acts on. */
 sealed interface InstallStatus {

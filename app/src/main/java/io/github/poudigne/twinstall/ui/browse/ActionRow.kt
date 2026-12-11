@@ -71,7 +71,8 @@ fun ActionRow(appId: String, action: PrimaryAction, download: DownloadState?, on
             } else {
                 Button(onClick = onAction, enabled = action.runnable, modifier = buttonModifier) { Text(stringResource(actionLabel(action))) }
             }
-            if (download != null && download !is DownloadState.Failed) {
+            // While installing, the (disabled) button already says so.
+            if (download == DownloadState.Queued || download is DownloadState.Downloading) {
                 Text(downloadStateText(download), style = MaterialTheme.typography.bodyMedium)
             }
         }

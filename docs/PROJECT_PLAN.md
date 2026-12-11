@@ -77,7 +77,7 @@ No modes. Grid controls move focus; details controls act on the shown details (b
 | Right stick (AXIS_RZ) | | Scroll, speed ∝ tilt² past a 0.2 dead zone | |
 | L2 / R2 | | Previous / next screenshot | |
 | X | | Open the homepage (always consumed: an unhandled X becomes Delete) | same |
-| A | Narrow: open the details page. Wide/Duo: reserved for **Install** (Milestone 5) | | n/a |
+| A | Wide/Duo: the focused app's primary action (Install, Update, Open, Cancel). Narrow: open the details page; A on the page runs the action | | n/a |
 | B | Exit the app | Narrow page: back to the same card | Clear and close |
 | L1 / R1 | Previous / next category (wraps) | same | same |
 | Y | Open search | same | n/a |
@@ -88,8 +88,9 @@ Focus is always visible (3 dp border); cards are focusable even in touch mode. L
 | Package | Responsibility |
 |---|---|
 | `catalog/` | Fetch and cache the feed (OkHttp + ETag, kotlinx.serialization). Keep the last good copy for offline use, with a copy bundled in the APK for the first launch. |
-| `github/` | GitHub Releases API client. Picks the asset with `assetPattern`. Handles rate limits: 60 req/h unauthenticated, ETag conditional requests, optional personal token in Settings. |
-| `install/` | Download to cache with progress, then install through a `PackageInstaller` session. Needs `REQUEST_INSTALL_PACKAGES` and handles the "install unknown apps" permission flow. |
+| `release/` | Latest release of an app from its source: `GitHubResolver` (releases API, `assetPattern`, prereleases, size, SHA-256 digest, ETag body cache, rate-limit errors) and `HtmlResolver` (first `apkPattern` link, `versionPattern`), the same rules as `catalog/tools/check_sources.py`. `ReleaseRepository` resolves on demand and caches results for 30 minutes. A personal token in Settings comes in Milestone 7. |
+| `apps/` | Installed versions of catalog packages (`PackageManager`, `QUERY_ALL_PACKAGES`) and the primary action (Install, Update, Open, Cancel) from installed version, latest release and install job. |
+| `install/` | `InstallManager`: a persisted download queue, per-app states, and install results. `DownloadWorker` (WorkManager, foreground `dataSync`) drains the queue one APK at a time; `ApkDownloader` verifies size and SHA-256; `PackageInstallerApkInstaller` checks the package name and commits a `PackageInstaller` session; `InstallResultReceiver` maps the outcome. `InstallPermissionGate` handles the "install unknown apps" permission. |
 | `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). |
 | `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
 | `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map the details buttons (X, L2, R2). On one display, the browser uses its list-detail layouts. |

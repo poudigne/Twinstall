@@ -18,7 +18,7 @@
 - [x] 3.2 Implement `install/InstallQueue` (JSON file, `StateFlow`, add, cancel, head). Verify with unit tests: order, cancelling a queued item, and surviving a new instance (persistence).
 - [x] 3.3 Implement the download engine (OkHttp stream to `cacheDir/downloads`, progress callback, cancellation between chunks, size and SHA-256 checks). Verify with MockWebServer tests: progress values, a size mismatch, a digest mismatch, and a cancel that deletes the partial file.
 - [x] 3.4 Implement `DownloadWorker` (unique `downloads` work with APPEND_OR_REPLACE, see design, foreground progress notification, loop over the queue, re-enqueued on start when the queue isn't empty) and the per-app `DownloadState`. Verify with a `work-testing` test that two queued items are processed in order, and with Robolectric that the card shows Queued and a percentage.
-- [ ] 3.5 Request `POST_NOTIFICATIONS` on the first download (Android 13+), and continue without it if denied. Verify on the Duo in 5.1.
+- [x] 3.5 Request `POST_NOTIFICATIONS` on the first download (Android 13+), and continue without it if denied. Verify on the Duo in 5.1. Done: asked on the first download (after the install permission), granted with the controller; downloads run either way.
 
 ## 4. Install
 
@@ -27,15 +27,15 @@
 
 ## 5. Devices (Duo)
 
-- [ ] 5.1 First install of GBADuo from the grid with A: the permission dialog, the setting, back to Twinstall, the notification permission, the download progress on the card and in the details, and the system confirmation operated with the D-pad and A. Afterwards GBADuo is installed and the action becomes Open; A opens it. Capture both screens.
-- [ ] 5.2 Queue and background: A on Duo Launcher and then on RetroDS, then Home while downloading. The notification shows progress, and the queue finishes in order. Install prompts appear when returning, or come through the notification.
-- [ ] 5.3 Cancel: A during a download stops it, the partial file is deleted (checked with `run-as ls`), and the action returns to Install.
-- [ ] 5.4 Update: install GBADuo v1.0.5 with `adb install` from its GitHub release, check that the action is Update, run it, and check that v1.0.6 is installed. Note whether the confirmation was skipped (the installer of record is adb, so it should not be).
-- [ ] 5.5 Failures: turn Wi-Fi off and check the resolution error in the details. If an app installed from another source with a different signature is available on the Duo, check the signature-conflict message; otherwise record that the mapping is covered by unit tests only.
+- [x] 5.1 First install of GBADuo from the grid with A: the permission dialog, the setting, back to Twinstall, the notification permission, the download progress on the card and in the details, and the system confirmation operated with the D-pad and A. Afterwards GBADuo is installed and the action becomes Open; A opens it. Capture both screens. Done on the Duo (Android 16): the dialog had focus on "Open setting"; in the system setting the D-pad first lands on its back arrow, and Tab (not D-pad down) reaches the toggle when sent through adb, so check the physical D-pad there; the install continued on return without a restart; GBADuo v1.0.6 installed with Twinstall as installer of record, APK deleted, A opened it.
+- [x] 5.2 Queue and background: A on Duo Launcher and then on RetroDS, then Home while downloading. The notification shows progress, and the queue finishes in order. Install prompts appear when returning, or come through the notification. Done: Duo Launcher (72 MB) then RetroDS (11 MB) downloaded in order; prompts showed one after the other on return; with Twinstall in the background the FF7Recomp download finished and a "Tap to install" notification was posted (cleared on return). Found and fixed: progress notifications were updated on every percent (379 rate-limit violations); now at most every 500 ms. Cancelling a prompt shows "Install cancelled." and deletes the APK.
+- [x] 5.3 Cancel: A during a download stops it, the partial file is deleted (checked with `run-as ls`), and the action returns to Install. Done: a 37 MB .part file existed mid-download; after A no file was left, the queue was empty and the action was Install again.
+- [x] 5.4 Update: install GBADuo v1.0.5 with `adb install` from its GitHub release, check that the action is Update, run it, and check that v1.0.6 is installed. Note whether the confirmation was skipped (the installer of record is adb, so it should not be). Done: adb-installed v1.0.5 showed Update; the system asked for confirmation (installer of record was adb) and v1.0.6 was installed. Skipping the confirmation for Twinstall's own installs is not checked on the device yet.
+- [x] 5.5 Failures: turn Wi-Fi off and check the resolution error in the details. If an app installed from another source with a different signature is available on the Duo, check the signature-conflict message; otherwise record that the mapping is covered by unit tests only. Done: with Wi-Fi off, RE2 Recomp showed "No internet connection…" and Install was dimmed in the details and the legend. No catalog app on the Duo is installed from a source with a different signature, so the conflict message is covered by unit tests only. Seen: Azahar installed by Obtainium reports 2127.1-vanilla, so it shows Update against tag 2127.1 (the known risk in design.md).
 
 ## 6. Docs
 
-- [ ] 6.1 Update `README.md` (installing and updating, permissions and why each one is needed, downloads in the background) and `docs/PROJECT_PLAN.md` (A in the controller mapping, and the `release/`, `install/` and `apps/` packages). Verify that `openspec validate --all` passes.
+- [x] 6.1 Update `README.md` (installing and updating, permissions and why each one is needed, downloads in the background) and `docs/PROJECT_PLAN.md` (A in the controller mapping, and the `release/`, `install/` and `apps/` packages). Verify that `openspec validate --all` passes.
 
 ## Workflow follow-up
 
