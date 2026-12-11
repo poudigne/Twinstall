@@ -50,6 +50,21 @@ class UpdateChecksTest {
     }
 
     @Test
+    fun skippedReleaseIsNotAnnouncedButTheNextOneIs() = runTest {
+        var latest = "v1.0.6"
+        val checker = UpdateChecker(
+            loadCatalog = { TestApps.catalog.copy(apps = listOf(gbaduo)) },
+            readInstalled = { _ -> mapOf(gbaduo.packageName to InstalledApp(gbaduo.packageName, "1.0.5", 22)) },
+            readTracked = { emptyMap() },
+            resolve = { ResolveResult.Success(Resolution(latest, "u")) },
+            readSkipped = { mapOf(gbaduo.packageName to "v1.0.6") },
+        )
+        assertEquals(emptyList<FoundUpdate>(), checker.check())
+        latest = "v1.0.7"
+        assertEquals(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.7")), checker.check())
+    }
+
+    @Test
     fun deduplication() {
         val found = listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.7"), FoundUpdate("retrods", "RetroDS", "v1.2.1"))
         assertEquals(found, newUpdates(emptyMap(), found))

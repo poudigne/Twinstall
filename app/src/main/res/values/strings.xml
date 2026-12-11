@@ -68,6 +68,9 @@
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_on">On</string>
     <string name="settings_notifications_off">Off — tap to allow</string>
+    <string name="menu_open">Open without updating</string>
+    <string name="menu_skip_update">Skip %1$s</string>
+    <string name="menu_unskip_update">Offer %1$s again</string>
     <string name="menu_uninstall">Uninstall</string>
     <string name="menu_close">Close</string>
 

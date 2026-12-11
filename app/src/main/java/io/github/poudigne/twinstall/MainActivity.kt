@@ -85,6 +85,8 @@ class MainActivity : ComponentActivity() {
         override fun openUrl(url: String) = openInBrowser(url)
         override fun runPrimaryAction(app: CatalogApp) = this@MainActivity.runPrimaryAction(app)
         override fun uninstall(app: CatalogApp) = this@MainActivity.uninstall(app)
+        override fun openApp(app: CatalogApp) = this@MainActivity.openApp(app)
+        override fun skipUpdate(app: CatalogApp, skip: Boolean) = viewModel.skipUpdate(app, skip)
     }
 
     /** The "More options" menu, shared with the second display's "More" button. */

@@ -46,6 +46,7 @@ class BrowseScreenTest {
     private val opened = mutableListOf<String>()
     private val primaryActions = mutableListOf<String>()
     private val uninstalled = mutableListOf<String>()
+    private val launched = mutableListOf<String>()
     private val catalogState = MutableStateFlow(CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE))
 
     private lateinit var vm: BrowseViewModel
@@ -72,6 +73,7 @@ class BrowseScreenTest {
             releases,
             resolveDelayMs = 0,
             installedApps = io.github.poudigne.twinstall.apps.InstalledApps(pm),
+            skippedUpdates = io.github.poudigne.twinstall.tracking.SkippedUpdates(io.github.poudigne.twinstall.tracking.MemorySkipStore()),
         ) {}
         val actions = object : BrowseActions {
             override fun selectCategory(category: BrowseCategory) = vm.selectCategory(category)
@@ -87,6 +89,8 @@ class BrowseScreenTest {
             override fun runPrimaryAction(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
                 primaryActions += app.id
             }
+            override fun openApp(app: io.github.poudigne.twinstall.catalog.CatalogApp) { launched += app.id }
+            override fun skipUpdate(app: io.github.poudigne.twinstall.catalog.CatalogApp, skip: Boolean) = vm.skipUpdate(app, skip)
             override fun uninstall(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
                 uninstalled += app.id
             }
@@ -277,6 +281,40 @@ class BrowseScreenTest {
         compose.onNodeWithTag("menu-uninstall").performKeyInput { pressKey(Key.ButtonA) }
         compose.runOnIdle { assertEquals(listOf("melonds"), uninstalled) }
         compose.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun moreMenuOpensWithoutUpdatingAndSkipsTheRelease() {
+        // melonDS 0.9 is installed and v1.0 is out: A would update.
+        installed = mapOf("com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "0.9", 1))
+        launch()
+        press("card-pokedaisy", Key.DirectionRight)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("update-melonds", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+
+        // Select, A on "Open without updating" (focused first): launched, not updated.
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithTag("menu-open").assertIsFocused()
+        compose.onNodeWithTag("menu-open").performKeyInput { pressKey(Key.ButtonA) }
+        compose.runOnIdle {
+            assertEquals(listOf("melonds"), launched)
+            assertEquals(emptyList<String>(), primaryActions)
+        }
+
+        // Select, down, A on "Skip v1.0": the update mark goes, the installed mark shows.
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithText("Skip v1.0").assertExists()
+        compose.onNodeWithTag("menu-open").performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithTag("menu-skip_update").assertIsFocused()
+        compose.onNodeWithTag("menu-skip_update").performKeyInput { pressKey(Key.ButtonA) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("installed-melonds", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("update-melonds", useUnmergedTree = true).assertDoesNotExist()
+
+        // The menu now offers it again, first.
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithTag("menu-unskip_update").assertIsFocused()
+        compose.onNodeWithTag("menu-unskip_update").performKeyInput { pressKey(Key.ButtonA) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("update-melonds", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

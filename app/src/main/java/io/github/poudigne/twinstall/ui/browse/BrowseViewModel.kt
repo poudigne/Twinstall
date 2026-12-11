@@ -17,6 +17,7 @@ import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.install.InstallManager
 import io.github.poudigne.twinstall.release.ResolveResult
 import io.github.poudigne.twinstall.tracking.TrackedInstall
+import io.github.poudigne.twinstall.tracking.SkippedUpdates
 import io.github.poudigne.twinstall.tracking.TrackedInstalls
 import io.github.poudigne.twinstall.tracking.updateAvailable
 import io.github.poudigne.twinstall.release.ReleaseInfo
@@ -51,19 +52,32 @@ data class BrowseUiState(
     val downloads: Map<String, DownloadState> = emptyMap(),
     /** What Twinstall installed, by package name (app-tracking spec). */
     val tracked: Map<String, TrackedInstall> = emptyMap(),
+    /** Skipped releases (their tags) by package name (app-tracking spec, "Skip this version"). */
+    val skipped: Map<String, String> = emptyMap(),
 ) {
     val selectedRelease: ReleaseInfo? get() = selectedApp?.let { releases[it.id] }
 
-    /** What A does for [app] right now. */
-    fun actionFor(app: CatalogApp): PrimaryAction =
-        primaryAction(installed[app.packageName], releases[app.id], downloads[app.id], tracked[app.packageName], app.versionNamePattern)
+    /** What A does for [app] right now. A skipped update leaves Open. */
+    fun actionFor(app: CatalogApp): PrimaryAction {
+        val action = primaryAction(installed[app.packageName], releases[app.id], downloads[app.id], tracked[app.packageName], app.versionNamePattern)
+        return if (action == PrimaryAction.UPDATE && isSkipped(app)) PrimaryAction.OPEN else action
+    }
+
+    /** The tag of [app]'s latest release, once resolved. */
+    fun latestTag(app: CatalogApp): String? = (releases[app.id] as? ReleaseInfo.Resolved)?.resolution?.version
 
     /** How many installed catalog apps have an update (the Installed tab's count). */
     val updateCount: Int
         get() = catalogState.catalog?.apps.orEmpty().count(::hasUpdate)
 
-    /** Whether [app] is installed and has an update (app-tracking spec); false while unknown. */
-    fun hasUpdate(app: CatalogApp): Boolean {
+    /** Whether [app] is installed and has an update the user didn't skip (app-tracking spec); false while unknown. */
+    fun hasUpdate(app: CatalogApp): Boolean = newerRelease(app) && !isSkipped(app)
+
+    /** Whether [app] has an update and the user skipped exactly that release. */
+    fun isSkipped(app: CatalogApp): Boolean =
+        newerRelease(app) && skipped[app.packageName]?.let { it == latestTag(app) } == true
+
+    private fun newerRelease(app: CatalogApp): Boolean {
         val installedApp = installed[app.packageName] ?: return false
         val latest = (releases[app.id] as? ReleaseInfo.Resolved)?.resolution
         return updateAvailable(installedApp, tracked[app.packageName], latest, app.versionNamePattern) == true
@@ -92,6 +106,7 @@ class BrowseViewModel(
     private val installedApps: InstalledApps? = null,
     private val installManager: InstallManager? = null,
     private val trackedInstalls: TrackedInstalls? = null,
+    private val skippedUpdates: SkippedUpdates? = null,
     downloads: StateFlow<Map<String, DownloadState>>? = installManager?.states,
     refresh: suspend () -> Unit,
 ) : ViewModel() {
@@ -105,6 +120,7 @@ class BrowseViewModel(
         val installed: Map<String, InstalledApp>,
         val downloads: Map<String, DownloadState>,
         val tracked: Map<String, TrackedInstall>,
+        val skipped: Map<String, String>,
     )
 
     private val status = combine(
@@ -112,6 +128,7 @@ class BrowseViewModel(
         installedApps?.installed ?: MutableStateFlow(emptyMap()),
         downloads ?: MutableStateFlow(emptyMap()),
         trackedInstalls?.records ?: MutableStateFlow(emptyMap()),
+        skippedUpdates?.skipped ?: MutableStateFlow(emptyMap()),
         ::Status,
     )
 
@@ -125,6 +142,7 @@ class BrowseViewModel(
                 installed = status.installed,
                 downloads = status.downloads,
                 tracked = status.tracked,
+                skipped = status.skipped,
             )
             val visible = filterApps(
                 base.catalogState.catalog?.apps.orEmpty(),
@@ -197,6 +215,12 @@ class BrowseViewModel(
         installManager?.cancel(app.id)
     }
 
+    /** Skips [app]'s latest release (the menu's "Skip"), or offers it again when [skip] is false. */
+    fun skipUpdate(app: CatalogApp, skip: Boolean) {
+        val store = skippedUpdates ?: return
+        store.set(app.packageName, if (skip) uiState.value.latestTag(app) ?: return else null)
+    }
+
     /** Re-reads installed versions, e.g. when Twinstall returns to the foreground. */
     fun refreshInstalled() {
         if (installedApps != null) viewModelScope.launch { refreshInstalledAndPrune(null) }
@@ -211,6 +235,7 @@ class BrowseViewModel(
         if (packages != null) apps.refresh(packages) else apps.refresh()
         if (packages?.isEmpty() == true || currentPackages().isEmpty()) return
         trackedInstalls?.prune(apps.installed.value)
+        skippedUpdates?.prune(apps.installed.value.keys)
     }
 
     private fun currentPackages(): List<String> = uiState.value.catalogState.catalog?.apps.orEmpty().map { it.packageName }
@@ -226,6 +251,7 @@ class BrowseViewModel(
                     installedApps = application.installedApps,
                     installManager = application.installManager,
                     trackedInstalls = application.trackedInstalls,
+                    skippedUpdates = application.skippedUpdates,
                     refresh = repository::refresh,
                 )
             }

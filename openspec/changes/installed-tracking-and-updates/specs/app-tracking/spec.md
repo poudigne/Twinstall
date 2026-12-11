@@ -47,6 +47,21 @@ For an installed app without a valid record, Twinstall SHALL compare its version
 - **WHEN** an app reports `0.1.5-beta13` and the latest tag is `android-0.1.5-beta14`
 - **THEN** the app has an update, and `0.1.5-rc1` installed against `0.1.5-beta14` has none
 
+### Requirement: Skip this version
+From the More options menu, the user SHALL be able to skip an app's latest release. A skipped release SHALL not count as an update: no update mark, not in the Installed tab's count or its updates-first order, and A SHALL offer Open. A later release (any other tag) SHALL be offered again. The menu SHALL offer to undo the skip ("Offer <tag> again") while that release is the latest. Skips SHALL persist across restarts and SHALL be forgotten when the app is uninstalled.
+
+#### Scenario: Skip a release
+- **WHEN** GBADuo v1.0.5 is installed, v1.0.6 is out, and the user chooses "Skip v1.0.6"
+- **THEN** GBADuo's card shows the installed mark instead of the update mark, the Installed tab's count drops by one, and A opens GBADuo
+
+#### Scenario: Next release
+- **WHEN** v1.0.6 was skipped and v1.0.7 is published
+- **THEN** GBADuo shows the update mark again and A updates it to v1.0.7
+
+#### Scenario: Undo
+- **WHEN** v1.0.6 was skipped and the user chooses "Offer v1.0.6 again"
+- **THEN** the update mark comes back and A updates
+
 ### Requirement: Installed apps are checked at launch
 At launch and whenever Twinstall returns to the foreground, Twinstall SHALL look up the latest release of every installed catalog app, within the release cache's limits, so that update marks and the Installed tab are current without focusing each card. Apps that are not installed SHALL still be looked up only when needed.
 

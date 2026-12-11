@@ -83,7 +83,10 @@ Requirements: `specs/app-tracking`, `specs/app-menu`, and the `app-install`, `ca
   - **When:** it opens only when the selected app has actions (installed). In every layout, including the narrow page.
   - **Display:** a Compose `Dialog` on the top screen, with a title (the app's name) and one row per action. Rows use the existing `dialogButton` modifier, so A clicks, they're focusable in touch mode, and the first row gets focus. B, or a tap outside, dismisses.
   - **Legend:** "Select More" in the header, dimmed when the selected app has no actions.
-  - **Signature conflict:** the failure text names "Select → Uninstall". Uninstall is the only action, so it's focused when the menu opens.
+  - **Actions:** `menuActions` gives Open without updating and Skip <tag> (with an update), Offer <tag> again (when the latest release is skipped), then Uninstall. Labels take the latest tag as their format argument.
+  - **Signature conflict:** the failure text names "Select → Uninstall", and `initialMenuAction` focuses Uninstall when the app's download state is `Failed(CONFLICT)`; otherwise the first row is focused.
+- **Skip this version:** `tracking/SkippedUpdates`, package → skipped tag, in app-private SharedPreferences (not Room: one string per package, no queries, and it works for apps installed from any source, which have no tracking record). `BrowseUiState.isSkipped` is true when there is an update and its tag is the skipped one; `hasUpdate` excludes it, so the mark, the tab count and order, and `actionFor` (UPDATE becomes OPEN) all follow. Skips of uninstalled packages are pruned with the records.
+  - *Why A still updates:* Twinstall manages apps; people launch from their launcher (e.g. Cocoon). Updating stays one press, and launching an outdated app is the rarer case, so it goes in the menu.
 - **Uninstall:** `startActivity(Intent(Intent.ACTION_DELETE, "package:$pkg"))`, which needs `REQUEST_DELETE_PACKAGES` (install-time) on API 28+.
   - Android shows its own confirmation.
   - The result comes back through the existing `onResume → refreshInstalled()`. That updates the card, tab and action, and drops the record.

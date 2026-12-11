@@ -117,11 +117,12 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 | 8 | `release-v1` | App signing; Twinstall publishes its own APK on GitHub Releases and updates itself through its own catalog entry | ☐ |
 
 ### After v1
-Planned for v1.1, once v1 is released. Same workflow: one OpenSpec change per milestone.
+Planned for v1.1 and v1.2, once v1 is released. Same workflow: one OpenSpec change per milestone.
 
 | # | Change | Outcome | Status |
 |---|---|---|---|
 | 9 | `sort-and-filter` | A sort/filter panel opened with Start or Select (D-pad and A to choose, B to close); the active choice shows in the header. Sort: A–Z, Z–A, last updated (latest release date, from Milestone 6's lookup of every app), most recently added (needs a new per-app `added` date in `catalog.json` and `schema.json`). Filter: installed, not installed, update available. | ☐ |
+| 10 | `update-changelog` | Show what changed in an available update: the release notes (GitHub release body, rendered as plain text or simple Markdown) in the details when an update is available, before updating. v1.1 or v1.2. | ☐ |
 
 ## Verification strategy
 - Unit tests: catalog parsing, asset-pattern matching, version comparison

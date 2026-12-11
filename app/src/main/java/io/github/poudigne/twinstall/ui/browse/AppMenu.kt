@@ -29,19 +29,46 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.poudigne.twinstall.R
 import io.github.poudigne.twinstall.catalog.CatalogApp
+import io.github.poudigne.twinstall.install.DownloadState
+import io.github.poudigne.twinstall.install.InstallFailure
 import io.github.poudigne.twinstall.install.dialogButton
 
 /** Android's uninstall request for [packageName]: it shows its own confirmation (app-menu spec, "Uninstall"). */
 fun uninstallIntent(packageName: String): Intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))
 
-/** An action of the "More options" menu (app-menu spec). Later actions (e.g. switching channel) go here. */
+/**
+ * An action of the "More options" menu (app-menu spec). Later actions (e.g. switching channel) go
+ * here. Labels may take the latest release's tag as their argument.
+ */
 enum class MenuAction(@param:StringRes val label: Int) {
+    /** Launch without updating (A updates when an update is available). */
+    OPEN(R.string.menu_open),
+    SKIP_UPDATE(R.string.menu_skip_update),
+    UNSKIP_UPDATE(R.string.menu_unskip_update),
     UNINSTALL(R.string.menu_uninstall),
 }
 
-/** The menu's actions for [app]: Uninstall when it is installed. Empty means Select does nothing. */
+/**
+ * The menu's actions for [app]: with an update, Open and Skip; with a skipped update, the way back;
+ * Uninstall whenever it is installed. Empty means Select does nothing.
+ */
 fun menuActions(app: CatalogApp, state: BrowseUiState): List<MenuAction> = buildList {
-    if (app.packageName in state.installed) add(MenuAction.UNINSTALL)
+    if (app.packageName !in state.installed) return@buildList
+    if (state.hasUpdate(app)) {
+        add(MenuAction.OPEN)
+        add(MenuAction.SKIP_UPDATE)
+    }
+    if (state.isSkipped(app)) add(MenuAction.UNSKIP_UPDATE)
+    add(MenuAction.UNINSTALL)
+}
+
+/**
+ * The row focused when the menu opens: Uninstall after a signature conflict (the failure message
+ * says "Select, then Uninstall"), otherwise the first row.
+ */
+fun initialMenuAction(app: CatalogApp, state: BrowseUiState, actions: List<MenuAction>): MenuAction? {
+    val conflict = (state.downloads[app.id] as? DownloadState.Failed)?.reason == InstallFailure.CONFLICT
+    return if (conflict && MenuAction.UNINSTALL in actions) MenuAction.UNINSTALL else actions.firstOrNull()
 }
 
 /**
@@ -54,11 +81,18 @@ class AppMenuState {
 }
 
 /**
- * The "More options" menu (app-menu spec): one row per action, the first focused. D-pad and A
+ * The "More options" menu (app-menu spec): one row per action, [initialFocus] focused. D-pad and A
  * choose; B (or a tap outside) closes it without doing anything.
  */
 @Composable
-fun AppMenuDialog(app: CatalogApp, actions: List<MenuAction>, onChoose: (MenuAction) -> Unit, onDismiss: () -> Unit) {
+fun AppMenuDialog(
+    app: CatalogApp,
+    actions: List<MenuAction>,
+    onChoose: (MenuAction) -> Unit,
+    onDismiss: () -> Unit,
+    latestTag: String? = null,
+    initialFocus: MenuAction? = actions.firstOrNull(),
+) {
     val firstFocus = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -72,16 +106,16 @@ fun AppMenuDialog(app: CatalogApp, actions: List<MenuAction>, onChoose: (MenuAct
                     true
                 },
             ) {
-                actions.forEachIndexed { index, action ->
+                actions.forEach { action ->
                     TextButton(
                         onClick = { onChoose(action) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .then(if (index == 0) Modifier.focusRequester(firstFocus) else Modifier)
+                            .then(if (action == initialFocus) Modifier.focusRequester(firstFocus) else Modifier)
                             .dialogButton { onChoose(action) }
                             .testTag("menu-${action.name.lowercase()}"),
                     ) {
-                        Text(stringResource(action.label), modifier = Modifier.padding(vertical = 4.dp))
+                        Text(stringResource(action.label, latestTag.orEmpty()), modifier = Modifier.padding(vertical = 4.dp))
                     }
                 }
                 LaunchedEffect(Unit) { firstFocus.awaitFocus() }
