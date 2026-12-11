@@ -6,7 +6,7 @@ A curated downloader and installer for games and apps recompiled for the **Retro
 
 Think [Obtainium](https://github.com/ImranR98/Obtainium), but with a curated catalog, built for a dual-screen handheld and a controller.
 
-> **Status:** early development. You can browse the catalog with the controller and install, update and open its apps. Update badges and an Installed tab come next. See the [project plan](docs/PROJECT_PLAN.md) for the roadmap.
+> **Status:** early development. You can browse the catalog with the controller; install, update, open and uninstall its apps; and see updates at a glance. Background update checks come next. See the [project plan](docs/PROJECT_PLAN.md) for the roadmap.
 
 ## Building
 
@@ -57,6 +57,7 @@ python catalog/tools/check_sources.py --only <id>            # resolves the live
 | D-pad | Move through the grid (the details follow the focused app) |
 | L1 / R1 | Previous / next category |
 | Y | Search |
+| Select | More options for the focused app (Uninstall) |
 | Right stick | Scroll the details (faster with more tilt) |
 | L2 / R2 | Previous / next screenshot |
 | X | Open the app's homepage |
@@ -67,14 +68,28 @@ There is no mode to enter: the details controls work wherever the details are sh
 
 ## Installing and updating
 
-Twinstall finds each app's latest release at its source (GitHub releases, or the project's download page) when you look at it, and shows the version, date and size in the details. A then:
+Twinstall finds each app's latest release at its source (GitHub releases, or the project's download page): for installed apps at launch and whenever you come back, for the others when you look at them. The details show the version, date and size. A then:
 
 - **Install**: downloads the APK, checks it (size, GitHub's SHA-256 checksum when published, and that it is the catalog's app), and hands it to Android, which asks you to confirm.
-- **Update**: the installed version differs from the latest release. Android asks to confirm, except for apps Twinstall installed itself on Android 12 and later.
+- **Update**: a newer release exists (see below). Android asks to confirm, except for apps Twinstall installed itself on Android 12 and later.
 - **Open**: the app is up to date.
 - **Cancel**: stops a queued or running download.
 
 Downloads run one at a time; pressing A on more apps queues them. They keep going when you leave Twinstall, with a progress notification, and the install prompt waits until you come back (or tap its notification). Progress shows on the card and in the details. If an install fails, the details say why: for example, an app installed from another source with a different signature must be uninstalled first.
+
+### Installed apps and updates
+
+Installed catalog apps carry a small check on their card; apps with an update carry an up arrow instead. The **Installed** tab (right after All) lists every installed catalog app, updates first, and counts the updates ("Installed · 2").
+
+How Twinstall decides there's an update:
+- **Apps Twinstall installed:** it remembers the release it installed (channel, tag, file, date) and offers an update only when the channel's newest release is a later one. Version names don't matter, so an app that calls itself `2127.1-vanilla` is still up to date on release `2127.1`.
+- **Apps installed elsewhere** (e.g. by Obtainium): their version name is compared with the latest tag, leniently: numbers in order, alpha < beta < rc < release, other suffixes ignored. A catalog entry can add `versionNamePattern` for an app this still gets wrong.
+
+Every app has one channel ("stable") for now; tracking is ready for more (nightly, beta) later.
+
+### Uninstalling
+
+Press **Select** on an installed app, then **A** on **Uninstall**; Android asks to confirm. A single mis-press can't remove anything. (On touch screens, the details have a **More** button.)
 
 ### Permissions
 
@@ -84,6 +99,7 @@ Downloads run one at a time; pressing A on more apps queues them. They keep goin
 | Notifications (`POST_NOTIFICATIONS`) | Download progress and "Tap to install" when Twinstall is in the background. Asked on the first download; optional. |
 | See installed apps (`QUERY_ALL_PACKAGES`) | To tell whether each catalog app is installed and at which version. Twinstall is sideloaded, not on the Play Store. |
 | Foreground service (data sync) | To keep a download running when you leave Twinstall. |
+| Uninstall (`REQUEST_DELETE_PACKAGES`) | To ask Android to uninstall an app from the Select menu. Android always confirms. |
 | Update without asking (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`) | Lets Android 12+ skip the confirmation for updates of apps Twinstall installed. |
 
 **On the Retroid Pocket Duo** the grid uses the top screen and the focused app's details (with screenshots) show on the bottom screen, driven by the controls above. You can also scroll, swipe and tap the bottom screen directly. When you leave Twinstall, the bottom screen goes back to your launcher.

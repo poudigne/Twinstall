@@ -81,6 +81,7 @@ No modes. Grid controls move focus; details controls act on the shown details (b
 | B | Exit the app | Narrow page: back to the same card | Clear and close |
 | L1 / R1 | Previous / next category (wraps) | same | same |
 | Y | Open search | same | n/a |
+| Select | "More options" menu for the focused app (Uninstall), D-pad + A to choose, B to close | | n/a |
 
 Focus is always visible (3 dp border); cards are focusable even in touch mode. Legends are button chips in one style (`ControlsLegend`): grid controls in the header, details controls in a footer pinned under the details (`DetailsControlsFooter`).
 
@@ -91,7 +92,7 @@ Focus is always visible (3 dp border); cards are focusable even in touch mode. L
 | `release/` | Latest release of an app from its source: `GitHubResolver` (releases API, `assetPattern`, prereleases, size, SHA-256 digest, ETag body cache, rate-limit errors) and `HtmlResolver` (first `apkPattern` link, `versionPattern`), the same rules as `catalog/tools/check_sources.py`. `ReleaseRepository` resolves on demand and caches results for 30 minutes. A personal token in Settings comes in Milestone 7. |
 | `apps/` | Installed versions of catalog packages (`PackageManager`, `QUERY_ALL_PACKAGES`) and the primary action (Install, Update, Open, Cancel) from installed version, latest release and install job. |
 | `install/` | `InstallManager`: a persisted download queue, per-app states, and install results. `DownloadWorker` (WorkManager, foreground `dataSync`) drains the queue one APK at a time; `ApkDownloader` verifies size and SHA-256; `PackageInstallerApkInstaller` checks the package name and commits a `PackageInstaller` session; `InstallResultReceiver` maps the outcome. `InstallPermissionGate` handles the "install unknown apps" permission. |
-| `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). Uninstall requests (Milestone 6). |
+| `tracking/` | Room table of what Twinstall installed (`TrackedInstall`: channel, tag, asset, date, version code), pruned when an app is uninstalled or replaced. `updateAvailable` decides updates: the recorded release within its channel for Twinstall's installs, `compareVersions` (lenient: numbers, alpha < beta < rc < release, suffixes ignored) plus the catalog's optional `versionNamePattern` otherwise. |
 | `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
 | `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map the details buttons (X, L2, R2). On one display, the browser uses its list-detail layouts. |
 | `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |

@@ -355,6 +355,15 @@ fun BrowseScreen(
                     awaitFocusCard(null)
                 }
             }
+            // The focused card left the grid (e.g. uninstalled from the Installed tab): focus the
+            // first card instead of letting focus fall back to the tabs.
+            val visibleIds = state.visibleApps.map { it.id }
+            LaunchedEffect(visibleIds) {
+                val focusedId = lastFocusedId
+                if (focusedId != null && focusedId !in visibleIds && !state.searchOpen && !detailsOpen && visibleIds.isNotEmpty()) {
+                    awaitFocusCard(null)
+                }
+            }
             // First card at launch and after a category change (not while typing a query).
             LaunchedEffect(state.phase, state.category) {
                 if (state.phase == BrowseUiState.Phase.READY && !state.searchOpen) {

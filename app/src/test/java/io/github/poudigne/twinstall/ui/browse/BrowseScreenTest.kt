@@ -48,6 +48,7 @@ class BrowseScreenTest {
     private val uninstalled = mutableListOf<String>()
     private val catalogState = MutableStateFlow(CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE))
 
+    private lateinit var vm: BrowseViewModel
     private var installed = emptyMap<String, io.github.poudigne.twinstall.apps.InstalledApp>()
 
     private fun launch() {
@@ -66,7 +67,7 @@ class BrowseScreenTest {
                 },
             )
         }
-        val vm = BrowseViewModel(
+        vm = BrowseViewModel(
             catalogState,
             releases,
             resolveDelayMs = 0,
@@ -276,6 +277,26 @@ class BrowseScreenTest {
         compose.onNodeWithTag("menu-uninstall").performKeyInput { pressKey(Key.ButtonA) }
         compose.runOnIdle { assertEquals(listOf("melonds"), uninstalled) }
         compose.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun focusMovesToACardWhenTheFocusedOneIsUninstalled() {
+        installed = mapOf(
+            "com.example.pokedaisy" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.pokedaisy", "1.0", 1),
+            "com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "1.0", 1),
+        )
+        launch()
+        press("card-pokedaisy", Key.ButtonR1) // Installed
+        press("card-pokedaisy", Key.DirectionRight)
+        compose.onNodeWithTag("card-melonds").assertIsFocused()
+
+        // melonDS gets uninstalled (Twinstall re-reads installed apps on resume).
+        org.robolectric.Shadows.shadowOf(compose.activity.packageManager).deletePackage("com.example.melonds")
+        compose.runOnIdle { vm.refreshInstalled() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("card-melonds").fetchSemanticsNodes().isEmpty() }
+        compose.waitForIdle()
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
     }
 
     @Test

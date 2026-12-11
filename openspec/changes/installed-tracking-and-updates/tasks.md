@@ -24,13 +24,13 @@
 
 ## 4. Devices (Duo)
 
-- [ ] 4.1 Install GBADuo v1.0.5 with adb, launch Twinstall, and check that GBADuo's card shows the update mark without being focused, and that the Installed tab lists it first and reads "Installed · 1". Check that Azahar (`2127.1-vanilla`) shows Open. Capture both screens.
-- [ ] 4.2 Update GBADuo from Twinstall and check that a record is written (Open afterwards). Then install a different GBADuo build with adb and check that the record is discarded (the lenient comparison applies).
-- [ ] 4.3 Uninstall GBADuo with Select, A on Uninstall, then Android's confirmation. Check that the card loses its mark, the action is Install, and the Installed tab no longer lists it. Then press Select once and B, and check that nothing changed.
+- [x] 4.1 Install GBADuo v1.0.5 with adb, launch Twinstall, and check that GBADuo's card shows the update mark without being focused, and that the Installed tab lists it first and reads "Installed · 1". Check that Azahar (`2127.1-vanilla`) shows Open. Capture both screens. Done on the Duo: after `adb install` of v1.0.5, GBADuo's card showed the update mark without focus, the tab read "Installed · 1" and listed GBADuo first, and Azahar `2127.1-vanilla` showed a check (Open). Both placements captured (scratchpad `m6-beside-installed-tab.png`, `m6-corner-installed-tab.png`, attached to the PR description).
+- [x] 4.2 Update GBADuo from Twinstall and check that a record is written (Open afterwards). Then install a different GBADuo build with adb and check that the record is discarded (the lenient comparison applies). Done: updated from Twinstall (the first attempt hit CANCEL in Android's prompt and showed "Install cancelled."); a record `stable`/`v1.0.6`/versionCode 23 with its date was written (read from the pulled database). Replacing from another source can't be reproduced here: Android refuses an adb downgrade of a non-debuggable app, and uninstalling deletes the record anyway; covered by unit tests.
+- [x] 4.3 Uninstall GBADuo with Select, A on Uninstall, then Android's confirmation. Check that the card loses its mark, the action is Install, and the Installed tab no longer lists it. Then press Select once and B, and check that nothing changed. Done: Select opened the menu with Uninstall focused, B closed it with nothing changed; Select, A, then OK in Android's prompt uninstalled GBADuo, the record was deleted and the Installed tab dropped it. Found and fixed: focus fell back to the tabs when the focused card disappeared; it now moves to the first card (Robolectric test added).
 
 ## 5. Docs
 
-- [ ] 5.1 `README.md`: the Installed tab, update marks, the Select menu and uninstall, the new permission, and how updates are decided. `docs/PROJECT_PLAN.md`: Select in the controller mapping, and the `tracking/` package (Room, records, update detection). Verify that `openspec validate --all` passes.
+- [x] 5.1 `README.md`: the Installed tab, update marks, the Select menu and uninstall, the new permission, and how updates are decided. `docs/PROJECT_PLAN.md`: Select in the controller mapping, and the `tracking/` package (Room, records, update detection). Verify that `openspec validate --all` passes.
 
 ## Workflow follow-up
 
