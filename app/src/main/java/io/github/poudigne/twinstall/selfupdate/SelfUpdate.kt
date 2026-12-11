@@ -58,6 +58,10 @@ data class SelfUpdateState(
     val versionName: String = BuildConfig.VERSION_NAME,
     val release: ReleaseInfo? = null,
     val download: DownloadState? = null,
+    /** A check started from About is running. */
+    val checking: Boolean = false,
+    /** When the last check started from About finished. */
+    val checkedAt: java.time.Instant? = null,
 ) {
     /** UPDATE, CANCEL, BUSY or OPEN (up to date, or not known yet). */
     val action: PrimaryAction get() = primaryAction(SelfUpdate.installed, release, download)

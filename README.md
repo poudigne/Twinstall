@@ -10,7 +10,7 @@ Think [Obtainium](https://github.com/ImranR98/Obtainium), but with a curated cat
 
 ## Installing Twinstall
 
-Download `twinstall-vX.Y.Z.apk` from the [latest release](https://github.com/poudigne/Twinstall/releases/latest) on the Duo (or copy it over), open it, and allow your browser or file manager to install apps when Android asks. After that, Twinstall keeps itself up to date: press **Start**, then **About** to see its version and install a new release. The header shows "Menu · Twinstall update" when there is one, and the background check notifies you too.
+Download `twinstall-vX.Y.Z.apk` from the [latest release](https://github.com/poudigne/Twinstall/releases/latest) on the Duo (or copy it over), open it, and allow your browser or file manager to install apps when Android asks. After that, Twinstall keeps itself up to date: press **Start**, then **About** to see its version and install a new release. **Check for updates** there looks again right away and says when it last checked. The header shows "Menu · Twinstall update" when there is one, and the background check notifies you too.
 
 Maintainers: see [docs/RELEASING.md](docs/RELEASING.md) for signing and publishing.
 

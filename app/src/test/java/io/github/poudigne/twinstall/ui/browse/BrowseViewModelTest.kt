@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -49,8 +50,10 @@ class BrowseViewModelTest {
     private val source = MutableStateFlow(CatalogState())
     private var refreshCalls = 0
 
+    private val dispatcher = UnconfinedTestDispatcher()
+
     @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After
     fun tearDown() = Dispatchers.resetMain()
@@ -127,6 +130,35 @@ class BrowseViewModelTest {
         assertFalse(vm.uiState.value.searchOpen)
         assertEquals("", vm.uiState.value.query)
         assertEquals(4, vm.visibleIds().size)
+    }
+
+    @Test
+    fun checkForUpdatesShowsCheckingThenTheTime() {
+        var selfLookups = 0
+        val answer = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val releases = ReleaseRepository({ src ->
+            if ((src as AppSource.GitHub).repo == "poudigne/Twinstall") {
+                selfLookups++
+                if (selfLookups > 1) answer.await() // the forced check waits until released
+            }
+            ResolveResult.Success(Resolution("v${io.github.poudigne.twinstall.BuildConfig.VERSION_NAME}", "u"))
+        })
+        val vm = BrowseViewModel(source, releases, resolveDelayMs = 0) {}
+        assertEquals(1, selfLookups) // at launch
+        assertFalse(vm.uiState.value.selfUpdate.checking)
+
+        vm.checkSelf()
+        assertTrue(vm.uiState.value.selfUpdate.checking)
+        vm.checkSelf() // ignored while checking
+        assertEquals(2, selfLookups)
+
+        answer.complete(Unit)
+        assertTrue(vm.uiState.value.selfUpdate.checking) // still shown for the minimum time
+        dispatcher.scheduler.advanceUntilIdle()
+        val state = vm.uiState.value.selfUpdate
+        assertFalse(state.checking)
+        assertNotNull(state.checkedAt)
+        assertEquals(2, selfLookups)
     }
 
     @Test
