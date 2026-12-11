@@ -12,7 +12,13 @@
       "setup": "Nothing to supply.",
       "minSdk": 29,
       "homepage": "https://example.com",
-      "source": { "type": "github", "repo": "example/app", "assetPattern": "^app-.*\\.apk$", "includePrerelease": false }
+      "icon": "https://example.com/example-github.png",
+      "source": {
+        "type": "github",
+        "repo": "example/app",
+        "assetPattern": "^app-.*\\.apk$",
+        "includePrerelease": false
+      }
     },
     {
       "id": "example-html",
@@ -24,7 +30,13 @@
       "setup": "Your own legally dumped ROM.",
       "minSdk": 29,
       "homepage": "https://example.com",
-      "source": { "type": "html", "url": "https://example.com/latest", "apkPattern": "App-[0-9.]+\\.apk", "versionPattern": "App-([0-9.]+)\\.apk" }
+      "icon": "https://example.com/example-html.png",
+      "source": {
+        "type": "html",
+        "url": "https://example.com/latest",
+        "apkPattern": "App-[0-9.]+\\.apk",
+        "versionPattern": "App-([0-9.]+)\\.apk"
+      }
     }
   ]
 }

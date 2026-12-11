@@ -61,7 +61,10 @@
         },
         "minSdk": { "type": "integer", "minimum": 21 },
         "homepage": { "$ref": "#/$defs/httpsUrl" },
-        "icon": { "$ref": "#/$defs/httpsUrl" },
+        "icon": {
+          "description": "The app's own icon: a square PNG, WebP, JPEG or SVG over HTTPS. Omit it when the project publishes no icon image.",
+          "$ref": "#/$defs/httpsUrl"
+        },
         "screenshots": {
           "type": "array",
           "items": { "$ref": "#/$defs/httpsUrl" }

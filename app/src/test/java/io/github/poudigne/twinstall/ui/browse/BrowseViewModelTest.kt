@@ -1,0 +1,122 @@
+package io.github.poudigne.twinstall.ui.browse
+
+import io.github.poudigne.twinstall.catalog.AppSource
+import io.github.poudigne.twinstall.catalog.Catalog
+import io.github.poudigne.twinstall.catalog.CatalogApp
+import io.github.poudigne.twinstall.catalog.CatalogOrigin
+import io.github.poudigne.twinstall.catalog.CatalogState
+import io.github.poudigne.twinstall.catalog.CatalogSync
+import io.github.poudigne.twinstall.catalog.Category
+import io.github.poudigne.twinstall.catalog.DualScreen
+import java.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BrowseViewModelTest {
+    private fun app(id: String, category: Category, tags: List<String> = emptyList()) = CatalogApp(
+        id = id, name = id, packageName = "com.example.${id.replace("-", "")}", category = category,
+        description = "d", dualScreen = DualScreen.NONE, setup = "s", minSdk = 29,
+        homepage = "https://example.com", source = AppSource.GitHub("a/b", "x", false), tags = tags,
+    )
+
+    private val catalog = Catalog(
+        schemaVersion = 1,
+        updatedAt = Instant.parse("2026-12-11T00:00:00Z"),
+        apps = listOf(
+            app("pokedaisy", Category.GAME, listOf("pokemon")),
+            app("melonds", Category.EMULATOR, listOf("nds")),
+            app("azahar", Category.EMULATOR, listOf("3ds")),
+            app("launcher", Category.APP),
+        ),
+    )
+    private val source = MutableStateFlow(CatalogState())
+    private var refreshCalls = 0
+
+    @Before
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel() = BrowseViewModel(source) { refreshCalls++ }
+    private fun BrowseViewModel.visibleIds() = uiState.value.visibleApps.map { it.id }
+
+    @Test
+    fun refreshesOnceAndStartsLoading() {
+        val vm = viewModel()
+        assertEquals(1, refreshCalls)
+        assertEquals(BrowseUiState.Phase.LOADING, vm.uiState.value.phase)
+    }
+
+    @Test
+    fun noCatalogAfterFailedLoad() {
+        val vm = viewModel()
+        source.value = CatalogState(null, CatalogOrigin.NONE, CatalogSync.OFFLINE)
+        assertEquals(BrowseUiState.Phase.NO_CATALOG, vm.uiState.value.phase)
+    }
+
+    @Test
+    fun catalogArrivalSelectsFirstApp() {
+        val vm = viewModel()
+        source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+        assertEquals(BrowseUiState.Phase.READY, vm.uiState.value.phase)
+        assertEquals(listOf("pokedaisy", "melonds", "azahar", "launcher"), vm.visibleIds())
+        assertEquals("pokedaisy", vm.uiState.value.selectedApp?.id)
+    }
+
+    @Test
+    fun categoryChangesFilterAndMoveSelection() {
+        val vm = viewModel()
+        source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+        vm.select("launcher")
+
+        vm.nextCategory() // GAMES
+        assertEquals(BrowseCategory.GAMES, vm.uiState.value.category)
+        assertEquals(listOf("pokedaisy"), vm.visibleIds())
+        assertEquals("pokedaisy", vm.uiState.value.selectedApp?.id)
+
+        vm.previousCategory()
+        vm.previousCategory() // TOOLS (wrapped)
+        assertEquals(BrowseCategory.TOOLS, vm.uiState.value.category)
+        assertEquals(emptyList<String>(), vm.visibleIds())
+        assertNull(vm.uiState.value.selectedApp)
+    }
+
+    @Test
+    fun selectionFollowsFocusAndSurvivesWhileVisible() {
+        val vm = viewModel()
+        source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+        vm.select("azahar")
+        assertEquals("azahar", vm.uiState.value.selectedApp?.id)
+        vm.selectCategory(BrowseCategory.EMULATORS)
+        assertEquals("azahar", vm.uiState.value.selectedApp?.id)
+    }
+
+    @Test
+    fun searchFiltersAndClosingClearsIt() {
+        val vm = viewModel()
+        source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+        vm.openSearch()
+        vm.setQuery("3ds")
+        assertTrue(vm.uiState.value.searchOpen)
+        assertEquals(listOf("azahar"), vm.visibleIds())
+        assertEquals("azahar", vm.uiState.value.selectedApp?.id)
+
+        vm.closeSearch()
+        assertFalse(vm.uiState.value.searchOpen)
+        assertEquals("", vm.uiState.value.query)
+        assertEquals(4, vm.visibleIds().size)
+    }
+}

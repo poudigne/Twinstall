@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Twinstall</string>
-    <string name="home_catalog_placeholder">Catalog coming soon</string>
 
     <plurals name="catalog_app_count">
         <item quantity="one">%d app</item>
@@ -14,4 +13,38 @@
     <string name="catalog_status_needs_app_update">Update Twinstall to read the latest catalog. Showing %1$s from %2$s.</string>
     <string name="catalog_status_loading">Loading catalog…</string>
     <string name="catalog_status_unavailable">No catalog available. Check your connection.</string>
+
+    <!-- Category tabs -->
+    <string name="category_all">All</string>
+    <string name="category_games">Games</string>
+    <string name="category_emulators">Emulators</string>
+    <string name="category_apps">Apps</string>
+    <string name="category_tools">Tools</string>
+    <!-- Category of one app, in the details -->
+    <string name="category_game">Game</string>
+    <string name="category_emulator">Emulator</string>
+    <string name="category_app">App</string>
+    <string name="category_tool">Tool</string>
+
+    <!-- Dual-screen support -->
+    <string name="badge_dual_screen_native">2 screens</string>
+    <string name="badge_dual_screen_optional">Opt. 2 screens</string>
+    <string name="dual_screen_native">Built for two screens</string>
+    <string name="dual_screen_optional">Can use a second screen</string>
+    <string name="dual_screen_none">Single screen</string>
+
+    <!-- Search and states -->
+    <string name="search_hint">Search name, description or tags</string>
+    <string name="search_no_results">No apps match “%1$s”.</string>
+    <string name="category_empty">No apps in this category yet.</string>
+    <string name="controls_hint">L1/R1 category · Y search · A details · B back</string>
+
+    <!-- Details -->
+    <string name="details_setup">Setup</string>
+    <string name="details_tags">Tags</string>
+    <string name="details_source">Installed from</string>
+    <string name="details_source_github">GitHub · %1$s</string>
+    <string name="details_source_website">Website · %1$s</string>
+    <string name="details_open_homepage">Open homepage</string>
+    <string name="details_no_browser">No browser available to open %1$s</string>
 </resources>

@@ -1,4 +1,4 @@
-package io.github.poudigne.twinstall.ui.home
+package io.github.poudigne.twinstall.ui.browse
 
 import io.github.poudigne.twinstall.catalog.AppSource
 import io.github.poudigne.twinstall.catalog.Catalog
@@ -8,7 +8,7 @@ import io.github.poudigne.twinstall.catalog.CatalogState
 import io.github.poudigne.twinstall.catalog.CatalogSync
 import io.github.poudigne.twinstall.catalog.Category
 import io.github.poudigne.twinstall.catalog.DualScreen
-import io.github.poudigne.twinstall.ui.home.CatalogStatusLine.Kind
+import io.github.poudigne.twinstall.ui.browse.CatalogStatusLine.Kind
 import java.time.Instant
 import java.time.LocalDate
 import org.junit.Assert.assertEquals

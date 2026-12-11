@@ -1,6 +1,12 @@
 package io.github.poudigne.twinstall
 
 import android.app.Application
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.crossfade
+import coil3.svg.SvgDecoder
 import io.github.poudigne.twinstall.catalog.CatalogRepository
 import java.io.File
 import java.io.IOException
@@ -8,7 +14,7 @@ import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 
 /** Holds the app-wide singletons. Plain construction: no DI framework yet. */
-class TwinstallApplication : Application() {
+class TwinstallApplication : Application(), SingletonImageLoader.Factory {
     val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -30,4 +36,14 @@ class TwinstallApplication : Application() {
             },
         )
     }
+
+    /** Icons: Coil shares our OkHttp client, decodes SVG icons, and caches on disk (works offline once loaded). */
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { httpClient }))
+                add(SvgDecoder.Factory())
+            }
+            .crossfade(true)
+            .build()
 }
