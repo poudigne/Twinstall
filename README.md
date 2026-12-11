@@ -6,7 +6,7 @@ A curated downloader and installer for games and apps recompiled for the **Retro
 
 Think [Obtainium](https://github.com/ImranR98/Obtainium), but with a curated catalog, built for a dual-screen handheld and a controller.
 
-> **Status:** early development. You can browse the catalog with the controller; install, update, open and uninstall its apps; and see updates at a glance. Background update checks come next. See the [project plan](docs/PROJECT_PLAN.md) for the roadmap.
+> **Status:** early development. You can browse the catalog with the controller; install, update, open and uninstall its apps; and get notified about updates in the background. Signing and Twinstall updating itself come next. See the [project plan](docs/PROJECT_PLAN.md) for the roadmap.
 
 ## Building
 
@@ -58,6 +58,7 @@ python catalog/tools/check_sources.py --only <id>            # resolves the live
 | L1 / R1 | Previous / next category |
 | Y | Search |
 | Select | More options for the focused app (Uninstall) |
+| Start | Twinstall menu (Settings) |
 | Right stick | Scroll the details (faster with more tilt) |
 | L2 / R2 | Previous / next screenshot |
 | X | Open the app's homepage |
@@ -86,6 +87,17 @@ How Twinstall decides there's an update:
 - **Apps installed elsewhere** (e.g. by Obtainium): their version name is compared with the latest tag, leniently: numbers in order, alpha < beta < rc < release, other suffixes ignored. A catalog entry can add `versionNamePattern` for an app this still gets wrong.
 
 Every app has one channel ("stable") for now; tracking is ready for more (nightly, beta) later.
+
+### Background checks and Settings
+
+Twinstall checks your installed catalog apps for updates in the background (every 24 hours by default, on any network, not on low battery) and posts one notification when there are new ones, e.g. "2 updates available: GBADuo v1.0.7, RetroDS v1.2.1". Tapping it opens the Installed tab. Each release is announced once.
+
+Press **Start**, then **Settings**:
+- **Check for updates:** Off, every 6, 12 or 24 hours (A changes it).
+- **GitHub token:** optional. A GitHub [personal access token](https://github.com/settings/tokens) with no scopes raises GitHub's limit from 60 to 5,000 checks per hour, useful on shared networks. It stays on the device, is never shown again, and if GitHub rejects it Settings says so and Twinstall carries on without it.
+- **Notifications:** opens Android's notification settings for Twinstall.
+
+For testing on a device, debug builds can run the background check at once: `adb shell am broadcast -n io.github.poudigne.twinstall/.updates.DebugCheckNowReceiver`.
 
 ### Uninstalling
 

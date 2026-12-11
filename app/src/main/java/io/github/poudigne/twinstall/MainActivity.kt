@@ -36,7 +36,11 @@ import io.github.poudigne.twinstall.dualscreen.presentationDisplay
 import io.github.poudigne.twinstall.install.InstallNotifications
 import io.github.poudigne.twinstall.install.InstallPermissionDialog
 import io.github.poudigne.twinstall.install.InstallPermissionGate
+import androidx.core.app.NotificationManagerCompat
+import io.github.poudigne.twinstall.settings.SettingsActions
+import io.github.poudigne.twinstall.settings.SettingsUiState
 import io.github.poudigne.twinstall.ui.browse.AppMenuState
+import io.github.poudigne.twinstall.updates.UpdateSchedule
 import io.github.poudigne.twinstall.ui.browse.uninstallIntent
 import io.github.poudigne.twinstall.ui.browse.BrowseActions
 import io.github.poudigne.twinstall.ui.browse.BrowseCategory
@@ -86,6 +90,27 @@ class MainActivity : ComponentActivity() {
     /** The "More options" menu, shared with the second display's "More" button. */
     private val appMenu = AppMenuState()
 
+    private val app get() = application as TwinstallApplication
+    private var notificationsEnabled by mutableStateOf(true)
+
+    private val settingsActions = object : SettingsActions {
+        override fun cycleInterval() {
+            val next = app.settings.updateInterval.value.next()
+            app.settings.setUpdateInterval(next)
+            UpdateSchedule.apply(this@MainActivity, next)
+        }
+
+        override fun saveToken(token: String?) = app.settings.setGithubToken(token)
+
+        override fun openNotificationSettings() {
+            try {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            } catch (e: ActivityNotFoundException) {
+                Log.w(TAG, "No notification settings screen", e)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         permissionGate.restore(savedInstanceState?.getString(STATE_PENDING_INSTALL))
@@ -109,6 +134,13 @@ class MainActivity : ComponentActivity() {
                     secondScreen = secondScreen,
                     rightStick = rightStick,
                     menu = appMenu,
+                    settings = SettingsUiState(
+                        interval = app.settings.updateInterval.collectAsStateWithLifecycle().value,
+                        tokenSet = app.settings.githubToken.collectAsStateWithLifecycle().value != null,
+                        tokenRejected = app.settings.tokenRejected.collectAsStateWithLifecycle().value,
+                        notificationsEnabled = notificationsEnabled,
+                    ),
+                    settingsActions = settingsActions,
                 )
                 val pendingApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == permissionGate.pendingAppId }
                 if (permissionGate.dialogShown && pendingApp != null) {
@@ -172,6 +204,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Apps may have been installed, updated or removed while we were away.
         viewModel.refreshInstalled()
+        notificationsEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled()
         // Back from the "install unknown apps" setting: continue the install if it was allowed.
         permissionGate.onResume()
     }

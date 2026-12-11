@@ -53,6 +53,21 @@
     <string name="legend_screenshots">Screenshots</string>
     <string name="legend_homepage">Homepage</string>
     <string name="legend_more">More</string>
+    <string name="legend_menu">Menu</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_interval">Check for updates</string>
+    <string name="settings_interval_off">Off</string>
+    <string name="settings_interval_hours">Every %1$d hours</string>
+    <string name="settings_token">GitHub token</string>
+    <string name="settings_token_not_set">Not set</string>
+    <string name="settings_token_set">Set</string>
+    <string name="settings_token_rejected">Rejected by GitHub</string>
+    <string name="settings_token_help">Optional. A GitHub personal access token (no scopes needed) raises GitHub’s limit from 60 to 5,000 checks per hour. Create one at github.com → Settings → Developer settings. It stays on this device and is never shown again.</string>
+    <string name="settings_token_save">Save</string>
+    <string name="settings_token_clear">Clear</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_on">On</string>
+    <string name="settings_notifications_off">Off — tap to allow</string>
     <string name="menu_uninstall">Uninstall</string>
     <string name="menu_close">Close</string>
 

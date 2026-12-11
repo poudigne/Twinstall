@@ -82,6 +82,7 @@ No modes. Grid controls move focus; details controls act on the shown details (b
 | L1 / R1 | Previous / next category (wraps) | same | same |
 | Y | Open search | same | n/a |
 | Select | "More options" menu for the focused app (Uninstall), D-pad + A to choose, B to close | | n/a |
+| Start | Twinstall menu (Settings; Sort and filter in Milestone 9) | | n/a |
 
 Focus is always visible (3 dp border); cards are focusable even in touch mode. Legends are button chips in one style (`ControlsLegend`): grid controls in the header, details controls in a footer pinned under the details (`DetailsControlsFooter`).
 
@@ -93,7 +94,8 @@ Focus is always visible (3 dp border); cards are focusable even in touch mode. L
 | `apps/` | Installed versions of catalog packages (`PackageManager`, `QUERY_ALL_PACKAGES`) and the primary action (Install, Update, Open, Cancel) from installed version, latest release and install job. |
 | `install/` | `InstallManager`: a persisted download queue, per-app states, and install results. `DownloadWorker` (WorkManager, foreground `dataSync`) drains the queue one APK at a time; `ApkDownloader` verifies size and SHA-256; `PackageInstallerApkInstaller` checks the package name and commits a `PackageInstaller` session; `InstallResultReceiver` maps the outcome. `InstallPermissionGate` handles the "install unknown apps" permission. |
 | `tracking/` | Room table of what Twinstall installed (`TrackedInstall`: channel, tag, asset, date, version code), pruned when an app is uninstalled or replaced. `updateAvailable` decides updates: the recorded release within its channel for Twinstall's installs, `compareVersions` (lenient: numbers, alpha < beta < rc < release, suffixes ignored) plus the catalog's optional `versionNamePattern` otherwise. |
-| `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
+| `updates/` | `UpdateChecker` (one pass over the installed catalog apps, same rules as the browser), `UpdateCheckWorker` + `UpdateSchedule` (unique periodic work, interval from Settings, network and battery-not-low), `UpdateNotifier` (one summary notification on the `updates` channel, each release once, tap opens the Installed tab). Debug builds add `DebugCheckNowReceiver`. |
+| `settings/` | `Settings` (SharedPreferences: update interval, GitHub token, token rejected) and the Start menu and Settings dialogs. The token goes to `GitHubResolver` as a Bearer header, with an anonymous retry on 401. |
 | `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map the details buttons (X, L2, R2). On one display, the browser uses its list-detail layouts. |
 | `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |
 
