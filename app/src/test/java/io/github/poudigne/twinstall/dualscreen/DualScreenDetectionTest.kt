@@ -49,15 +49,14 @@ class DualScreenDetectionTest {
     }
 
     @Test
-    fun detailsModeKeys() {
-        assertEquals(DetailsAction.SCROLL_UP, detailsModeAction(Key.DirectionUp))
-        assertEquals(DetailsAction.SCROLL_DOWN, detailsModeAction(Key.DirectionDown))
-        assertEquals(DetailsAction.PREVIOUS_SCREENSHOT, detailsModeAction(Key.DirectionLeft))
-        assertEquals(DetailsAction.NEXT_SCREENSHOT, detailsModeAction(Key.DirectionRight))
-        assertEquals(DetailsAction.OPEN_HOMEPAGE, detailsModeAction(Key.ButtonA))
-        assertEquals(DetailsAction.OPEN_HOMEPAGE, detailsModeAction(Key.DirectionCenter))
-        assertNull(detailsModeAction(Key.ButtonB))
-        assertNull(detailsModeAction(Key.ButtonL1))
-        assertNull(detailsModeAction(Key.ButtonY))
+    fun detailsButtons() {
+        assertEquals(DetailsButton.OPEN_HOMEPAGE, detailsButtonAction(Key.ButtonX))
+        assertEquals(DetailsButton.PREVIOUS_SCREENSHOT, detailsButtonAction(Key.ButtonL2))
+        assertEquals(DetailsButton.NEXT_SCREENSHOT, detailsButtonAction(Key.ButtonR2))
+        // No details mode: the D-pad and A are never details controls.
+        assertNull(detailsButtonAction(Key.DirectionDown))
+        assertNull(detailsButtonAction(Key.ButtonA))
+        assertNull(detailsButtonAction(Key.ButtonB))
+        assertNull(detailsButtonAction(Key.ButtonL1))
     }
 }

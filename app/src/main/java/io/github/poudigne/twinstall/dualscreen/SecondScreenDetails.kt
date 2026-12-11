@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.Display
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -30,8 +28,8 @@ import io.github.poudigne.twinstall.ui.browse.AppDetailsPane
 import io.github.poudigne.twinstall.ui.browse.BrowseUiState
 
 /**
- * What the second display shows (dual-screen spec): the selected app's details, or a message
- * matching the top screen's state. A secondary-colored frame marks details mode.
+ * What the second display shows (dual-screen spec): the selected app's details with their
+ * controls footer, or a message matching the top screen's state.
  */
 @Composable
 fun SecondScreenDetails(state: BrowseUiState, secondScreen: SecondScreen, onOpenUrl: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -39,8 +37,7 @@ fun SecondScreenDetails(state: BrowseUiState, secondScreen: SecondScreen, onOpen
         Box(
             Modifier
                 .fillMaxSize()
-                .testTag("second-screen")
-                .border(3.dp, if (secondScreen.detailsMode) MaterialTheme.colorScheme.secondary else Color.Transparent),
+                .testTag("second-screen"),
             contentAlignment = Alignment.Center,
         ) {
             val app = state.selectedApp
@@ -55,7 +52,6 @@ fun SecondScreenDetails(state: BrowseUiState, secondScreen: SecondScreen, onOpen
                     onOpenUrl = onOpenUrl,
                     controller = secondScreen.details,
                     screenshotHeight = 220.dp,
-                    keyboardFocus = false,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

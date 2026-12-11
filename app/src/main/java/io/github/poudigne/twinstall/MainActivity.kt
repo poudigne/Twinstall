@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Display
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -27,6 +29,7 @@ import io.github.poudigne.twinstall.ui.browse.BrowseActions
 import io.github.poudigne.twinstall.ui.browse.BrowseCategory
 import io.github.poudigne.twinstall.ui.browse.BrowseScreen
 import io.github.poudigne.twinstall.ui.browse.BrowseViewModel
+import io.github.poudigne.twinstall.ui.browse.RightStickState
 import io.github.poudigne.twinstall.ui.theme.TwinstallTheme
 import kotlinx.coroutines.launch
 
@@ -36,6 +39,9 @@ class MainActivity : ComponentActivity() {
     /** Non-null while details are shown on a second display (dual-screen spec). */
     private var secondScreen by mutableStateOf<SecondScreen?>(null)
     private var presentation: DetailsPresentation? = null
+
+    /** The right stick, which scrolls the shown details (see dispatchGenericMotionEvent). */
+    private val rightStick = RightStickState()
 
     private val actions = object : BrowseActions {
         override fun selectCategory(category: BrowseCategory) = viewModel.selectCategory(category)
@@ -60,7 +66,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             TwinstallTheme {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
-                BrowseScreen(state = state, versionName = BuildConfig.VERSION_NAME, actions = actions, secondScreen = secondScreen)
+                BrowseScreen(
+                    state = state,
+                    versionName = BuildConfig.VERSION_NAME,
+                    actions = actions,
+                    secondScreen = secondScreen,
+                    rightStick = rightStick,
+                )
             }
         }
         // Follow the second display only while started: the presentation must not outlive the
@@ -72,8 +84,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Compose gets no joystick events, so read the right stick's vertical axis here (AXIS_RZ on the
+     * Retroid Pocket Duo, checked on the device). The event is never consumed: the system still
+     * turns the hat and left-stick axes of the same events into D-pad keys.
+     */
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (event.isFromSource(InputDevice.SOURCE_JOYSTICK) && event.actionMasked == MotionEvent.ACTION_MOVE) {
+            rightStick.vertical = event.getAxisValue(MotionEvent.AXIS_RZ)
+        }
+        return super.dispatchGenericMotionEvent(event)
+    }
+
     override fun onStop() {
-        // Hand the bottom screen back, but keep secondScreen (scroll, screenshot, details mode)
+        // Hand the bottom screen back, but keep secondScreen (scroll and screenshot position)
         // so coming back, e.g. from the homepage in the browser, lands where the user left off.
         presentation?.dismiss()
         presentation = null
@@ -90,7 +114,7 @@ class MainActivity : ComponentActivity() {
         }
 
         val screen = secondScreen?.takeIf { it.displayId == display.displayId }
-            ?: SecondScreen(display.displayId, scrollStepPx = display.mode.physicalHeight * 0.6f)
+            ?: SecondScreen(display.displayId)
         secondScreen = screen
         presentation = DetailsPresentation(this, display) {
             TwinstallTheme {

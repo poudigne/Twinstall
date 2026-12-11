@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +20,7 @@ import io.github.poudigne.twinstall.catalog.CatalogState
 import io.github.poudigne.twinstall.catalog.CatalogSync
 import io.github.poudigne.twinstall.ui.theme.TwinstallTheme
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,6 +36,7 @@ class BrowseScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private val opened = mutableListOf<String>()
     private val catalogState = MutableStateFlow(CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE))
 
     private fun launch() {
@@ -46,7 +49,9 @@ class BrowseScreenTest {
             override fun setQuery(query: String) = vm.setQuery(query)
             override fun closeSearch() = vm.closeSearch()
             override fun select(appId: String) = vm.select(appId)
-            override fun openUrl(url: String) = Unit
+            override fun openUrl(url: String) {
+                opened += url
+            }
         }
         compose.setContent {
             TwinstallTheme {
@@ -120,18 +125,25 @@ class BrowseScreenTest {
 
     @Test
     @Config(qualifiers = "w834dp-h468dp-land")
-    fun twoPaneDetailsFollowFocusAndABEnterAndLeave() {
+    fun twoPaneDetailsFollowFocusAndAreDrivenWithoutEnteringThem() {
         launch()
         compose.onNodeWithTag("details-pokedaisy").assertIsDisplayed()
         press("card-pokedaisy", Key.DirectionRight)
         compose.onNodeWithTag("card-melonds").assertIsFocused()
         compose.onNodeWithTag("details-melonds").assertIsDisplayed()
+        press("card-melonds", Key.DirectionLeft)
 
-        press("card-melonds", Key.ButtonA)
+        // A doesn't move focus into the pane (reserved for installing).
+        press("card-pokedaisy", Key.ButtonA)
         compose.waitForIdle()
-        compose.onNodeWithTag("card-melonds").assertIsDisplayed() // still two-pane
-        back()
-        compose.onNodeWithTag("card-melonds").assertIsFocused()
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+
+        // R2 pages the side pane's screenshots and X opens the homepage; focus stays on the card.
+        press("card-pokedaisy", Key.ButtonR2)
+        compose.onNodeWithTag("screenshot-position-pokedaisy", useUnmergedTree = true).assertTextEquals("2 / 3")
+        press("card-pokedaisy", Key.ButtonX)
+        compose.runOnIdle { assertEquals(listOf("https://example.com/pokedaisy"), opened) }
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
         assertFalse(compose.activity.isFinishing)
     }
 
@@ -144,6 +156,8 @@ class BrowseScreenTest {
         press("card-melonds", Key.ButtonA)
         compose.onNodeWithTag("details-melonds").assertIsDisplayed()
         compose.onNodeWithTag("grid").assertDoesNotExist()
+        press("details-melonds", Key.ButtonX)
+        compose.runOnIdle { assertEquals(listOf("https://example.com/melonds"), opened) }
 
         back()
         compose.onNodeWithTag("card-melonds").assertIsFocused()

@@ -8,12 +8,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.hasAnyAncestor
@@ -30,6 +29,7 @@ import io.github.poudigne.twinstall.ui.browse.BrowseCategory
 import io.github.poudigne.twinstall.ui.browse.BrowseScreen
 import io.github.poudigne.twinstall.ui.browse.BrowseUiState
 import io.github.poudigne.twinstall.ui.browse.BrowseViewModel
+import io.github.poudigne.twinstall.ui.browse.RightStickState
 import io.github.poudigne.twinstall.ui.browse.TestApps
 import io.github.poudigne.twinstall.ui.theme.TwinstallTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +54,8 @@ class SecondScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val catalogState = MutableStateFlow(CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE))
-    private val secondScreen = SecondScreen(displayId = 2, scrollStepPx = 150f)
+    private val secondScreen = SecondScreen(displayId = 2)
+    private val rightStick = RightStickState()
     private val useSecondScreen = mutableStateOf(true)
     private val opened = mutableListOf<String>()
 
@@ -77,7 +78,7 @@ class SecondScreenTest {
                 val state by vm.uiState.collectAsState()
                 Column {
                     Box(Modifier.weight(1f)) {
-                        BrowseScreen(state, "0.1.0", actions, secondScreen = secondScreen.takeIf { useSecondScreen.value })
+                        BrowseScreen(state, "0.1.0", actions, secondScreen = secondScreen.takeIf { useSecondScreen.value }, rightStick = rightStick)
                     }
                     // The "bottom screen": short, so its details have to scroll.
                     if (useSecondScreen.value) {
@@ -104,7 +105,9 @@ class SecondScreenTest {
         // The only details are on the second screen; the top has no details pane.
         compose.onNodeWithTag("second-screen").assertExists()
         compose.onNodeWithTag("details-pokedaisy").assertExists()
-        compose.onNodeWithTag("controls-hint").assertTextContains("Details on the bottom screen", substring = true)
+        // Grid controls in the header, details controls in the second screen's footer.
+        compose.onNodeWithTag("controls-legend").assertExists()
+        compose.onNode(hasTestTag("details-footer") and hasAnyAncestor(hasTestTag("second-screen"))).assertExists()
 
         press("card-pokedaisy", Key.DirectionRight)
         compose.onNodeWithTag("card-melonds").assertIsFocused()
@@ -113,45 +116,53 @@ class SecondScreenTest {
     }
 
     @Test
-    fun detailsModeScrollsPagesAndOpensHomepageWhileTheCardKeepsFocus() {
+    fun buttonsPageScreenshotsAndOpenHomepageWhileTheCardKeepsFocus() {
         launch()
-        press("card-pokedaisy", Key.ButtonA)
-        assertTrue(secondScreen.detailsMode)
-        compose.onNodeWithTag("controls-hint").assertTextContains("Details mode", substring = true)
-
-        press("card-pokedaisy", Key.DirectionDown)
-        compose.waitForIdle()
-        assertTrue("scrolled", secondScreen.details.current!!.scroll.value > 0)
-        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
-
-        press("card-pokedaisy", Key.DirectionRight)
+        press("card-pokedaisy", Key.ButtonR2)
         compose.waitForIdle()
         assertEquals(1, secondScreen.details.current!!.screenshots.currentPage)
-        compose.onNodeWithTag("card-pokedaisy").assertIsFocused() // D-pad didn't move grid focus
+        press("card-pokedaisy", Key.ButtonR2)
+        press("card-pokedaisy", Key.ButtonL2)
+        compose.waitForIdle()
+        assertEquals(1, secondScreen.details.current!!.screenshots.currentPage)
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
 
-        press("card-pokedaisy", Key.ButtonA)
+        press("card-pokedaisy", Key.ButtonX)
         compose.runOnIdle { assertEquals(listOf("https://example.com/pokedaisy"), opened) }
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
     }
 
     @Test
-    fun backLeavesDetailsModeThenExits() {
+    fun rightStickScrollsTheSecondScreenWithoutMovingFocus() {
+        launch()
+        // The scroll loop runs every frame while the stick is tilted: step the clock by hand.
+        compose.mainClock.autoAdvance = false
+        // Robolectric's paused looper delays Compose's apply notification; send it now.
+        compose.runOnIdle {
+            rightStick.vertical = 1f
+            Snapshot.sendApplyNotifications()
+        }
+        repeat(20) { compose.mainClock.advanceTimeByFrame() }
+        val scrolled = secondScreen.details.current!!.scroll.value
+        compose.runOnIdle {
+            rightStick.vertical = 0f
+            Snapshot.sendApplyNotifications()
+        }
+        repeat(3) { compose.mainClock.advanceTimeByFrame() }
+        compose.mainClock.autoAdvance = true
+        assertTrue("scrolled by $scrolled", scrolled > 0)
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+    }
+
+    @Test
+    fun aDoesNothingOnTheDuoAndBExitsDirectly() {
         launch()
         press("card-pokedaisy", Key.ButtonA)
-        back()
-        assertFalse(secondScreen.detailsMode)
+        compose.waitForIdle()
         compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
-        assertFalse(compose.activity.isFinishing)
+        assertTrue(opened.isEmpty())
         back()
         assertTrue(compose.activity.isFinishing)
-    }
-
-    @Test
-    fun shoulderButtonLeavesDetailsModeAndSwitchesCategory() {
-        launch()
-        press("card-pokedaisy", Key.ButtonA)
-        press("card-pokedaisy", Key.ButtonR1)
-        assertFalse(secondScreen.detailsMode)
-        compose.onNodeWithTag("tab-GAMES").assertIsSelected()
     }
 
     @Test
