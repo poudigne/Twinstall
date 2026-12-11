@@ -1,7 +1,7 @@
 # Twinstall: Project Plan
 
 ## Vision
-Twinstall is a curated downloader and installer for the **Retroid Pocket Duo** (Android 15, API 35). It lists games recompiled for the device, especially ones that use the Duo's second screen (e.g. PokeDaisy), and installs and updates them directly.
+Twinstall is a curated downloader and installer for the **Retroid Pocket Duo** (Android 16, API 36). It lists games recompiled for the device, especially ones that use the Duo's second screen (e.g. PokeDaisy), and installs and updates them directly.
 
 | | Obtainium | GAFT | **Twinstall** |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 
 | # | Change | Outcome | Status |
 |---|---|---|---|
-| 1 | `bootstrap-android-project` | Gradle (Kotlin DSL, version catalog), Compose, minSdk 29 / targetSdk 35, app runs; git repo; GitHub Actions build + lint | ☐ |
+| 1 | `bootstrap-android-project` | Gradle (Kotlin DSL, version catalog), Compose, minSdk 29 / targetSdk 36, app runs; git repo; GitHub Actions build + lint | 🔍 In review ([PR #1](https://github.com/poudigne/Twinstall/pull/1)) |
 | 2 | `catalog-feed` | schema.json + catalog.json seeded with real entries (PokeDaisy, …); CI schema validation; app fetches and caches the feed | ☐ |
 | 3 | `catalog-browsing-ui` | Grid, categories, search, details incl. setup instructions; full controller navigation | ☐ |
 | 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback | ☐ |

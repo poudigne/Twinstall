@@ -14,10 +14,10 @@ The app SHALL be installable with application ID `io.github.poudigne.twinstall` 
 - **THEN** the launcher lists an app named "Twinstall" with package `io.github.poudigne.twinstall`
 
 ### Requirement: Supported Android versions
-The app SHALL install and launch on Android 10 (API 29) through Android 15 (API 35), and SHALL target API 35.
+The app SHALL install and launch on Android 10 (API 29) through Android 16 (API 36), and SHALL target API 36.
 
-#### Scenario: Launch on Android 15
-- **WHEN** the app is launched on an Android 15 (API 35) device or emulator, such as the Retroid Pocket Duo
+#### Scenario: Launch on Android 16
+- **WHEN** the app is launched on an Android 16 (API 36) device or emulator, such as the Retroid Pocket Duo
 - **THEN** the home screen is displayed without a crash
 
 #### Scenario: Install on older Android
