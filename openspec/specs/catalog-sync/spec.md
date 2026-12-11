@@ -51,12 +51,12 @@ The app SHALL accept catalogs whose `schemaVersion` is less than or equal to the
 - **THEN** the app keeps its current catalog and shows a message that Twinstall needs an update to read the new catalog
 
 ### Requirement: Catalog status on the home screen
-The home screen SHALL show the catalog status in text: the number of available apps and the catalog's `updatedAt` date, plus whether the copy is live, offline (saved or bundled), or failed to update. The status SHALL NOT take focus away from the home screen's focusable element.
+The catalog browser's header SHALL show the catalog status in text: the number of available apps and the catalog's `updatedAt` date, plus whether the copy is live, offline (saved or bundled), or failed to update. The status SHALL NOT be focusable.
 
 #### Scenario: Live catalog
 - **WHEN** the fetch succeeds
-- **THEN** the home screen shows the number of apps and the catalog date
+- **THEN** the header shows the number of apps and the catalog date
 
 #### Scenario: Offline catalog
 - **WHEN** the fetch fails and a saved or bundled copy is used
-- **THEN** the home screen shows the number of apps, the catalog date, and that the catalog is offline
+- **THEN** the header shows the number of apps, the catalog date, and that the catalog is offline
