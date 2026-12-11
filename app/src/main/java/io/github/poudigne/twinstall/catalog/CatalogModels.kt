@@ -1,0 +1,80 @@
+package io.github.poudigne.twinstall.catalog
+
+import java.time.Instant
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/** A parsed catalog. See `catalog/schema.json` for the published format. */
+data class Catalog(
+    val schemaVersion: Int,
+    val updatedAt: Instant,
+    val apps: List<CatalogApp>,
+    /** Entries that were present in the document but could not be used by this app version. */
+    val skippedEntries: Int = 0,
+)
+
+@Serializable
+data class CatalogApp(
+    val id: String,
+    val name: String,
+    val packageName: String,
+    val category: Category,
+    val description: String,
+    val dualScreen: DualScreen,
+    /** Markdown: what the user must supply (e.g. their own ROM dump) and how to set it up. */
+    val setup: String,
+    val minSdk: Int,
+    val homepage: String,
+    val source: AppSource,
+    val icon: String? = null,
+    val screenshots: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+)
+
+@Serializable
+enum class Category {
+    @SerialName("game") GAME,
+    @SerialName("emulator") EMULATOR,
+    @SerialName("app") APP,
+    @SerialName("tool") TOOL,
+}
+
+@Serializable
+enum class DualScreen {
+    /** Built for two screens. */
+    @SerialName("native") NATIVE,
+
+    /** Can use a second screen as an option. */
+    @SerialName("optional") OPTIONAL,
+
+    /** Single screen only. */
+    @SerialName("none") NONE,
+}
+
+/**
+ * Where the latest APK and version of an app are found. The catalog never stores versions:
+ * they are resolved from the source, so new releases need no catalog edit.
+ */
+@Serializable
+sealed interface AppSource {
+    /** Newest GitHub release (prereleases only if [includePrerelease]) with an asset matching [assetPattern]. */
+    @Serializable
+    @SerialName("github")
+    data class GitHub(
+        val repo: String,
+        val assetPattern: String,
+        val includePrerelease: Boolean,
+    ) : AppSource
+
+    /**
+     * The first link on the page at [url] whose target matches [apkPattern]. Group 1 of
+     * [versionPattern] applied to that link is the version.
+     */
+    @Serializable
+    @SerialName("html")
+    data class Html(
+        val url: String,
+        val apkPattern: String,
+        val versionPattern: String,
+    ) : AppSource
+}

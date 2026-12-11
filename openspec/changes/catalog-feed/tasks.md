@@ -30,15 +30,15 @@
 
 ## 3. CI
 
-- [ ] 3.1 Add the `Catalog valid` job to `.github/workflows/ci.yml` (setup-python, `pip install jsonschema`, run `validate_catalog.py`). Verify on the PR that it passes, and that a temporary commit with a duplicate id makes it fail with the entry named (then revert it).
-- [ ] 3.2 Add "Catalog valid" to the required status checks on `main` with `gh api`. Verify by reading the protection back: three required checks.
+- [x] 3.1 Add the `Catalog valid` job to `.github/workflows/ci.yml` (setup-python, `pip install jsonschema`, run `validate_catalog.py`). Verify on the PR that it passes, and that a temporary commit with a duplicate id makes it fail with the entry named (then revert it).
+- [x] 3.2 Add "Catalog valid" to the required status checks on `main` with `gh api`. Verify by reading the protection back: three required checks.
 
 ## 4. App: catalog data layer
 
-- [ ] 4.1 Add dependencies to the version catalog: OkHttp, kotlinx-serialization-json plus its Gradle plugin, kotlinx-coroutines, lifecycle-viewmodel-compose, and (test) MockWebServer, kotlinx-coroutines-test. Add the `INTERNET` permission and `BuildConfig.CATALOG_URL`. Verify that `./gradlew assembleDebug` succeeds.
-- [ ] 4.2 Implement the catalog models and parser (per-entry decoding, skipping invalid entries, schema-version check). Verify with unit tests for: a valid document, an unknown field, an unknown source type (skipped), a bad entry among good ones, not JSON, and a newer `schemaVersion`.
-- [ ] 4.3 Add a unit test that parses the real `catalog/catalog.json` with the app parser (no skipped entries) and compiles every pattern with `java.util.regex`. Verify that `./gradlew testDebugUnitTest` passes.
-- [ ] 4.4 Bundle the catalog: a Gradle copy task into generated assets. Verify that `catalog.json` is inside the built APK (`aapt2 dump` or unzip listing).
+- [x] 4.1 Add dependencies to the version catalog: OkHttp, kotlinx-serialization-json plus its Gradle plugin, kotlinx-coroutines, lifecycle-viewmodel-compose, and (test) MockWebServer, kotlinx-coroutines-test. Add the `INTERNET` permission and `BuildConfig.CATALOG_URL`. Verify that `./gradlew assembleDebug` succeeds.
+- [x] 4.2 Implement the catalog models and parser (per-entry decoding, skipping invalid entries, schema-version check). Verify with unit tests for: a valid document, an unknown field, an unknown source type (skipped), a bad entry among good ones, not JSON, and a newer `schemaVersion`.
+- [x] 4.3 Add a unit test that parses the real `catalog/catalog.json` with the app parser (no skipped entries) and compiles every pattern with `java.util.regex`. Verify that `./gradlew testDebugUnitTest` passes.
+- [x] 4.4 Bundle the catalog: a Gradle copy task into generated assets. Verify that `catalog.json` is inside the built APK (`aapt2 dump` or unzip listing).
 - [ ] 4.5 Implement the repository: saved file plus ETag, bundled fallback, picking the newer `updatedAt`, conditional fetch, atomic replace, and states (live, offline-saved, offline-bundled, update-failed, needs-app-update). Verify with MockWebServer tests for 200, 304, network error, corrupt body and newer schema, each asserting the resulting state and the saved file.
 
 ## 5. App: home screen status
