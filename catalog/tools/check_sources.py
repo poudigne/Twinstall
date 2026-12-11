@@ -2,7 +2,7 @@
 """Resolve every catalog entry against its live source.
 
 For each app, prints `<id>  <version>  <apk url>`, or `<id>  FAILED  <reason>`, and
-exits non-zero if any entry fails. An entry's `icon`, when present, must serve an image;
+exits non-zero if any entry fails. An entry's `icon` and `screenshots`, when present, must serve images;
 entries without one only get a warning. This contacts GitHub and third-party sites, so it's a
 maintainer tool rather than a required CI check. Set GITHUB_TOKEN to avoid GitHub's
 60 requests per hour limit for anonymous clients.
@@ -47,19 +47,19 @@ def http_get(url, headers=None):
         raise SourceError(f"cannot reach {url}: {e.reason}") from e
 
 
-def check_icon(url):
-    """The icon must answer 2xx with an image/* content type."""
+def check_image(url, label):
+    """The URL must answer 2xx with an image/* content type."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             content_type = response.headers.get_content_type()
             response.read(1)
     except urllib.error.HTTPError as e:
-        raise SourceError(f"icon: HTTP {e.code} for {url}") from e
+        raise SourceError(f"{label}: HTTP {e.code} for {url}") from e
     except urllib.error.URLError as e:
-        raise SourceError(f"icon: cannot reach {url}: {e.reason}") from e
+        raise SourceError(f"{label}: cannot reach {url}: {e.reason}") from e
     if not content_type.startswith("image/"):
-        raise SourceError(f"icon: {url} is {content_type}, not an image")
+        raise SourceError(f"{label}: {url} is {content_type}, not an image")
 
 
 def resolve_github(source):
@@ -126,9 +126,11 @@ def main():
                 raise SourceError(f"unknown source type {source['type']!r}")
             version, apk_url = resolver(source)
             if "icon" in app:
-                check_icon(app["icon"])
+                check_image(app["icon"], "icon")
             else:
                 warnings += 1
+            for index, screenshot in enumerate(app.get("screenshots", [])):
+                check_image(screenshot, f"screenshot {index + 1}")
             note = "" if "icon" in app else "  (warning: no icon)"
             print(f"{app['id']:<{width}}  {version:<20}  {apk_url}{note}")
         except (SourceError, re.error, KeyError, ValueError) as e:

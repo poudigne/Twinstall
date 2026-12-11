@@ -12,8 +12,16 @@
 
 ## 2. Screenshots in the catalog
 
-- [ ] 2.1 Extend `check_sources.py` to check every `screenshots` URL (2xx, `image/*`) with the icon helper. Verify on a one-entry catalog that a broken screenshot URL fails and names the screenshot.
-- [ ] 2.2 Add `screenshots` to entries whose projects publish images (README, `docs/` or release images, raw GitHub URLs, about 3 to 5 each, preferring ones that show the second screen). Record which entries have none and why. Verify that `validate_catalog.py` passes and `check_sources.py` resolves all entries.
+- [x] 2.1 Extend `check_sources.py` to check every `screenshots` URL (2xx, `image/*`) with the icon helper. Verify on a one-entry catalog that a broken screenshot URL fails and names the screenshot.
+- [x] 2.2 Add `screenshots` to entries whose projects publish images (README, `docs/` or release images, raw GitHub URLs, about 3 to 5 each, preferring ones that show the second screen). Record which entries have none and why. Verify that `validate_catalog.py` passes and `check_sources.py` resolves all entries.
+  - 2026-12-11: 22 screenshots across 6 entries, and `check_sources.py` passes (11/11, every screenshot serves an image).
+    - PokeDaisy: 4 companion screens from pokedaisy.com.
+    - GBADuo: 3 companion overviews from the author's `gba-duo-companions` repo.
+    - RetroDS: 4 `docs/media` images, skipping the animated clips.
+    - Duo Launcher: 4 English UI screenshots.
+    - FF7Recomp: 3 dual-screen shots and the mod launcher.
+    - melonDS: 3 `.github/images` screenshots.
+    - **None** for RE2 Recomp and KH 358/2 Days (no images in their repos), Azahar (only an SVG logo) and both Harkinian ports (only title and "powered by" logos).
 
 ## 3. Shared details
 
