@@ -1,4 +1,4 @@
-package io.github.poudigne.twinstall.ui.home
+package io.github.poudigne.twinstall.ui.browse
 
 /** Text shown under the app name, e.g. "Version 0.1.0". */
 fun versionLabel(versionName: String?): String =

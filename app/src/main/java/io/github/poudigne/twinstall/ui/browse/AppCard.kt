@@ -1,0 +1,159 @@
+package io.github.poudigne.twinstall.ui.browse
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import io.github.poudigne.twinstall.R
+import io.github.poudigne.twinstall.catalog.CatalogApp
+import io.github.poudigne.twinstall.catalog.DualScreen
+
+/** Tile colors for the letter placeholder, picked from the app id so they stay stable. */
+private val PlaceholderColors = listOf(
+    Color(0xFF4A3F7A), Color(0xFF2F5D57), Color(0xFF6B3E4E), Color(0xFF3D5578), Color(0xFF6A5A2E),
+)
+
+/**
+ * The app's icon, or a tile with the first letter of its name while the icon loads, when it
+ * fails, or when the catalog entry has none.
+ */
+@Composable
+fun AppIcon(app: CatalogApp, size: Dp, modifier: Modifier = Modifier) {
+    var loaded by remember(app.icon) { mutableStateOf(false) }
+    val shape = RoundedCornerShape(size * 0.22f)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(if (loaded) Color.Transparent else PlaceholderColors[Math.floorMod(app.id.hashCode(), PlaceholderColors.size)]),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (!loaded) {
+            Text(
+                text = app.name.firstOrNull()?.uppercase() ?: "?",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                modifier = Modifier.testTag("icon-letter-${app.id}"),
+            )
+        }
+        if (app.icon != null) {
+            AsyncImage(
+                model = app.icon,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                onSuccess = { loaded = true },
+                onError = { loaded = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+/**
+ * One app in the grid. Focus draws a thick border; A (gamepad), D-pad center, Enter and taps
+ * all trigger [onClick]. [onFocused] lets the details follow focus.
+ */
+@Composable
+fun AppCard(app: CatalogApp, onFocused: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .testTag("card-${app.id}")
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(
+                width = if (focused) 3.dp else 1.dp,
+                color = if (focused) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                shape = shape,
+            )
+            // Gamepad A isn't handled by `clickable` on every device: map it explicitly.
+            .onPreviewKeyEvent {
+                if (it.key != Key.ButtonA) return@onPreviewKeyEvent false
+                if (it.type == KeyEventType.KeyUp) onClick()
+                true
+            }
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocused()
+            }
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AppIcon(app, size = 64.dp)
+        Text(
+            text = app.name,
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+            DualScreenBadge(app.dualScreen)
+        }
+    }
+}
+
+@Composable
+private fun DualScreenBadge(dualScreen: DualScreen) {
+    val (text, strong) = when (dualScreen) {
+        DualScreen.NATIVE -> stringResource(R.string.badge_dual_screen_native) to true
+        DualScreen.OPTIONAL -> stringResource(R.string.badge_dual_screen_optional) to false
+        DualScreen.NONE -> return
+    }
+    val shape = RoundedCornerShape(50)
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
+        color = if (strong) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.secondary,
+        modifier = Modifier
+            .clip(shape)
+            .then(
+                if (strong) {
+                    Modifier.background(MaterialTheme.colorScheme.secondary)
+                } else {
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.secondary, shape)
+                },
+            )
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}

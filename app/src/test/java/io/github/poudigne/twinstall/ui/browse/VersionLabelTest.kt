@@ -1,4 +1,4 @@
-package io.github.poudigne.twinstall.ui.home
+package io.github.poudigne.twinstall.ui.browse
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

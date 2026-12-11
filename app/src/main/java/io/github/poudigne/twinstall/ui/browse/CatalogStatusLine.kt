@@ -1,4 +1,4 @@
-package io.github.poudigne.twinstall.ui.home
+package io.github.poudigne.twinstall.ui.browse
 
 import io.github.poudigne.twinstall.catalog.CatalogOrigin
 import io.github.poudigne.twinstall.catalog.CatalogState
