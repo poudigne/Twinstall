@@ -45,10 +45,11 @@
 
 - [x] 5.1 Add `TwinstallApplication` and `CatalogViewModel`, and show the status text on `HomeScreen` with string resources. Keep the formatting in a pure function with unit tests for each state. Verify that `./gradlew assembleDebug lint testDebugUnitTest` passes.
 - [ ] 5.2 Check on devices. On the Duo, the status shows the live catalog count and date. With Wi-Fi off and a relaunch, it shows "offline: saved". After clearing app data with Wi-Fi still off, it shows "offline: bundled". Focus stays on the button and B exits. Repeat the live check on the API 29 emulator.
+  - 2026-12-11, API 29 emulator (`Pixel_4`), build with `-Ptwinstall.catalogUrl` pointing at the `catalog-feed` branch: "Offline: built-in catalog (11 apps, Dec 11, 2026)" is shown, the button holds focus after the D-pad press, and B returns to the launcher, with no crashes. The live and saved-copy cases could not run there because the emulator has no network on this host (DNS and direct-IP TCP both fail, even started outside the sandbox). Pending: all three cases on the Duo.
 
 ## 6. Docs
 
-- [ ] 6.1 Update `docs/PROJECT_PLAN.md` (the catalog format with both source types, and v1 scope now includes `html` sources) and `README.md` ("Adding an app to the catalog": schema, setup rules, running both scripts). Verify that every documented command runs as written and that `openspec validate --all` passes.
+- [x] 6.1 Update `docs/PROJECT_PLAN.md` (the catalog format with both source types, and v1 scope now includes `html` sources) and `README.md` ("Adding an app to the catalog": schema, setup rules, running both scripts). Verify that every documented command runs as written and that `openspec validate --all` passes.
 
 ## Workflow follow-up
 
