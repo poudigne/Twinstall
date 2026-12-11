@@ -18,6 +18,9 @@ class TrackedInstalls(private val dao: TrackedInstallDao, scope: CoroutineScope)
 
     suspend fun record(install: TrackedInstall) = dao.upsert(install)
 
+    /** The records as stored now (the [records] flow may lag right after a change). */
+    suspend fun current(): Map<String, TrackedInstall> = dao.all().associateBy { it.packageName }
+
     /**
      * Drops records whose package is gone (uninstalled) or whose version code changed (replaced by
      * another installer). Called after every refresh of the installed apps.

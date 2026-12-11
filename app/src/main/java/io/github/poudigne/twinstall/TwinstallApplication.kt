@@ -27,6 +27,9 @@ import kotlinx.coroutines.launch
 import io.github.poudigne.twinstall.release.GitHubResolver
 import io.github.poudigne.twinstall.release.HtmlResolver
 import io.github.poudigne.twinstall.release.ReleaseRepository
+import io.github.poudigne.twinstall.settings.Settings
+import io.github.poudigne.twinstall.updates.UpdateChecker
+import io.github.poudigne.twinstall.updates.UpdateSchedule
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -34,6 +37,36 @@ import okhttp3.OkHttpClient
 
 /** Holds the app-wide singletons. Plain construction: no DI framework yet. */
 class TwinstallApplication : Application(), SingletonImageLoader.Factory {
+    override fun onCreate() {
+        super.onCreate()
+        // Keep the periodic update check in line with Settings (update-checks spec). WorkManager is
+        // set up by its startup provider before this runs; without it (unit tests), skip.
+        try {
+            UpdateSchedule.apply(this, settings.updateInterval.value)
+        } catch (e: IllegalStateException) {
+            android.util.Log.w("Twinstall", "WorkManager unavailable, update checks not scheduled", e)
+        }
+    }
+
+    /** One background update check over the installed catalog apps (update-checks spec). */
+    val updateChecker: UpdateChecker by lazy {
+        UpdateChecker(
+            loadCatalog = {
+                catalogRepository.refresh()
+                catalogRepository.state.value.catalog
+            },
+            readInstalled = { packages ->
+                installedApps.refresh(packages)
+                installedApps.installed.value
+            },
+            readTracked = { installed ->
+                trackedInstalls.prune(installed)
+                trackedInstalls.current()
+            },
+            resolve = { app -> releaseRepository.resolve(app) },
+            readSkipped = { skippedUpdates.skipped.value },
+        )
+    }
     val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -60,13 +93,21 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
     val releaseRepository: ReleaseRepository by lazy {
         ReleaseRepository(
             ReleaseRepository.router(
-                GitHubResolver(httpClient, File(filesDir, "releases")),
+                GitHubResolver(
+                    httpClient,
+                    File(filesDir, "releases"),
+                    token = { settings.githubToken.value },
+                    onTokenRejected = settings::markTokenRejected,
+                ),
                 HtmlResolver(httpClient),
             ),
         )
     }
 
     val installedApps: InstalledApps by lazy { InstalledApps(packageManager) }
+
+    /** Update interval and GitHub token (app-settings spec). */
+    val settings: Settings by lazy { Settings(this) }
 
     private val database: TwinstallDatabase by lazy { TwinstallDatabase.create(this) }
 

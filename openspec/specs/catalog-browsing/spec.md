@@ -103,7 +103,7 @@ When no second display is in use and the window is narrower than 600 dp, the gri
 - **THEN** the full-screen details of that app open, then the grid returns with that card focused
 
 ### Requirement: Controller-only operation
-Every part of the browser SHALL be usable with only the D-pad, A, B, X, Y, L1, R1, L2, R2, Select and the right stick. Focus SHALL always be visible; the header legend SHALL show A with the focused app's primary action. Controls SHALL be shown as legends of button chips in one style that does not change between states: grid controls in the header, details controls in the details footer. Touch input SHALL also work: tapping a card selects it, and tapping a tab selects the category.
+Every part of the browser SHALL be usable with only the D-pad, A, B, X, Y, L1, R1, L2, R2, Select, Start and the right stick. Focus SHALL always be visible; the header legend SHALL show A with the focused app's primary action. Controls SHALL be shown as legends of button chips in one style that does not change between states: grid controls in the header, details controls in the details footer. Touch input SHALL also work: tapping a card selects it, and tapping a tab selects the category.
 
 #### Scenario: Focus at launch
 - **WHEN** the app launches with a catalog and the user has not touched the screen
@@ -120,6 +120,10 @@ Every part of the browser SHALL be usable with only the D-pad, A, B, X, Y, L1, R
 #### Scenario: Legend shows the primary action
 - **WHEN** the focused app is not installed, then the user moves to an app that is up to date
 - **THEN** the header legend shows "A Install", then "A Open"
+
+#### Scenario: Start opens the Twinstall menu
+- **WHEN** the grid has focus and the user presses Start
+- **THEN** the Twinstall menu opens, and the header legend shows "Start Menu"
 
 ### Requirement: Loading and empty catalog states
 While no catalog is available yet, the browser SHALL show a loading indicator. If none can be loaded at all, the browser SHALL show a message explaining that no catalog is available and to check the connection.

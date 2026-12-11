@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Debug builds only: run the background update check now, for testing on a device:
+             adb shell am broadcast -n io.github.poudigne.twinstall/.updates.DebugCheckNowReceiver -->
+        <receiver
+            android:name=".updates.DebugCheckNowReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver" />
+    </application>
+</manifest>

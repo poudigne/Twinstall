@@ -31,6 +31,10 @@ class GitHubResolver(
     private val client: OkHttpClient,
     private val cacheDir: File,
     private val apiBase: String = "https://api.github.com/",
+    /** The user's GitHub token, if any (app-settings spec); raises the rate limit. */
+    private val token: () -> String? = { null },
+    /** GitHub answered 401 to the token. */
+    private val onTokenRejected: () -> Unit = {},
 ) {
     suspend fun resolve(source: AppSource.GitHub): ResolveResult = withContext(Dispatchers.IO) {
         val body = when (val fetched = fetchReleases(source.repo)) {
@@ -53,6 +57,17 @@ class GitHubResolver(
     }
 
     private fun fetchReleases(repo: String): Fetch {
+        val withToken = token()
+        if (withToken != null) {
+            val fetched = fetchReleases(repo, withToken)
+            if (fetched !is Fetch.Error || fetched.error != ResolutionError.Unreachable(401)) return fetched
+            // Rejected (expired or revoked): report it and look up anonymously instead.
+            onTokenRejected()
+        }
+        return fetchReleases(repo, null)
+    }
+
+    private fun fetchReleases(repo: String, bearer: String?): Fetch {
         val key = repo.replace('/', '_')
         val bodyFile = File(cacheDir, "$key.json")
         val etagFile = File(cacheDir, "$key.etag")
@@ -63,6 +78,7 @@ class GitHubResolver(
         val request = Request.Builder().url(url)
             .header("Accept", "application/vnd.github+json")
             .apply {
+                if (bearer != null) header("Authorization", "Bearer $bearer")
                 if (bodyFile.isFile && etagFile.isFile) header("If-None-Match", etagFile.readText())
             }
             .build()

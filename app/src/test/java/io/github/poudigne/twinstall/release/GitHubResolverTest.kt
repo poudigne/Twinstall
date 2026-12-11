@@ -105,4 +105,31 @@ class GitHubResolverTest {
         assertEquals("v1", picked.version)
         assertNull(picked.sha256)
     }
+
+    @Test
+    fun tokenIsSentAndARejectedOneFallsBackToAnonymous() = runTest {
+        var rejected = 0
+        val withToken = GitHubResolver(
+            OkHttpClient(), File(tmp.root, "tok"), apiBase = server.url("/").toString(),
+            token = { "ghp_secret" }, onTokenRejected = { rejected++ },
+        )
+        server.enqueue(ok(fixture("gbaduo-releases.json")))
+        assertEquals("v1.0.6", (withToken.resolve(gbaduo) as ResolveResult.Success).resolution.version)
+        assertEquals("Bearer ghp_secret", server.takeRequest().headers["Authorization"])
+        assertEquals(0, rejected)
+
+        server.enqueue(MockResponse.Builder().code(401).body("{}").build())
+        server.enqueue(ok(fixture("gbaduo-releases.json")))
+        assertEquals("v1.0.6", (withToken.resolve(gbaduo) as ResolveResult.Success).resolution.version)
+        assertEquals("Bearer ghp_secret", server.takeRequest().headers["Authorization"])
+        assertNull(server.takeRequest().headers["Authorization"])
+        assertEquals(1, rejected)
+    }
+
+    @Test
+    fun noTokenNoHeader() = runTest {
+        server.enqueue(ok(fixture("gbaduo-releases.json")))
+        resolver.resolve(gbaduo)
+        assertNull(server.takeRequest().headers["Authorization"])
+    }
 }

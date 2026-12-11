@@ -36,7 +36,11 @@ import io.github.poudigne.twinstall.dualscreen.presentationDisplay
 import io.github.poudigne.twinstall.install.InstallNotifications
 import io.github.poudigne.twinstall.install.InstallPermissionDialog
 import io.github.poudigne.twinstall.install.InstallPermissionGate
+import androidx.core.app.NotificationManagerCompat
+import io.github.poudigne.twinstall.settings.SettingsActions
+import io.github.poudigne.twinstall.settings.SettingsUiState
 import io.github.poudigne.twinstall.ui.browse.AppMenuState
+import io.github.poudigne.twinstall.updates.UpdateSchedule
 import io.github.poudigne.twinstall.ui.browse.uninstallIntent
 import io.github.poudigne.twinstall.ui.browse.BrowseActions
 import io.github.poudigne.twinstall.ui.browse.BrowseCategory
@@ -88,9 +92,31 @@ class MainActivity : ComponentActivity() {
     /** The "More options" menu, shared with the second display's "More" button. */
     private val appMenu = AppMenuState()
 
+    private val app get() = application as TwinstallApplication
+    private var notificationsEnabled by mutableStateOf(true)
+
+    private val settingsActions = object : SettingsActions {
+        override fun cycleInterval() {
+            val next = app.settings.updateInterval.value.next()
+            app.settings.setUpdateInterval(next)
+            UpdateSchedule.apply(this@MainActivity, next)
+        }
+
+        override fun saveToken(token: String?) = app.settings.setGithubToken(token)
+
+        override fun openNotificationSettings() {
+            try {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            } catch (e: ActivityNotFoundException) {
+                Log.w(TAG, "No notification settings screen", e)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         permissionGate.restore(savedInstanceState?.getString(STATE_PENDING_INSTALL))
+        if (savedInstanceState == null) handleOpenTab(intent)
         // Downloads queued before Twinstall was closed (or killed) continue.
         installManager.resume()
         // The app theme is always dark, so the system bars must use light icons whatever
@@ -110,6 +136,13 @@ class MainActivity : ComponentActivity() {
                     secondScreen = secondScreen,
                     rightStick = rightStick,
                     menu = appMenu,
+                    settings = SettingsUiState(
+                        interval = app.settings.updateInterval.collectAsStateWithLifecycle().value,
+                        tokenSet = app.settings.githubToken.collectAsStateWithLifecycle().value != null,
+                        tokenRejected = app.settings.tokenRejected.collectAsStateWithLifecycle().value,
+                        notificationsEnabled = notificationsEnabled,
+                    ),
+                    settingsActions = settingsActions,
                 )
                 val pendingApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == permissionGate.pendingAppId }
                 if (permissionGate.dialogShown && pendingApp != null) {
@@ -157,10 +190,23 @@ class MainActivity : ComponentActivity() {
         return super.dispatchGenericMotionEvent(event)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleOpenTab(intent)
+    }
+
+    /** The update notification opens Twinstall on the Installed tab (update-checks spec). */
+    private fun handleOpenTab(intent: Intent?) {
+        val tab = tabToOpen(intent) ?: return
+        viewModel.selectCategory(tab)
+        intent?.removeExtra(EXTRA_OPEN_TAB)
+    }
+
     override fun onResume() {
         super.onResume()
         // Apps may have been installed, updated or removed while we were away.
         viewModel.refreshInstalled()
+        notificationsEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled()
         // Back from the "install unknown apps" setting: continue the install if it was allowed.
         permissionGate.onResume()
     }
@@ -221,9 +267,15 @@ class MainActivity : ComponentActivity() {
         secondScreen = screen
     }
 
-    private companion object {
-        const val TAG = "Twinstall"
-        const val STATE_PENDING_INSTALL = "pendingInstall"
+    companion object {
+        const val EXTRA_OPEN_TAB = "io.github.poudigne.twinstall.OPEN_TAB"
+        const val TAB_INSTALLED = "installed"
+
+        /** The tab an intent asks for (the update notification asks for Installed), or null. */
+        fun tabToOpen(intent: Intent?): BrowseCategory? =
+            if (intent?.getStringExtra(EXTRA_OPEN_TAB) == TAB_INSTALLED) BrowseCategory.INSTALLED else null
+        private const val TAG = "Twinstall"
+        private const val STATE_PENDING_INSTALL = "pendingInstall"
     }
 
     /** A, or the details' action button (app-install spec). */

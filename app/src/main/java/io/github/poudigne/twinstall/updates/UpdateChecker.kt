@@ -1,0 +1,43 @@
+package io.github.poudigne.twinstall.updates
+
+import io.github.poudigne.twinstall.apps.InstalledApp
+import io.github.poudigne.twinstall.catalog.Catalog
+import io.github.poudigne.twinstall.catalog.CatalogApp
+import io.github.poudigne.twinstall.release.ResolveResult
+import io.github.poudigne.twinstall.tracking.TrackedInstall
+import io.github.poudigne.twinstall.tracking.updateAvailable
+
+/** An installed app with a newer release (update-checks spec). */
+data class FoundUpdate(val appId: String, val name: String, val version: String)
+
+/**
+ * One background update check (update-checks spec): the catalog (saved copy when offline), the
+ * installed catalog apps, their tracking records, and each one's latest release, with the same
+ * update rules as the browser, skipped releases included.
+ */
+class UpdateChecker(
+    private val loadCatalog: suspend () -> Catalog?,
+    private val readInstalled: suspend (packages: Collection<String>) -> Map<String, InstalledApp>,
+    private val readTracked: suspend (installed: Map<String, InstalledApp>) -> Map<String, TrackedInstall>,
+    private val resolve: suspend (CatalogApp) -> ResolveResult,
+    /** Skipped releases (tag by package name): never announced (app-tracking spec, "Skip this version"). */
+    private val readSkipped: () -> Map<String, String> = { emptyMap() },
+) {
+    suspend fun check(): List<FoundUpdate> {
+        val apps = loadCatalog()?.apps.orEmpty()
+        if (apps.isEmpty()) return emptyList()
+        val installed = readInstalled(apps.map { it.packageName })
+        val tracked = readTracked(installed)
+        val skipped = readSkipped()
+        return apps.mapNotNull { app ->
+            val installedApp = installed[app.packageName] ?: return@mapNotNull null
+            val latest = (resolve(app) as? ResolveResult.Success)?.resolution ?: return@mapNotNull null
+            val newer = updateAvailable(installedApp, tracked[app.packageName], latest, app.versionNamePattern) == true
+            if (newer && skipped[app.packageName] != latest.version) {
+                FoundUpdate(app.id, app.name, latest.version)
+            } else {
+                null
+            }
+        }
+    }
+}
