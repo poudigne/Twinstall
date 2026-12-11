@@ -97,6 +97,12 @@ class MainActivity : ComponentActivity() {
         return super.dispatchGenericMotionEvent(event)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Apps may have been installed, updated or removed while we were away.
+        viewModel.refreshInstalled()
+    }
+
     override fun onStop() {
         // Hand the bottom screen back, but keep secondScreen (scroll and screenshot position)
         // so coming back, e.g. from the homepage in the browser, lands where the user left off.

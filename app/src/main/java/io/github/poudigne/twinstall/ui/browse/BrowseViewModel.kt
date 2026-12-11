@@ -6,9 +6,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.poudigne.twinstall.TwinstallApplication
+import io.github.poudigne.twinstall.apps.InstalledApp
+import io.github.poudigne.twinstall.apps.InstalledApps
+import io.github.poudigne.twinstall.apps.PrimaryAction
+import io.github.poudigne.twinstall.apps.primaryAction
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.catalog.CatalogState
 import io.github.poudigne.twinstall.catalog.CatalogSync
+import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.release.ReleaseInfo
 import io.github.poudigne.twinstall.release.ReleaseRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,8 +40,16 @@ data class BrowseUiState(
     val selectedApp: CatalogApp? = null,
     /** Latest release info per app id, for the apps resolved so far (release-resolution spec). */
     val releases: Map<String, ReleaseInfo> = emptyMap(),
+    /** Installed catalog apps by package name (app-install spec). */
+    val installed: Map<String, InstalledApp> = emptyMap(),
+    /** Install jobs by app id: queued, downloading, installing or failed. */
+    val downloads: Map<String, DownloadState> = emptyMap(),
 ) {
     val selectedRelease: ReleaseInfo? get() = selectedApp?.let { releases[it.id] }
+
+    /** What A does for [app] right now. */
+    fun actionFor(app: CatalogApp): PrimaryAction =
+        primaryAction(installed[app.packageName], releases[app.id], downloads[app.id])
 
     enum class Phase { LOADING, NO_CATALOG, READY }
 
@@ -58,6 +71,8 @@ class BrowseViewModel(
     catalogState: StateFlow<CatalogState>,
     private val releaseRepository: ReleaseRepository? = null,
     resolveDelayMs: Long = 300,
+    private val installedApps: InstalledApps? = null,
+    downloads: StateFlow<Map<String, DownloadState>>? = null,
     refresh: suspend () -> Unit,
 ) : ViewModel() {
     private val category = MutableStateFlow(BrowseCategory.ALL)
@@ -77,12 +92,26 @@ class BrowseViewModel(
                 visibleApps = visible,
                 selectedApp = visible.firstOrNull { it.id == selected },
             )
-        }.combine(releaseRepository?.releases ?: MutableStateFlow(emptyMap())) { state, releases ->
-            state.copy(releases = releases)
+        }.combine(
+            combine(
+                releaseRepository?.releases ?: MutableStateFlow(emptyMap()),
+                installedApps?.installed ?: MutableStateFlow(emptyMap()),
+                downloads ?: MutableStateFlow(emptyMap()),
+                ::Triple,
+            ),
+        ) { state, (releases, installed, jobs) ->
+            state.copy(releases = releases, installed = installed, downloads = jobs)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, BrowseUiState(catalogState = catalogState.value))
 
     init {
         viewModelScope.launch { refresh() }
+        if (installedApps != null) {
+            viewModelScope.launch {
+                catalogState.map { state -> state.catalog?.apps.orEmpty().map { it.packageName }.toSet() }
+                    .distinctUntilChanged()
+                    .collect { installedApps.refresh(it) }
+            }
+        }
         if (releaseRepository != null) {
             viewModelScope.launch {
                 uiState.map { it.selectedApp }.filterNotNull().distinctUntilChanged()
@@ -107,12 +136,22 @@ class BrowseViewModel(
 
     fun select(appId: String) = selectedId.update { appId }
 
+    /** Re-reads installed versions, e.g. when Twinstall returns to the foreground. */
+    fun refreshInstalled() {
+        installedApps?.let { viewModelScope.launch { it.refresh() } }
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val application = this[APPLICATION_KEY] as TwinstallApplication
                 val repository = application.catalogRepository
-                BrowseViewModel(repository.state, application.releaseRepository, refresh = repository::refresh)
+                BrowseViewModel(
+                    repository.state,
+                    application.releaseRepository,
+                    installedApps = application.installedApps,
+                    refresh = repository::refresh,
+                )
             }
         }
     }

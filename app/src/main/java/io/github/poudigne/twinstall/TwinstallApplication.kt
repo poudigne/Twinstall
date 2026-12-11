@@ -7,6 +7,7 @@ import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
+import io.github.poudigne.twinstall.apps.InstalledApps
 import io.github.poudigne.twinstall.catalog.CatalogRepository
 import io.github.poudigne.twinstall.release.GitHubResolver
 import io.github.poudigne.twinstall.release.HtmlResolver
@@ -49,6 +50,8 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
             ),
         )
     }
+
+    val installedApps: InstalledApps by lazy { InstalledApps(packageManager) }
 
     /** Icons: Coil shares our OkHttp client, decodes SVG icons, and caches on disk (works offline once loaded). */
     override fun newImageLoader(context: PlatformContext): ImageLoader =

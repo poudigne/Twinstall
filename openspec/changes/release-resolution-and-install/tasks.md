@@ -9,7 +9,7 @@
 
 ## 2. Installed state and primary action
 
-- [ ] 2.1 Implement `apps/InstalledApps` (installed versionName per catalog package, refreshed on resume) with `QUERY_ALL_PACKAGES`, plus pure `normalizeVersion` and `primaryAction`. Verify with unit tests against every real tag format in the catalog (`v1.0.6`, `1.7.0`, `android-0.1.5-beta14`, `2127.1`, `v9.0.2P2`) and every action outcome.
+- [x] 2.1 Implement `apps/InstalledApps` (installed versionName per catalog package, refreshed on resume) with `QUERY_ALL_PACKAGES`, plus pure `normalizeVersion` and `primaryAction`. Verify with unit tests against every real tag format in the catalog (`v1.0.6`, `1.7.0`, `android-0.1.5-beta14`, `2127.1`, `v9.0.2P2`) and every action outcome.
 - [ ] 2.2 Show A with the action in the header legend, the action button in the details, and make A run it (Open launches the app) on wide layouts and the Duo, and on the page in narrow layouts. Verify with Robolectric tests: the legend label follows focus, and A calls the action without moving focus.
 
 ## 3. Downloads

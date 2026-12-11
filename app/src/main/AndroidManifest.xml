@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 10 refuses to add a Presentation window to some secondary displays (e.g. overlay
          displays) without it. Install-time permission: no prompt. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The installed version of each catalog app (app-install spec). The catalog changes at
+         runtime, so a static <queries> list can't name the packages. Twinstall is sideloaded,
+         not on the Play Store, so the Play policy for this permission doesn't apply. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
 
     <application
         android:name=".TwinstallApplication"
