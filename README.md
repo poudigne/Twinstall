@@ -6,7 +6,13 @@ A curated downloader and installer for games and apps recompiled for the **Retro
 
 Think [Obtainium](https://github.com/ImranR98/Obtainium), but with a curated catalog, built for a dual-screen handheld and a controller.
 
-> **Status:** early development. You can browse the catalog with the controller; install, update, open and uninstall its apps; and get notified about updates in the background. Signing and Twinstall updating itself come next. See the [project plan](docs/PROJECT_PLAN.md) for the roadmap.
+> **Status:** early development. You can browse the catalog with the controller; install, update, open and uninstall its apps; and get notified about updates in the background. Twinstall updates itself from Start → About. See the [project plan](docs/PROJECT_PLAN.md) for the roadmap.
+
+## Installing Twinstall
+
+Download `twinstall-vX.Y.Z.apk` from the [latest release](https://github.com/poudigne/Twinstall/releases/latest) on the Duo (or copy it over), open it, and allow your browser or file manager to install apps when Android asks. After that, Twinstall keeps itself up to date: press **Start**, then **About** to see its version and install a new release. The header shows "Menu · Twinstall update" when there is one, and the background check notifies you too.
+
+Maintainers: see [docs/RELEASING.md](docs/RELEASING.md) for signing and publishing.
 
 ## Building
 

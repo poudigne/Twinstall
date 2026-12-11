@@ -18,6 +18,7 @@ enum class PrimaryAction {
     /** Handed to Android's installer: nothing to do until it finishes. */
     BUSY,
 
+
     /** Not installed and its latest release isn't known (yet, or it failed). */
     UNAVAILABLE,
 }

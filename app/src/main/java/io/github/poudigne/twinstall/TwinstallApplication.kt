@@ -16,6 +16,7 @@ import io.github.poudigne.twinstall.install.InstallNotifications
 import io.github.poudigne.twinstall.install.InstallQueue
 import io.github.poudigne.twinstall.install.PackageInstallerApkInstaller
 import io.github.poudigne.twinstall.install.QueueItem
+import io.github.poudigne.twinstall.selfupdate.withSelf
 import io.github.poudigne.twinstall.tracking.SkippedUpdates
 import io.github.poudigne.twinstall.tracking.TrackedInstall
 import io.github.poudigne.twinstall.tracking.TrackedInstalls
@@ -53,7 +54,8 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
         UpdateChecker(
             loadCatalog = {
                 catalogRepository.refresh()
-                catalogRepository.state.value.catalog
+                // Twinstall's own source is checked too, from its hard-coded source (self-update spec).
+                catalogRepository.state.value.catalog?.withSelf()
             },
             readInstalled = { packages ->
                 installedApps.refresh(packages)

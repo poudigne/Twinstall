@@ -41,6 +41,15 @@
             </intent-filter>
         </activity>
 
+        <!-- After a self-update: tell the user Twinstall was updated (self-update spec). -->
+        <receiver
+            android:name=".selfupdate.SelfUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- PackageInstaller session results; only the system's installer sends them. -->
         <receiver
             android:name=".install.InstallResultReceiver"

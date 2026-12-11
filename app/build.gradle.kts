@@ -5,6 +5,23 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Release version (app-release spec). versionCode = MAJOR*10000 + MINOR*100 + PATCH, so every
+// later release has a higher code. The release workflow checks the pushed tag is "v" + versionName.
+val versionMajor = 1
+val versionMinor = 0
+val versionPatch = 0
+
+// Release signing from the environment (or -Ptwinstall.* Gradle properties); never committed.
+// Without all four, the release build is unsigned.
+fun signingValue(env: String, property: String): String? =
+    providers.environmentVariable(env).orElse(providers.gradleProperty(property)).orNull?.takeIf { it.isNotBlank() }
+
+val releaseKeystore = signingValue("TWINSTALL_KEYSTORE", "twinstall.keystore")
+val releaseKeystorePassword = signingValue("TWINSTALL_KEYSTORE_PASSWORD", "twinstall.keystorePassword")
+val releaseKeyAlias = signingValue("TWINSTALL_KEY_ALIAS", "twinstall.keyAlias")
+val releaseKeyPassword = signingValue("TWINSTALL_KEY_PASSWORD", "twinstall.keyPassword")
+val canSignRelease = listOf(releaseKeystore, releaseKeystorePassword, releaseKeyAlias, releaseKeyPassword).all { it != null }
+
 android {
     namespace = "io.github.poudigne.twinstall"
     compileSdk {
@@ -15,8 +32,8 @@ android {
         applicationId = "io.github.poudigne.twinstall"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
+        versionName = "$versionMajor.$versionMinor.$versionPatch"
 
         // Published catalog feed (catalog-sync spec). A copy is also bundled in the APK.
         // Local testing can point at another branch: ./gradlew assembleDebug -Ptwinstall.catalogUrl=<url>
@@ -26,9 +43,22 @@ android {
         buildConfigField("String", "CATALOG_URL", "\"$catalogUrl\"")
     }
 
+    signingConfigs {
+        if (canSignRelease) {
+            create("release") {
+                storeFile = file(releaseKeystore!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // R8 stays off for v1: kotlinx.serialization and Room keep rules need their own checks.
             isMinifyEnabled = false
+            if (canSignRelease) signingConfig = signingConfigs.getByName("release")
         }
     }
 

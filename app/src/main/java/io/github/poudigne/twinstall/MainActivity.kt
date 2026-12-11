@@ -39,6 +39,9 @@ import io.github.poudigne.twinstall.install.InstallPermissionGate
 import androidx.core.app.NotificationManagerCompat
 import io.github.poudigne.twinstall.settings.SettingsActions
 import io.github.poudigne.twinstall.settings.SettingsUiState
+import io.github.poudigne.twinstall.selfupdate.SelfUpdate
+import io.github.poudigne.twinstall.settings.StartDialog
+import io.github.poudigne.twinstall.settings.StartMenuState
 import io.github.poudigne.twinstall.ui.browse.AppMenuState
 import io.github.poudigne.twinstall.updates.UpdateSchedule
 import io.github.poudigne.twinstall.ui.browse.uninstallIntent
@@ -89,6 +92,9 @@ class MainActivity : ComponentActivity() {
         override fun skipUpdate(app: CatalogApp, skip: Boolean) = viewModel.skipUpdate(app, skip)
     }
 
+    /** The Start menu's dialogs; the update notification can open About. */
+    private val startMenu = StartMenuState()
+
     /** The "More options" menu, shared with the second display's "More" button. */
     private val appMenu = AppMenuState()
 
@@ -111,6 +117,10 @@ class MainActivity : ComponentActivity() {
                 Log.w(TAG, "No notification settings screen", e)
             }
         }
+
+        override fun updateSelf() = requestInstall(SelfUpdate.app)
+        override fun cancelSelfUpdate() = viewModel.cancel(SelfUpdate.app)
+        override fun checkSelf() = viewModel.checkSelf()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -143,8 +153,9 @@ class MainActivity : ComponentActivity() {
                         notificationsEnabled = notificationsEnabled,
                     ),
                     settingsActions = settingsActions,
+                    startMenu = startMenu,
                 )
-                val pendingApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == permissionGate.pendingAppId }
+                val pendingApp = permissionGate.pendingAppId?.let(::catalogApp)
                 if (permissionGate.dialogShown && pendingApp != null) {
                     InstallPermissionDialog(
                         appName = pendingApp.name,
@@ -195,8 +206,16 @@ class MainActivity : ComponentActivity() {
         handleOpenTab(intent)
     }
 
-    /** The update notification opens Twinstall on the Installed tab (update-checks spec). */
+    /**
+     * The update notification opens Twinstall on the Installed tab (update-checks spec), or on About
+     * when Twinstall itself is the only update (self-update spec).
+     */
     private fun handleOpenTab(intent: Intent?) {
+        if (intent?.getStringExtra(EXTRA_OPEN_TAB) == TAB_ABOUT) {
+            startMenu.open = StartDialog.ABOUT
+            intent.removeExtra(EXTRA_OPEN_TAB)
+            return
+        }
         val tab = tabToOpen(intent) ?: return
         viewModel.selectCategory(tab)
         intent?.removeExtra(EXTRA_OPEN_TAB)
@@ -270,6 +289,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_OPEN_TAB = "io.github.poudigne.twinstall.OPEN_TAB"
         const val TAB_INSTALLED = "installed"
+        const val TAB_ABOUT = "about"
 
         /** The tab an intent asks for (the update notification asks for Installed), or null. */
         fun tabToOpen(intent: Intent?): BrowseCategory? =
@@ -291,8 +311,10 @@ class MainActivity : ComponentActivity() {
     /** Installs need "install unknown apps": explain and open the setting first if it's missing. */
     private fun requestInstall(app: CatalogApp) = permissionGate.request(app.id)
 
+    /** A catalog app, or Twinstall's own source (self-update). */
     private fun catalogApp(appId: String): CatalogApp? =
-        viewModel.uiState.value.catalogState.catalog?.apps?.firstOrNull { it.id == appId }
+        if (appId == SelfUpdate.app.id) SelfUpdate.app
+        else viewModel.uiState.value.catalogState.catalog?.apps?.firstOrNull { it.id == appId }
 
     private fun startInstall(app: CatalogApp) {
         // Android 13+: ask once for notifications, so downloads show progress outside the app.

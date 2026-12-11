@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.poudigne.twinstall.BuildConfig
 import io.github.poudigne.twinstall.TwinstallApplication
 import io.github.poudigne.twinstall.apps.InstalledApp
 import io.github.poudigne.twinstall.apps.InstalledApps
@@ -17,6 +18,9 @@ import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.install.InstallManager
 import io.github.poudigne.twinstall.release.ResolveResult
 import io.github.poudigne.twinstall.tracking.TrackedInstall
+import io.github.poudigne.twinstall.selfupdate.SelfUpdate
+import io.github.poudigne.twinstall.selfupdate.SelfUpdateState
+import io.github.poudigne.twinstall.selfupdate.withoutSelf
 import io.github.poudigne.twinstall.tracking.SkippedUpdates
 import io.github.poudigne.twinstall.tracking.TrackedInstalls
 import io.github.poudigne.twinstall.tracking.updateAvailable
@@ -56,6 +60,10 @@ data class BrowseUiState(
     val skipped: Map<String, String> = emptyMap(),
 ) {
     val selectedRelease: ReleaseInfo? get() = selectedApp?.let { releases[it.id] }
+
+    /** Twinstall's own update status, for About and the Start legend (self-update spec). */
+    val selfUpdate: SelfUpdateState
+        get() = SelfUpdateState(release = releases[SelfUpdate.app.id], download = downloads[SelfUpdate.app.id])
 
     /** What A does for [app] right now. A skipped update leaves Open. */
     fun actionFor(app: CatalogApp): PrimaryAction {
@@ -134,7 +142,7 @@ class BrowseViewModel(
 
     val uiState: StateFlow<BrowseUiState> =
         combine(catalogState, category, query, searchOpen, selectedId) { catalog, category, query, searchOpen, selectedId ->
-            BrowseUiState(catalogState = catalog, category = category, query = query, searchOpen = searchOpen, selectedApp = null)
+            BrowseUiState(catalogState = catalog.withoutSelf(), category = category, query = query, searchOpen = searchOpen, selectedApp = null)
                 .copy(visibleApps = emptyList()) to selectedId
         }.combine(status) { (base, selectedId), status ->
             val withStatus = base.copy(
@@ -157,6 +165,8 @@ class BrowseViewModel(
 
     init {
         viewModelScope.launch { refresh() }
+        // Twinstall's own latest release, from its hard-coded source (self-update spec).
+        if (releaseRepository != null) viewModelScope.launch { releaseRepository.resolve(SelfUpdate.app) }
         if (installedApps != null) {
             viewModelScope.launch {
                 catalogState.map { state -> state.catalog?.apps.orEmpty().map { it.packageName }.toSet() }
@@ -208,6 +218,12 @@ class BrowseViewModel(
             val result = releaseRepository?.resolve(app) as? ResolveResult.Success ?: return@launch
             manager.request(app, result.resolution)
         }
+    }
+
+    /** About's "Check for updates": looks up Twinstall's latest release again, ignoring the cache. */
+    fun checkSelf() {
+        val repository = releaseRepository ?: return
+        viewModelScope.launch { repository.resolve(SelfUpdate.app, force = true) }
     }
 
     /** Cancels [app]'s queued or running download. */

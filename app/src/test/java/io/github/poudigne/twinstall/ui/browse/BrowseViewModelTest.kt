@@ -133,7 +133,8 @@ class BrowseViewModelTest {
     fun selectedAppIsResolvedAndExposed() {
         val resolved = mutableListOf<String>()
         val releases = ReleaseRepository({ src ->
-            resolved += (src as AppSource.GitHub).repo
+            // Twinstall's own source is looked up at launch too (self-update); left out here.
+            (src as AppSource.GitHub).repo.takeIf { it != "poudigne/Twinstall" }?.let { resolved += it }
             ResolveResult.Success(Resolution("v1", "u"))
         })
         val vm = BrowseViewModel(source, releases, resolveDelayMs = 0) {}
@@ -150,7 +151,8 @@ class BrowseViewModelTest {
     fun installedAppsAreResolvedWithoutBeingSelected() {
         val resolved = mutableListOf<String>()
         val releases = ReleaseRepository({ src ->
-            resolved += (src as AppSource.GitHub).repo
+            // Twinstall's own source is looked up at launch too (self-update); left out here.
+            (src as AppSource.GitHub).repo.takeIf { it != "poudigne/Twinstall" }?.let { resolved += it }
             ResolveResult.Success(Resolution("v1", "u"))
         })
         val pm = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().packageManager
@@ -166,6 +168,6 @@ class BrowseViewModelTest {
 
         assertEquals(setOf("a/b"), resolved.toSet())
         assertEquals(2, resolved.size) // melonds and launcher (both use source a/b here), and no others
-        assertEquals(setOf("melonds", "launcher"), vm.uiState.value.releases.keys)
+        assertEquals(setOf("melonds", "launcher", "twinstall-self"), vm.uiState.value.releases.keys)
     }
 }

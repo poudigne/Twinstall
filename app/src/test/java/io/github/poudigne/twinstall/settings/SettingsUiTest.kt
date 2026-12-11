@@ -57,6 +57,10 @@ class SettingsUiTest {
         override fun openNotificationSettings() {
             notificationSettingsOpened++
         }
+
+        override fun updateSelf() = Unit
+        override fun cancelSelfUpdate() = Unit
+        override fun checkSelf() = Unit
     }
 
     private fun launch() {
