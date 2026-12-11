@@ -27,7 +27,9 @@ Install Android Studio (`winget install Google.AndroidStudio`). It bundles a JDK
 - `settings.gradle.kts` uses `dependencyResolutionManagement` with `google()` and `mavenCentral()` and declares `:app`.
 - All plugin and library versions go in `gradle/libs.versions.toml`, with no inline versions.
 - Use the latest stable AGP, Kotlin (with the Compose compiler Gradle plugin `org.jetbrains.kotlin.plugin.compose`), and Compose BOM at implementation time. Check them against the official release notes, and record the chosen versions in the catalog only.
-- JVM toolchain 17 (`kotlin { jvmToolchain(17) }`), which AGP requires.
+- Bytecode target 17 via `compileOptions`, with no JVM toolchain. Gradle runs on Android Studio's bundled JBR (JDK 25, found at implementation time), and CI uses Temurin 25 to match.
+- `compileSdk` 37.2 (`release(37) { minorApiLevel = 2 }`), because current AndroidX/Compose require at least 37.1. `targetSdk` stays 35 as the spec requires. AGP auto-installs the platform.
+- AGP 9 has built-in Kotlin, so only the Compose compiler plugin is applied.
 - The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/*`) is committed. We generate it once with a downloaded Gradle distribution, run from a scratch directory outside the repo, and `distributionSha256Sum` pins the wrapper's download.
 - *Alternative:* Android Studio's "New Project" wizard. Faster, but it adds template noise (example instrumented tests, unused themes) and isn't reproducible from the CLI.
 
@@ -51,7 +53,7 @@ Install Android Studio (`winget install Google.AndroidStudio`). It bundles a JDK
 ### CI: one GitHub Actions job
 `.github/workflows/ci.yml` on `ubuntu-latest`:
 1. `actions/checkout`
-2. `actions/setup-java` (Temurin 17)
+2. `actions/setup-java` (Temurin 25, matching the local JBR)
 3. `gradle/actions/setup-gradle`, which adds caching and validates the wrapper
 4. `./gradlew assembleDebug lint testDebugUnitTest --stacktrace`
 5. `actions/upload-artifact` for the APK (`app/build/outputs/apk/debug/*.apk`), and for lint and test reports with `if: always()`

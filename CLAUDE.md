@@ -33,4 +33,17 @@ Roadmap milestones map one-to-one to change names (see `docs/PROJECT_PLAN.md`). 
 - Catalog changes must validate against `catalog/schema.json`.
 
 ## Commands
-Commands will be added here once `bootstrap-android-project` lands (expected: `./gradlew assembleDebug`, `./gradlew test`, `./gradlew lint`, `openspec validate --all`).
+Shells started before the toolchain was installed may lack the env vars. In that case, prefix commands with
+`export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"`.
+
+```sh
+./gradlew assembleDebug lint testDebugUnitTest   # what CI runs
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+openspec validate --all
+```
+- `gh` lives at `/c/Program Files/GitHub CLI/gh.exe` if it isn't on PATH.
+- CI: `.github/workflows/ci.yml` (JDK 25, same as the Android Studio JBR). Claude opens PRs but never merges them.
+
+## Build notes
+- `compileSdk` is 37.2 because current AndroidX/Compose libraries require it. `targetSdk` stays **35** on purpose (the Duo runs Android 15). `OldTargetApi` is suppressed in `app/lint.xml`.
+- AGP 9 has built-in Kotlin support, so there is no `org.jetbrains.kotlin.android` plugin. Only the Compose compiler plugin is applied.
