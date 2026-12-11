@@ -7,15 +7,13 @@ A device check before writing this proposal settled the milestone's main risk. T
 ## What Changes
 
 - **Bottom-screen details.** When a presentation display is present, Twinstall shows the details of the focused app on it: the same details component as Milestone 3, laid out for 640×480 dp, plus screenshots. The bottom screen follows grid focus live. While Twinstall is in the foreground it covers the bottom screen's launcher, and it gives the screen back when Twinstall goes to the background or exits.
-- **Top screen when the bottom screen is in use:** the grid spans the full width (no details pane), with a hint line for the controls.
-- **Details mode (A).** Controller keys always reach the top screen's window, so details on the bottom screen are driven from there:
-  - A enters details mode. The focused card stays highlighted and the top screen says that details mode is on.
-  - D-pad up and down scroll the bottom screen's details.
-  - D-pad left and right page through screenshots.
-  - A opens the homepage.
-  - B leaves details mode.
+- **Top screen when the bottom screen is in use:** the grid spans the full width (no details pane). A legend of button chips in the header shows the grid controls.
+- **Modeless details controls**, the same in every layout (bottom screen, side pane, full-screen page). Controller keys always reach the top screen's window, so they act on the details from there, without moving grid focus:
+  - The right stick (vertical) scrolls the details. A device check confirmed it reaches the app as joystick motion.
+  - L2 and R2 page screenshots.
+  - X opens the homepage.
 
-  L1, R1 and Y still work. Touch on the bottom screen also works (scrolling, swiping screenshots, tapping the button).
+  A has no details action on wide layouts: it is reserved for installing in Milestone 5. On narrow screens A still opens the details page. The details show these controls in a fixed footer legend, in the same button-chip style as the header. There is no "details mode" and no hint text that changes. Touch on the bottom screen also works (scrolling, swiping screenshots, tapping the button).
 - **Screenshots.** Catalog entries get `screenshots` URLs where the project publishes images (README or docs images, release images). The field stays optional. The details show them as a paged strip: large on the bottom screen, smaller in the single-screen layouts, where D-pad left and right page through them when that section has focus. `check_sources.py` verifies that each screenshot URL serves an image.
 - **Fallback.** With no presentation display, the Milestone 3 layouts are unchanged: two-pane from 600 dp, one-pane below. If the second display disappears or appears while Twinstall runs, the layout switches live without losing the selected app.
 
@@ -24,10 +22,10 @@ A device check before writing this proposal settled the milestone's main risk. T
 ## Capabilities
 
 ### New Capabilities
-- `dual-screen`: using a second display for details, covering detection, the bottom-screen layout, details mode and its controls, lifecycle (showing, hiding, handing the screen back) and the live fallback.
+- `dual-screen`: using a second display for details, covering detection, the bottom-screen layout, the modeless details controls, lifecycle (showing, hiding, handing the screen back) and the live fallback.
 
 ### Modified Capabilities
-- `catalog-browsing`: "Two-pane layout on wide screens" now applies only without a second display, and "App details" gains the screenshot strip.
+- `catalog-browsing`: "Two-pane layout on wide screens" now applies only without a second display, and A no longer enters the pane (details controls instead). "App details" gains the screenshot strip and a controls footer, and "One-pane layout" gains the details controls. "Controller-only operation" adds X, L2/R2 and the right stick, with consistent button-chip legends.
 - `catalog-format`: "Seed entries are live" now includes screenshot URLs, which must serve images.
 
 ## Impact

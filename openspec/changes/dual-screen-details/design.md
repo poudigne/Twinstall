@@ -50,51 +50,50 @@ If any answer is "no", stop and revise this design. The fallback is launching a 
 - Its content is `SecondScreenDetails(state, detailsController, onOpenUrl)`, which reads the same `BrowseViewModel` state flow the top screen collects.
 - It renders `AppDetailsPane` sized for 640×480 dp, with a larger screenshot strip, or a centered message for the loading, empty and no-catalog states.
 
-### Driving the bottom screen from the top: `DetailsController`
-`AppDetailsPane` currently keeps its scroll state privately. It changes to accept hoisted state:
-```kotlin
-class DetailsController {            // one per screen hosting the pane
-    var appId: String?               // which app the state belongs to; reset on change
-    val scroll: ScrollState
-    val screenshotPage: PagerState
-}
-```
-The browser owns one `DetailsController` for the second screen. In details mode, `BrowseScreen`'s root key handler, which already handles L1, R1 and Y, also maps:
-- D-pad up/down: `scroll.animateScrollBy(±step)`, where `step` is about 60% of the bottom screen's height in pixels.
-- D-pad left/right: `screenshotPage.animateScrollToPage(±1)`.
-- A: open the homepage.
+### Details controls, modeless: `DetailsController`
+`AppDetailsPane` takes hoisted state: `DetailsController.stateFor(app)` returns a `DetailsState` (scroll and screenshot pager, reset when the app changes). The browser owns one controller per place the details appear: `SecondScreen.details` for the bottom screen, and one for the single-screen pane or page. The state objects are plain Compose state, so the top composition's key and frame handlers drive whichever composition shows them. Both run on the main thread in one process.
 
-B is handled by a `BackHandler(enabled = detailsMode)`, next to the existing layered handlers. The state objects are plain Compose state, so animating them from the top composition's coroutine scope drives the bottom composition directly. Both run on the main thread in the same process.
-
-In details mode, grid focus stays on the card and its border stays visible, but the D-pad no longer moves it. The root `onPreviewKeyEvent` consumes those keys, so `selectedApp` cannot change while details mode is on.
+There is **no details mode**. The controls act on the selected app's details from the top window, in every layout, and never move grid focus:
+- **X** (`KEYCODE_BUTTON_X`): open the homepage.
+- **L2 / R2** (`KEYCODE_BUTTON_L2/R2`): previous or next screenshot, `animateScrollToPage(±1)` within bounds.
+- These are handled in `BrowseScreen`'s root `onPreviewKeyEvent` (with L1, R1 and Y) on key-up, swallowing both halves. X must always be consumed: the device check showed that Android turns an unhandled `BUTTON_X` into `KEYCODE_DEL`, which would delete text in the search field.
+- **Right stick:** Compose receives no joystick events, so `MainActivity.dispatchGenericMotionEvent` reads `AXIS_RZ` (the Duo's right stick vertical axis, confirmed on the device: full -1..1) from `SOURCE_JOYSTICK` `ACTION_MOVE` events into a `RightStickState`. A dead zone of 0.2 applies, and the event is consumed only when it is a joystick move. `BrowseScreen` runs one `withFrameNanos` loop that, while the stick is outside the dead zone, scrolls the active `DetailsState.scroll` by `sign · v² · maxSpeed · dt` (maxSpeed ≈ 1.5 screen heights per second).
+- **A** selects only, on the bottom screen and in the side pane: it is reserved for installing (Milestone 5). On narrow screens it still opens the full-screen page, where the D-pad scrolls (focusable sections) and the same controls apply.
+- **B** has no special layer: it closes search or the page, and otherwise exits.
 
 ### Top screen with a second display
-`BrowseScreen` gets `detailsOnSecondScreen: Boolean`. When it's true, the content is the grid only, at full width: about 5 columns at 834 dp with `GridCells.Adaptive(132.dp)`. Below the header, the hint line changes from the regular controls to "A: details on the bottom screen", or in details mode to "Details mode · D-pad scroll / ◀▶ screenshots · A homepage · B back".
-- The two-pane and one-pane paths, `detailsFocus` and their `BackHandler`s are only active when it's false.
-- If a second display appears or disappears, the `Display?` state changes, `BrowseScreen` recomposes into the other layout, and focus goes back to `lastFocusedId` through the existing `awaitFocusCard`.
+`BrowseScreen` gets `secondScreen: SecondScreen?`. When it is set, the content is the grid only, at full width: about 5 columns at 834 dp with `GridCells.Adaptive(132.dp)`. Every layout uses the same grid call site, so switching layouts keeps the grid and its focus. Programmatic focus also selects the card, so the details never disagree with focus.
+- If a second display appears or disappears, `BrowseScreen` recomposes into the other layout, and focus returns to `lastFocusedId` through `awaitFocusCard`.
+
+### Legends: button chips, one style
+The hint sentence is gone. `ControlsLegend` renders `ButtonChip(glyph)` plus a short label for each control, always in the same style (`labelMedium`, onBackground at 70 %, outlined chip). It never changes appearance between states.
+- **Header (grid):** L1/R1 Category · Y Search · A Details (narrow only) · B Exit.
+- **`DetailsControlsFooter`** (pinned to the bottom of `AppDetailsPane`, outside the scrolling column, so it shows wherever the details are): R-stick Scroll · L2/R2 Screenshots (dimmed with fewer than 2) · X Homepage · B Back (page only).
 
 ### Screenshots
 - **Catalog:** the existing optional `screenshots: [httpsUrl]` field, with no schema change. The rule is images the project publishes itself (README, `docs/` or release images, raw GitHub URLs), never images we host. Entries without published images keep none. `check_sources.py` checks each URL for 2xx and `image/*` with the same helper as icons.
-- **UI:** `ScreenshotStrip(urls, pagerState, height)` is a `HorizontalPager` of `AsyncImage` (`ContentScale.Fit`) with a page indicator ("2 / 5" plus dots). It sits right after the description in `AppDetailsPane`, and is absent when the list is empty.
-  - Bottom screen: about 220 dp tall.
-  - Single-screen panes: about 160 dp tall. There the strip is focusable (with a focus border), and D-pad left and right page through it through `onPreviewKeyEvent`, consuming the key only when another page exists so focus can still leave sideways.
+- **UI:** `ScreenshotStrip(urls, pagerState, height)` is a `HorizontalPager` of `AsyncImage` (`ContentScale.Fit`) with a "2 / 5" indicator, right after the description, and absent when the list is empty. It is not focusable: it pages with L2/R2 or a swipe. It is about 220 dp tall on the bottom screen and about 160 dp in single-screen panes.
 - Coil's disk cache makes them available offline after the first view.
 
 ### Tests
-- **Unit:** `PresentationDisplays` selection logic, given fake `Display` lists (Robolectric `ShadowDisplayManager.addDisplay`); details-mode key mapping as a pure function `detailsModeAction(key): DetailsAction?`.
-- **Robolectric UI:**
-  - With `detailsOnSecondScreen = true`: the grid has no details pane; A enters details mode (the hint changes); D-pad down changes the controller's scroll value; left/right change the page; B leaves details mode with the card still focused; L1 leaves details mode and switches category.
-  - `ScreenshotStrip` pages with the D-pad in the single-screen pane.
-  - With `false`: the existing two-pane and one-pane tests still pass.
-- **Devices:** the Duo is the real test. Screenshots of both displays (`screencap -d`) at each step, plus Home and back to check the handover. On the API 29 emulator, the single-screen fallback is unchanged, and an emulator secondary display (Extended controls → Displays) exercises detection and the live switch.
+- **Unit:** `PresentationDisplays` selection logic (Robolectric `ShadowDisplayManager.addDisplay`), and the button mapping `detailsButtonAction(key)`.
+- **Robolectric UI** (the top and bottom screens rendered together, sharing a `SecondScreen`):
+  - X opens the homepage.
+  - R2 then L2 page screenshots.
+  - A right-stick value scrolls the details.
+  - The card keeps focus throughout, A does nothing, and B exits directly.
+  - The layout switch and the launch sequence keep the focused app.
+  - Single screen: X, L2/R2 and the stick act on the side pane without moving focus. One-pane: A opens the page and R2 pages there.
+- **Devices:** the Duo, with screenshots of both displays (`screencap -d`) at each step, including the physical right stick. The API 29 emulator covers one-pane and an overlay display (`settings put global overlay_display_devices`) for the live switch.
 
 ## Single screen and controller-only input
 
-- Single screen: the Milestone 3 layouts are unchanged apart from the screenshot strip. The live switch keeps the category, search and focused app.
-- Controller-only: every bottom-screen action has a key in details mode, and touch on the bottom screen is extra. Focus on the top screen stays visible the whole time, and details mode is announced in the hint line.
+- Single screen: same controls as on the Duo. The side pane is driven without entering it, and narrow screens use the page. The live switch keeps the category, search and focused app.
+- Controller-only: every details action has a dedicated button. Touch on the bottom screen is extra. Focus on the top screen is always visible, and the legends show every control in one consistent style.
 
 ## Risks / Trade-offs
 
+- **[The right stick is taken by Retroid's virtual mouse]** → Checked on the device: `AXIS_RZ` reaches the activity (full range) while Twinstall is focused.
 - **[Touching the bottom screen steals key focus]** → Confirmed by the spike. Fixed with `FLAG_NOT_FOCUSABLE` on the presentation window, and checked again in the device task.
 - **[The Presentation doesn't draw over Cocoon]** → The spike confirmed it does. Fallback: a second activity on display 2 (see Decisions), with this design revised before implementation.
 - **[Some other display counts as a presentation display]** (e.g. a cast or HDMI display on other devices) → Only `DISPLAY_CATEGORY_PRESENTATION` displays other than the default are used. Behavior on non-Duo hardware is best-effort and falls back to one screen.

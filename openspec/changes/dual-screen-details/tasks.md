@@ -26,13 +26,16 @@
 ## 3. Shared details
 
 - [x] 3.1 Add `DetailsController` (app id, `ScrollState`, `PagerState`, reset on app change), make `AppDetailsPane` accept it (defaulting to an internal one), and add `ScreenshotStrip` (pager, page indicator, focusable in single-screen panes with D-pad left and right). Verify with Robolectric tests: the strip is absent without screenshots, D-pad right pages in the single-screen pane, and the controller resets when the app changes. The existing details tests still pass.
+  - Superseded in part by group 7: the screenshot strip is no longer focusable, and paging is L2/R2.
 
 ## 4. Second display
 
 - [x] 4.1 Add `dualscreen/PresentationDisplays` (`Flow<Display?>` over `DisplayManager`) and the pure `detailsModeAction(key)` mapping. Verify with Robolectric tests using `ShadowDisplayManager.addDisplay` and `removeDisplay` (emits on add and remove, and ignores the default display), and with unit tests for the key mapping.
+  - Superseded in part by group 7: `detailsModeAction` becomes `detailsButtonAction` (X, L2, R2).
 - [x] 4.2 Add `DetailsPresentation` and `SecondScreenDetails` (details at 640×480 dp with a larger strip, and messages for loading, empty and no-catalog), and wire `MainActivity`: collect the display, then show and dismiss with the lifecycle and display changes. Verify with a Robolectric test that a presentation display shows the presentation with the focused app's name, and that removing it dismisses the presentation.
   - Verified differently than planned. Under Robolectric, a real `MainActivity` needs a display flagged as a presentation display (Robolectric doesn't flag added displays) and would run the live catalog fetch. So `SecondScreenTest` instead renders `BrowseScreen` and `SecondScreenDetails` side by side with a shared `SecondScreen`. It checks the second screen's content and messages, and that switching layouts keeps the focused app. Showing the presentation on a real display and dismissing it (on stop, and when the display is removed) is covered by the device checks in 5.1 and 5.2.
 - [x] 4.3 Extend `BrowseScreen` with `detailsOnSecondScreen`: full-width grid, hint lines, details mode (A, D-pad up/down/left/right, A for homepage, B to leave, L1/R1/Y leave and act), and refocusing the last card on a layout switch. Verify with Robolectric tests for each details-mode key and for the switch between layouts, and that the full `./gradlew assembleDebug lint testDebugUnitTest` passes.
+  - Superseded by group 7: details mode and the hint lines are removed.
 
 ## 5. Devices
 
@@ -62,6 +65,32 @@
 ## 6. Docs
 
 - [x] 6.1 Update `README.md` (controls with details mode, screenshots rules for catalog entries) and `docs/PROJECT_PLAN.md` (key risk resolved with the display facts, the controller mapping with details mode, and `dualscreen/` in the package table). Verify that the documented commands run and that `openspec validate --all` passes.
+  - Superseded by task 7.8: the docs describe details mode.
+
+## 7. Modeless details controls (replaces details mode)
+
+- [x] 7.1 Device check: does the Duo's right stick reach the app, or does Retroid's virtual mouse take it? Use a throwaway logging build (to a file, because this ROM drops app logcat output), with raw `getevent` on `/dev/input/event8` for comparison.
+  - 2026-12-11: **it reaches the app.** `SOURCE_JOYSTICK` `ACTION_MOVE` events arrive with `AXIS_RZ` from -1.00 to 1.00 (right stick vertical) and `AXIS_Z` (horizontal). L2, R2 and X arrive as `KEYCODE_BUTTON_L2`, `KEYCODE_BUTTON_R2` and `KEYCODE_BUTTON_X`. An unhandled X falls back to `KEYCODE_DEL`, so the app must consume X. The spike branch was deleted.
+- [ ] 7.2 Input plumbing: `detailsButtonAction(key)` (X opens the homepage, L2/R2 page screenshots, pure), `RightStickState`, `MainActivity.dispatchGenericMotionEvent` (AXIS_RZ, 0.2 dead zone, consume joystick moves only), and the `BrowseScreen` frame loop scrolling the active details (quadratic curve). Verify with unit tests for the mapping and the curve, and with a Robolectric test where a stick value scrolls the details.
+- [ ] 7.3 Remove details mode: `SecondScreen.detailsMode`, its Back handler and the "leave mode" logic, the two-pane `detailsFocus`/`detailsHaveFocus` and their Back handler, and the hint strings. Route X, L2 and R2 to the selected app's details in every layout. A selects only on wide layouts and opens the page on narrow ones. Verify with updated Robolectric tests:
+  - X opens the homepage, and R2 then L2 page screenshots, with the card keeping focus, in dual and two-pane layouts.
+  - A does nothing on wide layouts, and B exits directly.
+  - In one-pane, A opens the page, R2 pages and B returns.
+- [ ] 7.4 Details component: `AppDetailsPane(controller, pageMode)` is non-focusable except in page mode. Drop the focusable `ScreenshotStrip` paging. Add a pinned `DetailsControlsFooter` (R-stick Scroll · L2/R2 Screenshots, dimmed with fewer than 2 · X Homepage · B Back in page mode). Verify with a Robolectric test for the footer (dimmed screenshots chip) and that the existing details tests pass.
+- [ ] 7.5 Legends: `ControlsLegend` with `ButtonChip`s in one style replaces the header hint sentence (L1/R1 Category · Y Search · A Details on narrow screens only · B Exit). Remove the bottom screen's details-mode frame. Verify that `./gradlew assembleDebug lint testDebugUnitTest` passes.
+- [ ] 7.6 Duo check, with both displays captured at each step:
+  - The D-pad moves the grid and the bottom screen follows.
+  - The physical right stick scrolls smoothly, in proportion to tilt.
+  - R2 and L2 page FF7Recomp's screenshots.
+  - X opens the homepage, and coming back keeps the position.
+  - A does nothing.
+  - B exits, and Cocoon returns.
+  - The header and footer legends match in style.
+  Ask the user to confirm with the physical controls.
+- [ ] 7.7 API 29 emulator check:
+  - One-pane: A opens the page, the D-pad scrolls, R2 pages, X opens the homepage, and B returns.
+  - An overlay display added and removed still switches layouts and keeps focus.
+- [ ] 7.8 Docs: the README controls (no details mode; X, L2/R2, right stick; A reserved for installing) and the `docs/PROJECT_PLAN.md` controller-mapping tables. Verify that `openspec validate --all` passes.
 
 ## Workflow follow-up
 

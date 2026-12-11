@@ -21,26 +21,24 @@ When the device has a presentation display (a secondary display that apps may dr
 - **WHEN** the catalog is loading, unavailable, or the current category or search has no apps
 - **THEN** the bottom screen shows a short message matching the top screen's state instead of details
 
-### Requirement: Details mode
-With details on the second display, A SHALL enter details mode for the focused app. In details mode:
-- D-pad up and down scroll the second display's details.
-- D-pad left and right show the previous and next screenshot.
-- A opens the app's homepage.
-- B leaves details mode, keeping the same card focused.
+### Requirement: Details controls
+In every layout, the shown details SHALL be driven without any mode: the right stick's vertical axis scrolls them (faster with more tilt, past a dead zone), L2 and R2 page screenshots, and X opens the homepage. These controls SHALL NOT move grid focus, and A SHALL have no details action on wide layouts (it is reserved for installing). A footer legend SHALL show them.
 
-The top screen SHALL show that details mode is on and which buttons apply. L1, R1 and Y SHALL leave details mode and do their usual action.
+#### Scenario: Scroll with the right stick
+- **WHEN** an app's details are taller than the bottom screen and the user tilts the right stick down
+- **THEN** the bottom screen scrolls down while the focused card on the top screen stays focused
 
-#### Scenario: Read long setup text with the controller
-- **WHEN** an app's details are taller than the bottom screen and the user presses A, then D-pad down
-- **THEN** the bottom screen scrolls down while the top screen keeps the card focused and shows the details-mode hint
+#### Scenario: Page screenshots
+- **WHEN** the focused app has several screenshots and the user presses R2, then L2
+- **THEN** the details show the second screenshot, then the first again, and grid focus does not move
 
-#### Scenario: Leave details mode
-- **WHEN** details mode is on and the user presses B
-- **THEN** details mode ends, the same card is focused, and a second B exits the app
+#### Scenario: Open homepage with X
+- **WHEN** the user presses X
+- **THEN** the focused app's homepage opens in the browser
 
-#### Scenario: Open homepage from details mode
-- **WHEN** details mode is on and the user presses A
-- **THEN** the app's homepage opens in the browser
+#### Scenario: No mode to leave
+- **WHEN** the grid has focus, the search is closed and the user presses B
+- **THEN** the app exits, without any intermediate step
 
 ### Requirement: Touch on the second display
 The second display's details SHALL respond to touch: vertical drags scroll, horizontal swipes on screenshots page through them, and the homepage button opens the homepage.
