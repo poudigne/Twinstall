@@ -66,7 +66,18 @@ Twinstall/
 - `dualScreen`: `native` (built for two screens) | `optional` | `none`
 - `source.type: "github"`: `repo`, `assetPattern`, `includePrerelease`. Latest = newest matching release.
 - `source.type: "html"`: `url`, `apkPattern`, `versionPattern`. Latest = first link on the page matching `apkPattern`; group 1 of `versionPattern` is the version (same model as Obtainium's HTML source).
-- Optional: `icon`, `screenshots`, `tags`. All URLs are HTTPS. Regexes are Java regexes kept within the subset Python also accepts.
+- Optional: `icon` (PNG, WebP, JPEG or SVG; omitted when the project publishes no image, and the app shows a letter tile), `screenshots`, `tags`. All URLs are HTTPS. Regexes are Java regexes kept within the subset Python also accepts.
+
+### Controller mapping
+| Button | Grid | Details | Search |
+|---|---|---|---|
+| D-pad | Move (details follow focus on wide screens) | Scroll / reach "Open homepage" | Down: back to the grid |
+| A | Open details (wide: focus moves into the pane; narrow: full-screen page) | Activate the button | n/a |
+| B | Exit the app | Back to the same card | Clear and close |
+| L1 / R1 | Previous / next category (wraps) | same | same |
+| Y | Open search | same | n/a |
+
+Focus is always visible (3 dp border). Cards are focusable even in touch mode, so a controller user sees focus from launch.
 
 ### App packages (`app/src/main/java/.../twinstall/`)
 | Package | Responsibility |
@@ -77,7 +88,7 @@ Twinstall/
 | `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). |
 | `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
 | `dualscreen/` | Detect the second display with `DisplayManager` and render details on it through a Compose-hosted `Presentation`. On one display, fall back to a list-detail layout. |
-| `ui/` | Compose screens (Catalog, Details, Installed/Updates, Settings) and focus handling for D-pad, A/B and shoulder buttons. |
+| `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |
 
 ### Key risk: how the Duo exposes its second screen
 We don't yet know whether the bottom screen is a secondary `Display` that `Presentation` can use, or whether it needs `ActivityOptions.setLaunchDisplayId`. We also don't know how input focus is routed between the two screens. Milestone 4 starts with a small spike activity on the real device to settle this.
@@ -90,7 +101,7 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 | 1 | `bootstrap-android-project` | Gradle (Kotlin DSL, version catalog), Compose, minSdk 29 / targetSdk 36, app runs; git repo; GitHub Actions build + lint | ✅ Done ([PR #1](https://github.com/poudigne/Twinstall/pull/1), archived 2026-12-10) |
 | 2 | `catalog-feed` | schema.json + catalog.json seeded with real entries (PokeDaisy, …); CI schema validation; app fetches and caches the feed | ✅ Done ([PR #3](https://github.com/poudigne/Twinstall/pull/3), archived 2026-12-11) |
 | 3 | `catalog-browsing-ui` | Grid, categories, search, details incl. setup instructions; full controller navigation | ☐ |
-| 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback | ☐ |
+| 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback. Move the self-contained `AppDetailsPane` from Milestone 3 to the bottom display | ☐ |
 | 5 | `release-resolution-and-install` | GitHub release lookup, asset matching, download with progress, PackageInstaller install | ☐ |
 | 6 | `installed-tracking-and-updates` | Room tracking, version compare, "Update available" badges, Installed tab | ☐ |
 | 7 | `background-update-notifications` | WorkManager periodic check + notifications; settings for interval and token | ☐ |

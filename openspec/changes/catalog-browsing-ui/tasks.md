@@ -57,7 +57,7 @@
 
 ## 6. Docs
 
-- [ ] 6.1 Update `README.md` (status line; "Adding an app": the `icon` is required and what makes a good icon URL) and `docs/PROJECT_PLAN.md` (the controller mapping table; the Milestone 4 note that `AppDetailsPane` moves to the bottom screen). Verify that the documented commands run and that `openspec validate --all` passes.
+- [x] 6.1 Update `README.md` (status line; "Adding an app": the `icon` is required and what makes a good icon URL) and `docs/PROJECT_PLAN.md` (the controller mapping table; the Milestone 4 note that `AppDetailsPane` moves to the bottom screen). Verify that the documented commands run and that `openspec validate --all` passes.
 
 ## Workflow follow-up
 
