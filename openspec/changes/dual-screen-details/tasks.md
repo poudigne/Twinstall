@@ -2,7 +2,13 @@
 
 ## 1. On-device spike
 
-- [ ] 1.1 On a throwaway branch, build a debug-only spike: a `Presentation` on display 2 hosting a `ComposeView` (with the activity's view-tree owners) that shows a counter, which D-pad presses on the top screen change. On the Duo, answer the four questions in design.md: draws over Cocoon, keys stay on top, touch reaches the presentation, and dismissing it in `onStop` restores Cocoon's screen. Record the answers with screenshots of both displays under this task. If any answer is "no", stop and revise the design before group 2. The spike code is not merged.
+- [x] 1.1 On a throwaway branch, build a debug-only spike: a `Presentation` on display 2 hosting a `ComposeView` (with the activity's view-tree owners) that shows a counter, which D-pad presses on the top screen change. On the Duo, answer the four questions in design.md: draws over Cocoon, keys stay on top, touch reaches the presentation, and dismissing it in `onStop` restores Cocoon's screen. Record the answers with screenshots of both displays under this task. If any answer is "no", stop and revise the design before group 2. The spike code is not merged.
+  - 2026-12-11, Duo, spike branch `spike-presentation` (deleted afterwards):
+    1. **Draws over Cocoon: yes.** Display 2 showed the spike over Cocoon's `ExternalDisplayActivity`.
+    2. **Keys stay on top: yes, until the bottom screen is touched.** Three D-pad presses reached the top activity (the counter showed 3), with top-focused display 0. A tap on display 2 made it the top-focused display, after which D-pad presses no longer reached the activity.
+    3. **Touch reaches the presentation: yes.** Two taps were counted. With `FLAG_NOT_FOCUSABLE` on the presentation window, taps still register, the focused display stays 0, and D-pad presses after the taps still reach the activity.
+    4. **Dismiss in `onStop` restores Cocoon: yes**, after both Home and force-stop. Returning to the app shows the presentation again.
+  - Design updated: the presentation window is `FLAG_NOT_FOCUSABLE` (design.md, "Hosting Compose on the second display").
 
 ## 2. Screenshots in the catalog
 

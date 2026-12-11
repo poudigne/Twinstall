@@ -45,7 +45,7 @@ If any answer is "no", stop and revise this design. The fallback is launching a 
 `dualscreen/PresentationDisplays.kt` provides `presentationDisplay(context): Flow<Display?>`, a `callbackFlow` over `DisplayManager.registerDisplayListener`. It emits `getDisplays(DISPLAY_CATEGORY_PRESENTATION).firstOrNull { it.displayId != DEFAULT_DISPLAY && it.isValid }` on start and on every add, remove or change. `MainActivity` collects it with `repeatOnLifecycle(STARTED)` into a `mutableStateOf<Display?>`. The same value drives both the `Presentation` and `BrowseScreen`'s layout, so the two never disagree.
 
 ### Hosting Compose on the second display
-`DetailsPresentation(activity, display) : Presentation(activity, display)` sets a `ComposeView` as content. A `Presentation` has no view-tree owners of its own, so the `ComposeView` gets the activity's `LifecycleOwner`, `ViewModelStoreOwner` and `SavedStateRegistryOwner`, set with `setViewTreeLifecycleOwner` and friends, before `setContent`.
+`DetailsPresentation(activity, display) : Presentation(activity, display)` sets a `ComposeView` as content. Its window gets **`FLAG_NOT_FOCUSABLE`**. The spike showed that without it, one tap on the bottom screen makes display 2 the top-focused display, and controller keys then go to the presentation instead of the grid. With the flag, touch still reaches the presentation and keys stay on the top screen. A `Presentation` has no view-tree owners of its own, so the `ComposeView` gets the activity's `LifecycleOwner`, `ViewModelStoreOwner` and `SavedStateRegistryOwner`, set with `setViewTreeLifecycleOwner` and friends, before `setContent`.
 - `MainActivity` shows it in `onStart` (or when a display appears) and dismisses it in `onStop`, `onDestroy`, or when the display disappears.
 - Its content is `SecondScreenDetails(state, detailsController, onOpenUrl)`, which reads the same `BrowseViewModel` state flow the top screen collects.
 - It renders `AppDetailsPane` sized for 640×480 dp, with a larger screenshot strip, or a centered message for the loading, empty and no-catalog states.
@@ -95,7 +95,8 @@ In details mode, grid focus stays on the card and its border stays visible, but 
 
 ## Risks / Trade-offs
 
-- **[The Presentation doesn't draw over Cocoon, or steals key focus]** → The spike checks both. Fallback: a second activity on display 2 (see Decisions), with this design revised before implementation.
+- **[Touching the bottom screen steals key focus]** → Confirmed by the spike. Fixed with `FLAG_NOT_FOCUSABLE` on the presentation window, and checked again in the device task.
+- **[The Presentation doesn't draw over Cocoon]** → The spike confirmed it does. Fallback: a second activity on display 2 (see Decisions), with this design revised before implementation.
 - **[Some other display counts as a presentation display]** (e.g. a cast or HDMI display on other devices) → Only `DISPLAY_CATEGORY_PRESENTATION` displays other than the default are used. Behavior on non-Duo hardware is best-effort and falls back to one screen.
 - **[Screenshot URLs move upstream]** → `check_sources.py` fails the entry. In the app, a failed image shows a neutral placeholder in its page.
 - **[Bottom-screen state outlives the app selection]** → `DetailsController` resets scroll and page whenever `appId` changes.
