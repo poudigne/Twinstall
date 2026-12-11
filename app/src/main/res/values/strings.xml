@@ -53,6 +53,8 @@
     <string name="legend_screenshots">Screenshots</string>
     <string name="legend_homepage">Homepage</string>
     <string name="legend_more">More</string>
+    <!-- The title in the header and dialogs; dev builds override it (src/debug). -->
+    <string name="app_title">Twinstall</string>
     <string name="legend_menu">Menu</string>
     <string name="legend_menu_update">Menu · Twinstall update</string>
     <string name="about_title">About</string>
@@ -68,6 +70,8 @@
     <string name="about_status_install_failed">The last update attempt failed.</string>
     <string name="about_update">Update to %1$s</string>
     <string name="about_check">Check for updates</string>
+    <string name="about_checking">Checking…</string>
+    <string name="about_checked_at">Checked at %1$s.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_interval">Check for updates</string>
     <string name="settings_interval_off">Off</string>

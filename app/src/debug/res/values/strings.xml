@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dev builds: tell them apart from the release at first glance. -->
+    <string name="app_title">Twinstall (dev)</string>
+</resources>

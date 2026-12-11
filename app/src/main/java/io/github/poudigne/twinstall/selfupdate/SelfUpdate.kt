@@ -20,13 +20,15 @@ import io.github.poudigne.twinstall.release.ReleaseInfo
  * catalog apps.
  */
 object SelfUpdate {
+    /** The release build's package. Dev builds (`.dev`) update the release app, never themselves. */
+    const val RELEASE_PACKAGE = "io.github.poudigne.twinstall"
     const val REPO = "poudigne/Twinstall"
     const val ASSET_PATTERN = "^twinstall-v[0-9.]+\\.apk$"
 
     val app = CatalogApp(
         id = "twinstall-self",
         name = "Twinstall",
-        packageName = BuildConfig.APPLICATION_ID,
+        packageName = RELEASE_PACKAGE,
         category = Category.TOOL,
         description = "",
         dualScreen = DualScreen.NATIVE,
@@ -39,8 +41,8 @@ object SelfUpdate {
     /** The running copy. */
     val installed = InstalledApp(BuildConfig.APPLICATION_ID, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong())
 
-    /** Whether [app] is Twinstall itself (an old saved catalog may still list it). */
-    fun isSelf(app: CatalogApp): Boolean = app.packageName == BuildConfig.APPLICATION_ID
+    /** Whether [app] is Twinstall, release or dev build (an old saved catalog may still list it). */
+    fun isSelf(app: CatalogApp): Boolean = app.packageName == RELEASE_PACKAGE || app.packageName == BuildConfig.APPLICATION_ID
 }
 
 /** [this] catalog state without Twinstall's own entry. */
@@ -58,6 +60,10 @@ data class SelfUpdateState(
     val versionName: String = BuildConfig.VERSION_NAME,
     val release: ReleaseInfo? = null,
     val download: DownloadState? = null,
+    /** A check started from About is running. */
+    val checking: Boolean = false,
+    /** When the last check started from About finished. */
+    val checkedAt: java.time.Instant? = null,
 ) {
     /** UPDATE, CANCEL, BUSY or OPEN (up to date, or not known yet). */
     val action: PrimaryAction get() = primaryAction(SelfUpdate.installed, release, download)

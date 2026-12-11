@@ -25,6 +25,8 @@ import io.github.poudigne.twinstall.ui.browse.BrowseScreen
 import io.github.poudigne.twinstall.ui.browse.BrowseUiState
 import io.github.poudigne.twinstall.ui.browse.TestApps
 import io.github.poudigne.twinstall.ui.theme.TwinstallTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
@@ -162,6 +164,37 @@ class SelfUpdateTest {
         compose.onNodeWithText("Up to date.").assertExists()
         compose.onNodeWithTag("about-update").assertDoesNotExist()
         compose.onNodeWithTag("about-check").assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun checkForUpdatesGivesFeedback() {
+        var checks = 0
+        val settingsActions = object : SettingsActions {
+            override fun cycleInterval() = Unit
+            override fun saveToken(token: String?) = Unit
+            override fun openNotificationSettings() = Unit
+            override fun updateSelf() = Unit
+            override fun cancelSelfUpdate() = Unit
+            override fun checkSelf() { checks++ }
+        }
+        var state by androidx.compose.runtime.mutableStateOf(SelfUpdateState(release = resolved("v${BuildConfig.VERSION_NAME}")))
+        compose.setContent { TwinstallTheme { AboutDialog(state, settingsActions, onDismiss = {}) } }
+
+        // Checking: the status and the button say so, and A does nothing more.
+        compose.runOnIdle { state = state.copy(checking = true) }
+        compose.onNodeWithText("Checking for updates…").assertExists()
+        compose.onNodeWithText("Checking…").assertExists()
+        compose.onNodeWithTag("about-check").assertIsFocused()
+        compose.onNodeWithTag("about-check").performKeyInput { pressKey(Key.ButtonA) }
+        compose.runOnIdle { assertEquals(0, checks) }
+
+        // Done: up to date, with the time it was checked; the button is back.
+        compose.runOnIdle { state = state.copy(checking = false, checkedAt = java.time.Instant.now()) }
+        compose.onNode(hasTestTag("about-status") and hasText("Up to date. Checked at ", substring = true)).assertExists()
+        compose.onNodeWithText("Check for updates").assertExists()
+        compose.onNodeWithTag("about-check").performKeyInput { pressKey(Key.ButtonA) }
+        compose.runOnIdle { assertEquals(1, checks) }
     }
 
     private fun resolved(tag: String) = ReleaseInfo.Resolved(Resolution(tag, "u"))

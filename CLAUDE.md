@@ -40,7 +40,7 @@ Shells started before the toolchain was installed may lack the env vars. In that
 
 ```sh
 ./gradlew assembleDebug lint testDebugUnitTest   # what CI runs
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk   # "Twinstall Dev", package io.github.poudigne.twinstall.dev, beside the release
 openspec validate --all
 ```
 - `gh` lives at `/c/Program Files/GitHub CLI/gh.exe` if it isn't on PATH.

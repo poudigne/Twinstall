@@ -52,3 +52,14 @@ After Android replaces Twinstall with a new version, Twinstall SHALL post a noti
 #### Scenario: Updated
 - **WHEN** Twinstall has been updated to 1.0.1
 - **THEN** a notification says "Twinstall updated to 1.0.1" and tapping it opens Twinstall
+
+### Requirement: Check for updates feedback
+While a check started with "Check for updates" runs, About SHALL say "Checking for updates…" and the button SHALL read "Checking…" and ignore presses, for at least a short, readable moment even when the answer is immediate. When the check ends, the status line SHALL end with the time it was checked ("Checked at <time>."), in the device's time format.
+
+#### Scenario: Check when up to date
+- **WHEN** Twinstall is up to date and the user presses A on "Check for updates"
+- **THEN** About shows "Checking for updates…" and "Checking…", then "Up to date. Checked at <time>." and the button reads "Check for updates" again
+
+#### Scenario: Check finds an update
+- **WHEN** the user presses "Check for updates" and a newer release was published since the last lookup
+- **THEN** after "Checking…", About shows the new version and offers "Update to <version>"

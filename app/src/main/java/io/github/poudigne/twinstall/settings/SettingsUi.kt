@@ -13,6 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import android.text.format.DateFormat
+import androidx.compose.ui.platform.LocalContext
+import java.util.Date
 import io.github.poudigne.twinstall.apps.PrimaryAction
 import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.release.ReleaseInfo
@@ -104,7 +107,7 @@ fun TwinstallMenuDialog(onSettings: () -> Unit, onAbout: () -> Unit, onDismiss: 
     val first = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.app_name)) },
+        title = { Text(stringResource(R.string.app_title)) },
         text = {
             Column(Modifier.closeOnB(onDismiss)) {
                 TextButton(
@@ -196,13 +199,17 @@ fun selfUpdateStatus(state: SelfUpdateState): String {
         DownloadState.Installing -> return stringResource(R.string.about_status_installing)
         is DownloadState.Failed, null -> Unit
     }
+    if (state.checking) return stringResource(R.string.about_status_checking)
+    val checkedAt = state.checkedAt?.let {
+        " " + stringResource(R.string.about_checked_at, DateFormat.getTimeFormat(LocalContext.current).format(Date.from(it)))
+    } ?: ""
     return when {
         state.updateAvailable -> stringResource(R.string.about_status_available, state.latestVersion.orEmpty())
         state.release == null || state.release is ReleaseInfo.Loading -> stringResource(R.string.about_status_checking)
         (state.release as? ReleaseInfo.Failed)?.error == ResolutionError.NoMatchingApk -> stringResource(R.string.about_status_no_release)
         state.release is ReleaseInfo.Failed -> stringResource(R.string.about_status_failed)
         else -> stringResource(R.string.about_status_up_to_date)
-    } + if (state.download is DownloadState.Failed) " " + stringResource(R.string.about_status_install_failed) else ""
+    } + checkedAt + if (state.download is DownloadState.Failed) " " + stringResource(R.string.about_status_install_failed) else ""
 }
 
 /**
@@ -214,7 +221,7 @@ fun AboutDialog(state: SelfUpdateState, actions: SettingsActions, onDismiss: () 
     val first = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.app_name)) },
+        title = { Text(stringResource(R.string.app_title)) },
         text = {
             Column(Modifier.closeOnB(onDismiss), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.about_version, state.versionName), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -230,9 +237,10 @@ fun AboutDialog(state: SelfUpdateState, actions: SettingsActions, onDismiss: () 
                     else -> Unit
                 }
                 val checkFirst = state.action != PrimaryAction.UPDATE && state.action != PrimaryAction.CANCEL
+                // While checking, the button keeps focus but reads "Checking…" and ignores presses.
                 AboutButton(
-                    stringResource(R.string.about_check),
-                    actions::checkSelf,
+                    stringResource(if (state.checking) R.string.about_checking else R.string.about_check),
+                    { if (!state.checking) actions.checkSelf() },
                     "about-check",
                     if (checkFirst) Modifier.focusRequester(first) else Modifier,
                 )

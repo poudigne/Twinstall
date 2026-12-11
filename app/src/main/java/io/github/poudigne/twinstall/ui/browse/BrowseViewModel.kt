@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import java.time.Instant
 import kotlinx.coroutines.FlowPreview
 
 data class BrowseUiState(
@@ -58,12 +60,19 @@ data class BrowseUiState(
     val tracked: Map<String, TrackedInstall> = emptyMap(),
     /** Skipped releases (their tags) by package name (app-tracking spec, "Skip this version"). */
     val skipped: Map<String, String> = emptyMap(),
+    /** About's "Check for updates": running, and when it last finished (self-update spec). */
+    val selfCheck: SelfCheck = SelfCheck(),
 ) {
     val selectedRelease: ReleaseInfo? get() = selectedApp?.let { releases[it.id] }
 
     /** Twinstall's own update status, for About and the Start legend (self-update spec). */
     val selfUpdate: SelfUpdateState
-        get() = SelfUpdateState(release = releases[SelfUpdate.app.id], download = downloads[SelfUpdate.app.id])
+        get() = SelfUpdateState(
+            release = releases[SelfUpdate.app.id],
+            download = downloads[SelfUpdate.app.id],
+            checking = selfCheck.checking,
+            checkedAt = selfCheck.checkedAt,
+        )
 
     /** What A does for [app] right now. A skipped update leaves Open. */
     fun actionFor(app: CatalogApp): PrimaryAction {
@@ -101,6 +110,9 @@ data class BrowseUiState(
         }
 }
 
+/** About's "Check for updates": whether one is running, and when the last one finished. */
+data class SelfCheck(val checking: Boolean = false, val checkedAt: Instant? = null)
+
 /**
  * Browser state: the catalog from [catalogState] plus category, search and selection.
  * Refreshes the catalog once when created (once per launch). The selected app's latest release is
@@ -122,6 +134,7 @@ class BrowseViewModel(
     private val query = MutableStateFlow("")
     private val searchOpen = MutableStateFlow(false)
     private val selectedId = MutableStateFlow<String?>(null)
+    private val selfCheck = MutableStateFlow(SelfCheck())
 
     private data class Status(
         val releases: Map<String, ReleaseInfo>,
@@ -161,7 +174,8 @@ class BrowseViewModel(
             )
             val selected = resolveSelection(selectedId, visible)
             withStatus.copy(visibleApps = visible, selectedApp = visible.firstOrNull { it.id == selected })
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, BrowseUiState(catalogState = catalogState.value))
+        }.combine(selfCheck) { state, check -> state.copy(selfCheck = check) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, BrowseUiState(catalogState = catalogState.value))
 
     init {
         viewModelScope.launch { refresh() }
@@ -223,7 +237,19 @@ class BrowseViewModel(
     /** About's "Check for updates": looks up Twinstall's latest release again, ignoring the cache. */
     fun checkSelf() {
         val repository = releaseRepository ?: return
-        viewModelScope.launch { repository.resolve(SelfUpdate.app, force = true) }
+        if (selfCheck.value.checking) return
+        selfCheck.update { it.copy(checking = true) }
+        viewModelScope.launch {
+            val started = System.nanoTime()
+            try {
+                repository.resolve(SelfUpdate.app, force = true)
+            } finally {
+                // Keep "Checking…" readable even when GitHub answers at once (not modified).
+                val elapsedMs = (System.nanoTime() - started) / 1_000_000
+                if (elapsedMs < MIN_CHECK_MS) delay(MIN_CHECK_MS - elapsedMs)
+                selfCheck.value = SelfCheck(checking = false, checkedAt = Instant.now())
+            }
+        }
     }
 
     /** Cancels [app]'s queued or running download. */
@@ -257,6 +283,9 @@ class BrowseViewModel(
     private fun currentPackages(): List<String> = uiState.value.catalogState.catalog?.apps.orEmpty().map { it.packageName }
 
     companion object {
+        /** The shortest time About shows "Checking…" after "Check for updates". */
+        const val MIN_CHECK_MS = 600L
+
         val Factory = viewModelFactory {
             initializer {
                 val application = this[APPLICATION_KEY] as TwinstallApplication
