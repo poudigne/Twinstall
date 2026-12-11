@@ -55,6 +55,10 @@ android {
     }
 
     buildTypes {
+        // Debug builds install beside the release (own package, "Twinstall Dev", DEV icon).
+        debug {
+            applicationIdSuffix = ".dev"
+        }
         release {
             // R8 stays off for v1: kotlinx.serialization and Room keep rules need their own checks.
             isMinifyEnabled = false

@@ -30,6 +30,8 @@ Install on a connected device or emulator:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+Debug builds are **Twinstall Dev** (package `io.github.poudigne.twinstall.dev`, amber icon marked DEV). They install next to the release Twinstall instead of replacing it, each with its own settings. In a dev build, About's Update installs or updates the release app.
+
 The app fetches the catalog from `main`. To try catalog changes from another branch, build with
 `./gradlew assembleDebug -Ptwinstall.catalogUrl=https://raw.githubusercontent.com/poudigne/Twinstall/<branch>/catalog/catalog.json`.
 
@@ -109,7 +111,7 @@ Press **Start**, then **Settings**:
 - **GitHub token:** optional. A GitHub [personal access token](https://github.com/settings/tokens) with no scopes raises GitHub's limit from 60 to 5,000 checks per hour, useful on shared networks. It stays on the device, is never shown again, and if GitHub rejects it Settings says so and Twinstall carries on without it.
 - **Notifications:** opens Android's notification settings for Twinstall.
 
-For testing on a device, debug builds can run the background check at once: `adb shell am broadcast -n io.github.poudigne.twinstall/.updates.DebugCheckNowReceiver`.
+For testing on a device, debug builds can run the background check at once: `adb shell am broadcast -n io.github.poudigne.twinstall.dev/io.github.poudigne.twinstall.updates.DebugCheckNowReceiver`.
 
 ### Uninstalling
 

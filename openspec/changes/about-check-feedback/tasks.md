@@ -7,7 +7,7 @@
 
 ## 2. Devices (Duo)
 
-- [ ] 2.1 On the Duo: Start → About → A on "Check for updates" shows "Checking…", then "Up to date. Checked at <time>.". (The installed release build has a different key, so check on a debug build installed after uninstalling it, then reinstall the release.)
+- [x] 2.1 On the Duo: Start → About → A on "Check for updates" shows "Checking…", then "Up to date. Checked at <time>.". (The installed release build has a different key, so check on a debug build installed after uninstalling it, then reinstall the release.) Done on the Duo with the dev build (installed beside the release, see dev-build-side-by-side): A on Check for updates showed "Checking for updates…" with the button reading "Checking…", then "Up to date. Checked at 4:07 PM." with the button back.
 
 ## 3. Docs
 
