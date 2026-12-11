@@ -73,7 +73,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        useSecondDisplay(null)
+        // Hand the bottom screen back, but keep secondScreen (scroll, screenshot, details mode)
+        // so coming back, e.g. from the homepage in the browser, lands where the user left off.
+        presentation?.dismiss()
+        presentation = null
         super.onStop()
     }
 
@@ -81,10 +84,13 @@ class MainActivity : ComponentActivity() {
         if (display != null && presentation?.display?.displayId == display.displayId) return
         presentation?.dismiss()
         presentation = null
-        secondScreen = null
-        if (display == null) return
+        if (display == null) {
+            secondScreen = null
+            return
+        }
 
-        val screen = SecondScreen(display.displayId, scrollStepPx = display.mode.physicalHeight * 0.6f)
+        val screen = secondScreen?.takeIf { it.displayId == display.displayId }
+            ?: SecondScreen(display.displayId, scrollStepPx = display.mode.physicalHeight * 0.6f)
         secondScreen = screen
         presentation = DetailsPresentation(this, display) {
             TwinstallTheme {

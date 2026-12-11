@@ -127,7 +127,13 @@ fun BrowseScreen(
             if (gridState.layoutInfo.visibleItemsInfo.none { it.key == target }) {
                 runCatching { gridState.scrollToItem(index) }
             }
-            if (cardFocus[target]?.requestFocusSafely() == true) return
+            if (cardFocus[target]?.requestFocusSafely() == true) {
+                // Keep the details (beside, or on the second screen) on the card we focused, even
+                // if another card briefly had focus while the layout changed.
+                lastFocusedId = target
+                actions.select(target)
+                return
+            }
             withFrameNanos { }
         }
         tabsFocus.requestFocusSafely()
@@ -196,50 +202,42 @@ fun BrowseScreen(
                 when (state.phase) {
                     BrowseUiState.Phase.LOADING -> CenterMessage(stringResource(R.string.catalog_status_loading), loading = true)
                     BrowseUiState.Phase.NO_CATALOG -> CenterMessage(stringResource(R.string.catalog_status_unavailable))
-                    BrowseUiState.Phase.READY -> when {
-                        dualScreen -> AppGrid(
-                            state = state,
-                            gridState = gridState,
-                            cardRequester = ::cardRequester,
-                            onCardFocused = { id -> lastFocusedId = id; actions.select(id) },
-                            onCardClick = { id ->
-                                actions.select(id)
-                                lastFocusedId = id
-                                secondScreen?.detailsMode = true
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        !twoPane && detailsOpen && selected != null ->
-                            AppDetailsPane(selected, actions::openUrl, Modifier.fillMaxSize(), firstFocus = detailsFocus)
-                        twoPane -> Row(Modifier.fillMaxSize()) {
+                    BrowseUiState.Phase.READY -> if (!twoPane && !dualScreen && detailsOpen && selected != null) {
+                        AppDetailsPane(selected, actions::openUrl, Modifier.fillMaxSize(), firstFocus = detailsFocus)
+                    } else {
+                        // One grid at one place in the tree for every layout, so switching layouts
+                        // (e.g. the second display appearing) keeps it and its focus.
+                        Row(Modifier.fillMaxSize()) {
                             AppGrid(
                                 state = state,
                                 gridState = gridState,
                                 cardRequester = ::cardRequester,
                                 onCardFocused = { id -> lastFocusedId = id; actions.select(id) },
-                                onCardClick = { id -> actions.select(id); focusDetails() },
-                                modifier = Modifier.weight(0.58f).fillMaxHeight(),
+                                onCardClick = { id ->
+                                    actions.select(id)
+                                    lastFocusedId = id
+                                    when {
+                                        dualScreen -> secondScreen?.detailsMode = true
+                                        twoPane -> focusDetails()
+                                        else -> detailsOpen = true
+                                    }
+                                },
+                                modifier = Modifier.weight(if (twoPane) 0.58f else 1f).fillMaxHeight(),
                             )
-                            VerticalDivider()
-                            Box(
-                                Modifier
-                                    .weight(0.42f)
-                                    .fillMaxHeight()
-                                    .onFocusChanged { detailsHaveFocus = it.hasFocus },
-                            ) {
-                                if (selected != null) {
-                                    AppDetailsPane(selected, actions::openUrl, Modifier.fillMaxSize(), firstFocus = detailsFocus)
+                            if (twoPane) {
+                                VerticalDivider()
+                                Box(
+                                    Modifier
+                                        .weight(0.42f)
+                                        .fillMaxHeight()
+                                        .onFocusChanged { detailsHaveFocus = it.hasFocus },
+                                ) {
+                                    if (selected != null) {
+                                        AppDetailsPane(selected, actions::openUrl, Modifier.fillMaxSize(), firstFocus = detailsFocus)
+                                    }
                                 }
                             }
                         }
-                        else -> AppGrid(
-                            state = state,
-                            gridState = gridState,
-                            cardRequester = ::cardRequester,
-                            onCardFocused = { id -> lastFocusedId = id; actions.select(id) },
-                            onCardClick = { id -> actions.select(id); lastFocusedId = id; detailsOpen = true },
-                            modifier = Modifier.fillMaxSize(),
-                        )
                     }
                 }
             }

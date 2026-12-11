@@ -182,6 +182,18 @@ class SecondScreenTest {
     }
 
     @Test
+    fun secondDisplayDetectedAfterLaunchShowsTheFocusedCard() {
+        // On the device the display arrives just after the first frame (single-screen layout).
+        useSecondScreen.value = false
+        launch()
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+        useSecondScreen.value = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+        compose.onNode(hasTestTag("details-pokedaisy") and hasAnyAncestor(hasTestTag("second-screen"))).assertExists()
+    }
+
+    @Test
     fun loadingMessageOnTheSecondScreen() {
         catalogState.value = CatalogState()
         launch()
