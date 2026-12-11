@@ -35,7 +35,7 @@
 ## 6. Documentation
 
 - [ ] 6.1 Add `README.md` (what Twinstall is, status, how to build, link to `docs/PROJECT_PLAN.md`) and replace the `CLAUDE.md` "Commands" section with the real commands. Verify that every documented command runs as written.
-- [ ] 6.2 Mark Milestone 1 as in review in `docs/PROJECT_PLAN.md`, and confirm `openspec validate bootstrap-android-project --strict` passes.
+- [x] 6.2 Mark Milestone 1 as in review in `docs/PROJECT_PLAN.md`, and confirm `openspec validate bootstrap-android-project --strict` passes.
 
 ## Workflow follow-up
 
