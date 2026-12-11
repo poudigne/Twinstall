@@ -57,6 +57,10 @@ class SettingsUiTest {
         override fun openNotificationSettings() {
             notificationSettingsOpened++
         }
+
+        override fun updateSelf() = Unit
+        override fun cancelSelfUpdate() = Unit
+        override fun checkSelf() = Unit
     }
 
     private fun launch() {
@@ -72,6 +76,8 @@ class SettingsUiTest {
             override fun openUrl(url: String) = Unit
             override fun runPrimaryAction(app: io.github.poudigne.twinstall.catalog.CatalogApp) = Unit
             override fun uninstall(app: io.github.poudigne.twinstall.catalog.CatalogApp) = Unit
+            override fun openApp(app: io.github.poudigne.twinstall.catalog.CatalogApp) = Unit
+            override fun skipUpdate(app: io.github.poudigne.twinstall.catalog.CatalogApp, skip: Boolean) = Unit
         }
         compose.setContent {
             TwinstallTheme {

@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import io.github.poudigne.twinstall.MainActivity
+import io.github.poudigne.twinstall.selfupdate.SelfUpdate
 import io.github.poudigne.twinstall.R
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -43,7 +44,7 @@ class UpdateNotifier(private val context: Context) {
             context,
             0,
             Intent(context, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_OPEN_TAB, MainActivity.TAB_INSTALLED)
+                .putExtra(MainActivity.EXTRA_OPEN_TAB, openTarget(found))
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -89,3 +90,10 @@ class UpdateNotifier(private val context: Context) {
         private const val KEY = "notified"
     }
 }
+
+/**
+ * Where tapping the notification leads: About when Twinstall itself is the only update (it isn't
+ * listed among the apps), otherwise the Installed tab.
+ */
+fun openTarget(found: List<FoundUpdate>): String =
+    if (found.isNotEmpty() && found.all { it.appId == SelfUpdate.app.id }) MainActivity.TAB_ABOUT else MainActivity.TAB_INSTALLED

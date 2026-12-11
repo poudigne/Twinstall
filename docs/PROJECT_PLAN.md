@@ -95,7 +95,7 @@ Focus is always visible (3 dp border); cards are focusable even in touch mode. L
 | `install/` | `InstallManager`: a persisted download queue, per-app states, and install results. `DownloadWorker` (WorkManager, foreground `dataSync`) drains the queue one APK at a time; `ApkDownloader` verifies size and SHA-256; `PackageInstallerApkInstaller` checks the package name and commits a `PackageInstaller` session; `InstallResultReceiver` maps the outcome. `InstallPermissionGate` handles the "install unknown apps" permission. |
 | `tracking/` | Room table of what Twinstall installed (`TrackedInstall`: channel, tag, asset, date, version code), pruned when an app is uninstalled or replaced. `updateAvailable` decides updates: the recorded release within its channel for Twinstall's installs, `compareVersions` (lenient: numbers, alpha < beta < rc < release, suffixes ignored) plus the catalog's optional `versionNamePattern` otherwise. |
 | `updates/` | `UpdateChecker` (one pass over the installed catalog apps, same rules as the browser), `UpdateCheckWorker` + `UpdateSchedule` (unique periodic work, interval from Settings, network and battery-not-low), `UpdateNotifier` (one summary notification on the `updates` channel, each release once, tap opens the Installed tab). Debug builds add `DebugCheckNowReceiver`. |
-| `selfupdate/` | `SelfUpdateReceiver` (`MY_PACKAGE_REPLACED`): "Twinstall updated to X" after a self-update. Twinstall's own card shows "Running" while up to date. |
+| `selfupdate/` | `SelfUpdate`: Twinstall's own release source, built in (not in the catalog), checked at launch, from About and by the background check. `SelfUpdateReceiver` (`MY_PACKAGE_REPLACED`): "Twinstall updated to X" after a self-update. About (Start menu) lives in `settings/SettingsUi.kt`. |
 | `settings/` | `Settings` (SharedPreferences: update interval, GitHub token, token rejected) and the Start menu and Settings dialogs. The token goes to `GitHubResolver` as a Bearer header, with an anonymous retry on 401. |
 | `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map the details buttons (X, L2, R2). On one display, the browser uses its list-detail layouts. |
 | `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |
@@ -115,14 +115,15 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 | 5 | `release-resolution-and-install` | GitHub release lookup, asset matching, download with progress, PackageInstaller install | ✅ Done ([PR #6](https://github.com/poudigne/Twinstall/pull/6), archived 2026-12-11) |
 | 6 | `installed-tracking-and-updates` | Room tracking, version compare (installed `versionName` and release tags differ per app, e.g. Azahar `2127.1-vanilla` vs tag `2127.1`: expect per-app quirks, possibly a catalog field to map them), "Update available" badges, Installed tab; uninstall from Twinstall (Android's confirmation, `REQUEST_DELETE_PACKAGES`), also offered when an update fails because the installed copy has a different signature | ☐ |
 | 7 | `background-update-notifications` | WorkManager periodic check + notifications; settings for interval and token | ☐ |
-| 8 | `release-v1` | App signing (keystore from secrets, never committed); version 1.0.0 (code = MAJOR*10000 + MINOR*100 + PATCH); a tag-triggered release workflow publishes `twinstall-vX.Y.Z.apk` + SHA-256 on GitHub Releases (see `docs/RELEASING.md`); Twinstall updates itself through its own catalog entry | ☐ |
+| 8 | `release-v1` | App signing (keystore from secrets, never committed); version 1.0.0 (code = MAJOR*10000 + MINOR*100 + PATCH); a tag-triggered release workflow publishes `twinstall-vX.Y.Z.apk` + SHA-256 on GitHub Releases (see `docs/RELEASING.md`); Twinstall updates itself from a release source built into the app (Start → About), not a catalog entry | ☐ |
 
 ### After v1
-Planned for v1.1, once v1 is released. Same workflow: one OpenSpec change per milestone.
+Planned for v1.1 and v1.2, once v1 is released. Same workflow: one OpenSpec change per milestone.
 
 | # | Change | Outcome | Status |
 |---|---|---|---|
 | 9 | `sort-and-filter` | A sort/filter panel opened with Start or Select (D-pad and A to choose, B to close); the active choice shows in the header. Sort: A–Z, Z–A, last updated (latest release date, from Milestone 6's lookup of every app), most recently added (needs a new per-app `added` date in `catalog.json` and `schema.json`). Filter: installed, not installed, update available. | ☐ |
+| 10 | `update-changelog` | Show what changed in an available update: the release notes (GitHub release body, rendered as plain text or simple Markdown) in the details when an update is available, before updating. v1.1 or v1.2. | ☐ |
 
 ## Verification strategy
 - Unit tests: catalog parsing, asset-pattern matching, version comparison

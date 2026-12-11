@@ -23,9 +23,10 @@ This is **Milestone 6 (`installed-tracking-and-updates`)** in `docs/PROJECT_PLAN
   - Its label counts the updates ("Installed · 2").
 - **Select = More options.**
   - Select opens a small menu for the focused app: D-pad and A to choose, B to close.
-  - In this milestone it holds **Uninstall** (installed apps only). Uninstalling takes Select, then A on "Uninstall", then Android's own confirmation, so a mis-press can't remove an app.
+  - In this milestone it holds, for installed apps: **Open without updating** and **Skip <tag>** when there's an update (A keeps updating: Twinstall is for managing apps, not launching them, so updating stays one press), **Offer <tag> again** after a skip, and **Uninstall**. Uninstalling takes Select, then A on "Uninstall", then Android's own confirmation, so a mis-press can't remove an app.
   - The header legend shows "Select More" when the menu has something for the focused app.
   - Later actions (e.g. switching channel) go in this menu, so they need no new button.
+- **Skip this version.** Skipping clears the update mark, the count and the Update action for that release only; the next release is offered again. Skips are kept in app-private SharedPreferences and forgotten on uninstall.
 - **Uninstall.**
   - It goes through Android's package installer (`REQUEST_DELETE_PACKAGES`, an install-time permission), and Android always confirms.
   - Afterwards the card, the tab and the action update, and the tracking record is removed.
@@ -34,6 +35,7 @@ This is **Milestone 6 (`installed-tracking-and-updates`)** in `docs/PROJECT_PLAN
 **Out of scope:**
 - Exposing channels: no catalog channel lists or channel picker. That's for a later milestone, not yet on the roadmap.
 - "Update all".
+- Showing the changelog of an available update (planned after v1).
 - Background update checks and notifications (Milestone 7).
 - Sort and filter (Milestone 9, v1.1).
 

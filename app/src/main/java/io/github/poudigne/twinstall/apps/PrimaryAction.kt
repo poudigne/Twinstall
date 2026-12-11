@@ -18,8 +18,6 @@ enum class PrimaryAction {
     /** Handed to Android's installer: nothing to do until it finishes. */
     BUSY,
 
-    /** Twinstall's own card while it is up to date: it's already running (self-update spec). */
-    RUNNING,
 
     /** Not installed and its latest release isn't known (yet, or it failed). */
     UNAVAILABLE,
@@ -36,7 +34,6 @@ fun primaryAction(
     download: DownloadState?,
     record: TrackedInstall? = null,
     versionNamePattern: String? = null,
-    self: Boolean = false,
 ): PrimaryAction {
     when (download) {
         DownloadState.Queued, is DownloadState.Downloading -> return PrimaryAction.CANCEL
@@ -47,7 +44,6 @@ fun primaryAction(
     return when {
         installed == null -> if (latest != null) PrimaryAction.INSTALL else PrimaryAction.UNAVAILABLE
         updateAvailable(installed, record, latest, versionNamePattern) == true -> PrimaryAction.UPDATE
-        self -> PrimaryAction.RUNNING
         else -> PrimaryAction.OPEN
     }
 }

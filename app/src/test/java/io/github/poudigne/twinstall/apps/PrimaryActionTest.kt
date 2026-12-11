@@ -41,12 +41,4 @@ class PrimaryActionTest {
         assertEquals(PrimaryAction.BUSY, primaryAction(null, latest("1"), DownloadState.Installing))
         assertEquals(PrimaryAction.INSTALL, primaryAction(null, latest("1"), DownloadState.Failed(InstallFailure.DOWNLOAD)))
     }
-
-    @Test
-    fun twinstallsOwnCard() {
-        assertEquals(PrimaryAction.RUNNING, primaryAction(installed("1.0.0"), latest("v1.0.0"), null, self = true))
-        assertEquals(PrimaryAction.UPDATE, primaryAction(installed("1.0.0"), latest("v1.0.1"), null, self = true))
-        // No release published yet: still running, never "Open".
-        assertEquals(PrimaryAction.RUNNING, primaryAction(installed("1.0.0"), null, null, self = true))
-    }
 }

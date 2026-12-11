@@ -6,14 +6,14 @@
   - The `release` build type exists, with R8 off, and is unsigned today.
   - `versionName` is `0.1.0`, `versionCode` 1.
 - **CI** (`.github/workflows/ci.yml`) runs build, lint and tests, catalog validation, and the OpenSpec-archived check, on PRs and pushes to `main`. There's no release automation.
-- **Updates** go through the catalog (`release/`, `install/`, `tracking/`, background checks since Milestone 7). Twinstall isn't in its own catalog.
+- **Updates** go through the catalog (`release/`, `install/`, `tracking/`, background checks since Milestone 7). Twinstall has no way to update itself.
 - **Planned and built while the user was away.** Nothing here publishes anything: the release workflow only runs on a tag push, with secrets that only the user can set.
 
 ## Goals / Non-Goals
 
 **Goals:**
 - A reproducible, signed release APK from a tag push.
-- Twinstall updates itself through its own catalog.
+- Twinstall updates itself from a source built into the app, with About in the Start menu.
 - Keys and passwords never touch the repository.
 
 **Non-Goals:**
@@ -45,28 +45,19 @@
   7. `gh release create "$TAG" twinstall-$TAG.apk twinstall-$TAG.apk.sha256 --title "Twinstall $TAG" --generate-notes`, with `GH_TOKEN: github.token`.
 - **Secrets are documented** in `docs/RELEASING.md`, with the `keytool` command and the base64 step.
 
-### Twinstall's catalog entry
-```json
-{
-  "id": "twinstall",
-  "name": "Twinstall",
-  "packageName": "io.github.poudigne.twinstall",
-  "category": "tool",
-  "dualScreen": "native",
-  "homepage": "https://github.com/poudigne/Twinstall",
-  "source": { "type": "github", "repo": "poudigne/Twinstall", "assetPattern": "^twinstall-v[0-9.]+\\.apk$", "includePrerelease": false }
-}
-```
-- Plus a description and `setup` ("Nothing to supply").
-- **The icon** points to the repo's launcher icon PNG, which needs to exist in the repository: `catalog/assets/twinstall-icon.png`, exported from the adaptive icon. If no PNG can be produced, the entry has no icon, which the schema allows.
-- **Version comparison:** releases are tagged `vX.Y.Z` and `versionName` is `X.Y.Z`, so the lenient comparison matches even without a tracking record.
-  - A self-update kills the process before the install result arrives, so no record is written for Twinstall itself. That's acceptable for this reason.
-- **Until v1.0.0 is published**, the entry resolves to "No installable APK was found", and `check_sources.py` reports it; the spec allows this exception. Offline CI validation passes.
+### Built-in self-update source (revised after review)
+The first draft put Twinstall in its own catalog. On review that was dropped: Twinstall managing Twinstall as a card among the games was odd, and a broken catalog push would also break self-update, the one thing that can't be fixed remotely.
+- **`SelfUpdate.app`** is a `CatalogApp` built in code (id `twinstall-self`, GitHub `poudigne/Twinstall`, asset `^twinstall-v[0-9.]+\.apk$`, no prereleases). Being a `CatalogApp`, it goes through `ReleaseRepository`, `InstallManager` (queue, worker, notifications) and the installer unchanged.
+- **Not listed:** `BrowseViewModel` applies `withoutSelf()` to the catalog state, so an old saved catalog that lists Twinstall's package shows no card. The bundled and live catalogs have no entry.
+- **Status:** `SelfUpdateState` (release and download for `twinstall-self`) gives UPDATE, CANCEL, BUSY or OPEN through `primaryAction` with the running copy (`BuildConfig` name and code) as the installed app. Tags are `vX.Y.Z` and `versionName` is `X.Y.Z`, so the lenient comparison applies; no tracking record is needed (a self-update kills the process before its result arrives anyway).
+- **When it's checked:** once at launch (cached 30 minutes like any app), on "Check for updates" (forced), and by the background check, whose catalog is `withSelf()`.
+- **Install permission:** `MainActivity.catalogApp(id)` also knows `twinstall-self`, so the "install unknown apps" gate works the same.
 
-### "Running" on its own card
-- `primaryAction()` gets a `self: Boolean` input (the app's package is Twinstall's own, from `BuildConfig.APPLICATION_ID`). It's computed in `BrowseUiState.actionFor`.
-- Installed, no update, and self gives the new `PrimaryAction.RUNNING`: label "Running", not runnable. An update still gives UPDATE.
-- The Select menu still offers Uninstall for Twinstall itself. Android's own confirmation protects it.
+### About and the Start menu
+- **Start menu:** Settings, then About. `StartMenuState` (MENU, SETTINGS, ABOUT) is hoisted to `MainActivity`, so the update notification can open About.
+- **About dialog:** "Version X", a status line, then "Update to vX" (focused) or "Cancel" while downloading, then "Check for updates", and "B Close".
+- **Legend:** "Start Menu · Twinstall update" when an update is available; the menu's About row reads "About · update available".
+- **Notification:** `openTarget(found)` is About when Twinstall is the only update, otherwise the Installed tab.
 
 ### After a self-update
 - **`SelfUpdateReceiver`** (manifest, `MY_PACKAGE_REPLACED`, not exported; the system sends it only to the replaced app) posts a notification on the `updates` channel: "Twinstall updated to {versionName}". Tapping it opens `MainActivity`.
@@ -75,19 +66,16 @@
 
 ### Tests
 - **Unit:**
-  - `primaryAction` with `self`: up to date gives RUNNING, an update gives UPDATE, and RUNNING isn't runnable.
+  - `SelfUpdateState`: up to date, update, downloading, no release; `withoutSelf`/`withSelf`; the notification target.
   - `versionCode` from version (a small function).
-  - The catalog file test parses the new entry.
-  - `validate_catalog.py` passes.
 - **Robolectric:**
   - `SelfUpdateReceiver` posts the notification with the version.
-  - The own card's legend shows "A Running".
+  - Start → About with an update: the legend, the row badge, "Update to vX" focused, A updates, Check for updates, B closes. Up to date: "Up to date." with Check focused.
 - **Local:**
   - `assembleRelease` with a throwaway keystore (in the scratchpad, never committed) gives a signed APK that `apksigner` verifies.
   - Without variables, it gives an unsigned APK.
 - **Duo:**
-  - The Twinstall card in Tools shows "Running" and the installed mark.
-  - Its details say no APK was found yet (no release published).
+  - Start → About shows the version and "No release published yet."; no Twinstall card anywhere.
   - `adb install -r` of the debug build fires `MY_PACKAGE_REPLACED`, and the notification appears and opens Twinstall.
   - The release APK can't be installed over the debug one (different key), so it isn't installed on the Duo.
 
@@ -96,4 +84,4 @@
 - **[The workflow can't run before the user sets secrets and pushes a tag]** → It's written carefully and its steps are checked locally (the tag check script, the signed build, apksigner). The first real run is the user's.
 - **[Debug and release builds have different keys]** → Moving the Duo from the debug build to the release build needs an uninstall once, which loses Twinstall's settings and tracking. `RELEASING.md` says so.
 - **[A lost keystore means users must uninstall to update]** → `RELEASING.md` says to back it up.
-- **[The twinstall entry fails the live source check until v1.0.0 exists]** → Documented in the spec and in RELEASING.md: publish, then run `check_sources.py`.
+- **[The built-in source can't be changed without a release]** → If the repository ever moves, GitHub redirects renamed repositories; otherwise one release with the new source is needed while the old one still resolves.

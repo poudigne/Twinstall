@@ -7,13 +7,16 @@
 
 ## 2. Self-update
 
-- [x] 2.1 The `twinstall` catalog entry (and its icon PNG, if one can be produced from the launcher icon). Verify: `validate_catalog.py` passes and the app's catalog file test parses it. Done, with an SVG icon (`catalog/assets/twinstall-icon.svg`, drawn from the adaptive icon's vector paths) since no PNG exists; it is served from `main`, so it shows once merged.
-- [x] 2.2 `PrimaryAction.RUNNING` for Twinstall's own package when up to date (label "Running", not runnable). Verify with unit tests (up to date gives RUNNING, an update gives UPDATE) and a Robolectric legend test.
+- [x] 2.1 ~~The `twinstall` catalog entry~~ Replaced after review by 2.4: the entry and its icon were removed.
+- [x] 2.2 ~~`PrimaryAction.RUNNING` on Twinstall's own card~~ Removed after review with the card (2.4).
 - [x] 2.3 `SelfUpdateReceiver` (`MY_PACKAGE_REPLACED`) and the "Twinstall updated to X" notification that opens Twinstall. Verify with a Robolectric test of the posted notification.
+
+- [x] 2.4 Built-in self-update source (from the user's review): `SelfUpdate.app` (GitHub `poudigne/Twinstall`), Twinstall filtered out of the catalog, About in the Start menu (version, status, Update / Cancel, Check for updates), the "Menu · Twinstall update" legend, the background check including Twinstall, and the notification opening About when Twinstall is the only update. Verify with unit tests (status, filtering, notification target) and Robolectric tests (Start → About with an update; up to date). Done; all pass.
 
 ## 3. Devices (Duo)
 
-- [x] 3.1 On the Duo: Twinstall's card in Tools shows the installed mark and "A Running", its details say no installable APK yet, and `adb install -r` of the debug build posts "Twinstall updated to 1.0.0", which opens Twinstall. Capture. Done on the Duo (debug build pointed at this branch's catalog): installing it over the previous build posted "Twinstall updated to 1.0.0 / Tap to open Twinstall.", tapping it opened Twinstall; Tools shows Twinstall with the installed mark and "A Running" dimmed; its details say "No installable APK was found" (no release yet).
+- [x] 3.1 On the Duo: Twinstall's card in Tools shows the installed mark and "A Running", its details say no installable APK yet, and `adb install -r` of the debug build posts "Twinstall updated to 1.0.0", which opens Twinstall. Capture. Done on the Duo (debug build pointed at this branch's catalog): installing it over the previous build posted "Twinstall updated to 1.0.0 / Tap to open Twinstall.", tapping it opened Twinstall; Tools shows Twinstall with the installed mark and "A Running" dimmed; its details say "No installable APK was found" (no release yet). (The card part is superseded by 2.4; the post-update notice still applies.)
+- [x] 3.2 On the Duo after 2.4: no Twinstall card; Start → down → A opens About with "Version 1.0.0", "No release published yet." and Check for updates focused; B closes. Done (the update path itself needs a published release; covered by tests).
 
 ## 4. Docs
 

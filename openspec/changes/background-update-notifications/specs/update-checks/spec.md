@@ -38,3 +38,14 @@ Twinstall SHALL remember, per app, the latest release it notified about. A later
 #### Scenario: Newer release
 - **WHEN** GBADuo `v1.0.7` was notified and `v1.0.8` is now the latest
 - **THEN** the next check notifies about GBADuo `v1.0.8`
+
+### Requirement: Skipped releases are not announced
+A background check SHALL use the same update rules as the browser, including skipped releases (app-tracking, "Skip this version"): a skipped release SHALL NOT be notified, and the next release SHALL be.
+
+#### Scenario: Skipped release
+- **WHEN** the user skipped GBADuo `v1.0.6` and it is still the latest
+- **THEN** a background check posts nothing for GBADuo
+
+#### Scenario: Release after a skip
+- **WHEN** the user skipped GBADuo `v1.0.6` and `v1.0.7` is published
+- **THEN** the next check notifies about GBADuo `v1.0.7`

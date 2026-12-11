@@ -69,6 +69,9 @@ import io.github.poudigne.twinstall.settings.SettingsActions
 import io.github.poudigne.twinstall.settings.SettingsDialog
 import io.github.poudigne.twinstall.settings.SettingsUiState
 import io.github.poudigne.twinstall.settings.TwinstallMenuDialog
+import io.github.poudigne.twinstall.settings.AboutDialog
+import io.github.poudigne.twinstall.settings.StartDialog
+import io.github.poudigne.twinstall.settings.StartMenuState
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
@@ -92,6 +95,12 @@ interface BrowseActions {
 
     /** Asks Android to uninstall [app]; Android confirms (app-menu spec). */
     fun uninstall(app: CatalogApp)
+
+    /** Launches [app] as it is, even with an update available (app-menu spec, "Open"). */
+    fun openApp(app: CatalogApp)
+
+    /** Skips [app]'s latest release, or offers it again (app-tracking spec, "Skip this version"). */
+    fun skipUpdate(app: CatalogApp, skip: Boolean)
 }
 
 /**
@@ -115,10 +124,9 @@ fun BrowseScreen(
     menu: AppMenuState = remember { AppMenuState() },
     settings: SettingsUiState? = null,
     settingsActions: SettingsActions? = null,
+    // Start: the Twinstall menu, then Settings or About (app-settings and self-update specs).
+    startMenu: StartMenuState = remember { StartMenuState() },
 ) {
-    // Start: the Twinstall menu, then Settings (app-settings spec).
-    var twinstallMenuOpen by remember { mutableStateOf(false) }
-    var settingsOpen by remember { mutableStateOf(false) }
     val cardFocus = remember { mutableStateMapOf<String, FocusRequester>() }
     fun cardRequester(id: String) = cardFocus.getOrPut(id) { FocusRequester() }
     val detailsFocus = remember { FocusRequester() }
@@ -211,7 +219,7 @@ fun BrowseScreen(
                         }
                         Key.ButtonStart -> {
                             if (settingsActions == null) return@onPreviewKeyEvent false
-                            ({ twinstallMenuOpen = true })
+                            ({ startMenu.open = StartDialog.MENU })
                         }
                         // Select: the "More options" menu, when the selected app has extra actions.
                         Key.ButtonSelect -> {
@@ -248,6 +256,7 @@ fun BrowseScreen(
                     showDetailsButton = !wide && !dualScreen,
                     pageOpen = !twoPane && !dualScreen && detailsOpen,
                     showStartMenu = settingsActions != null,
+                    selfUpdateAvailable = state.selfUpdate.updateAvailable,
                 )
                 CategoryTabs(state.category, actions::selectCategory, state.updateCount, Modifier.focusRequester(tabsFocus))
                 if (state.searchOpen) {
@@ -325,30 +334,39 @@ fun BrowseScreen(
             // The "More options" menu, over whichever layout is shown.
             val menuApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == menu.openFor }
             if (menuApp != null) {
+                val menuItems = menuActions(menuApp, state)
                 AppMenuDialog(
                     app = menuApp,
-                    actions = menuActions(menuApp, state),
+                    actions = menuItems,
+                    initialFocus = initialMenuAction(menuApp, state, menuItems),
                     onChoose = { action ->
                         menu.openFor = null
                         when (action) {
+                            MenuAction.OPEN -> actions.openApp(menuApp)
+                            MenuAction.SKIP_UPDATE -> actions.skipUpdate(menuApp, true)
+                            MenuAction.UNSKIP_UPDATE -> actions.skipUpdate(menuApp, false)
                             MenuAction.UNINSTALL -> actions.uninstall(menuApp)
                         }
                     },
                     onDismiss = { menu.openFor = null },
+                    latestTag = state.latestTag(menuApp),
                 )
             }
 
-            if (twinstallMenuOpen) {
-                TwinstallMenuDialog(
-                    onSettings = {
-                        twinstallMenuOpen = false
-                        settingsOpen = true
-                    },
-                    onDismiss = { twinstallMenuOpen = false },
+            when (startMenu.open) {
+                StartDialog.MENU -> TwinstallMenuDialog(
+                    onSettings = { startMenu.open = StartDialog.SETTINGS },
+                    onAbout = { startMenu.open = StartDialog.ABOUT },
+                    onDismiss = { startMenu.open = null },
+                    selfUpdateAvailable = state.selfUpdate.updateAvailable,
                 )
-            }
-            if (settingsOpen && settings != null && settingsActions != null) {
-                SettingsDialog(settings, settingsActions, onDismiss = { settingsOpen = false })
+                StartDialog.SETTINGS -> if (settings != null && settingsActions != null) {
+                    SettingsDialog(settings, settingsActions, onDismiss = { startMenu.open = null })
+                }
+                StartDialog.ABOUT -> if (settingsActions != null) {
+                    AboutDialog(state.selfUpdate, settingsActions, onDismiss = { startMenu.open = null })
+                }
+                null -> Unit
             }
 
             // Back layers, innermost last (the last enabled handler wins). With none enabled,
@@ -457,6 +475,7 @@ private fun Header(
     showDetailsButton: Boolean,
     pageOpen: Boolean,
     showStartMenu: Boolean = false,
+    selfUpdateAvailable: Boolean = false,
 ) {
     val selected = state.selectedApp
     val status = catalogStatusText(catalogStatusLine(state.catalogState))
@@ -495,7 +514,9 @@ private fun Header(
             if (selected != null) {
                 add(LegendItem(listOf("Select"), stringResource(R.string.legend_more), enabled = menuActions(selected, state).isNotEmpty()))
             }
-            if (showStartMenu) add(LegendItem(listOf("Start"), stringResource(R.string.legend_menu)))
+            if (showStartMenu) {
+                add(LegendItem(listOf("Start"), stringResource(if (selfUpdateAvailable) R.string.legend_menu_update else R.string.legend_menu)))
+            }
             // On the details page, B belongs to the page (its footer shows "B Back").
             if (!pageOpen) add(LegendItem(listOf("B"), stringResource(R.string.legend_exit)))
         },

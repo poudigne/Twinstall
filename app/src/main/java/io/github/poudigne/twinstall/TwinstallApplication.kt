@@ -16,6 +16,8 @@ import io.github.poudigne.twinstall.install.InstallNotifications
 import io.github.poudigne.twinstall.install.InstallQueue
 import io.github.poudigne.twinstall.install.PackageInstallerApkInstaller
 import io.github.poudigne.twinstall.install.QueueItem
+import io.github.poudigne.twinstall.selfupdate.withSelf
+import io.github.poudigne.twinstall.tracking.SkippedUpdates
 import io.github.poudigne.twinstall.tracking.TrackedInstall
 import io.github.poudigne.twinstall.tracking.TrackedInstalls
 import io.github.poudigne.twinstall.tracking.TwinstallDatabase
@@ -52,7 +54,8 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
         UpdateChecker(
             loadCatalog = {
                 catalogRepository.refresh()
-                catalogRepository.state.value.catalog
+                // Twinstall's own source is checked too, from its hard-coded source (self-update spec).
+                catalogRepository.state.value.catalog?.withSelf()
             },
             readInstalled = { packages ->
                 installedApps.refresh(packages)
@@ -63,6 +66,7 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
                 trackedInstalls.current()
             },
             resolve = { app -> releaseRepository.resolve(app) },
+            readSkipped = { skippedUpdates.skipped.value },
         )
     }
     val httpClient: OkHttpClient by lazy {
@@ -111,6 +115,9 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
 
     /** What Twinstall installed, per package (app-tracking spec). */
     val trackedInstalls: TrackedInstalls by lazy { TrackedInstalls(database.trackedInstalls(), appScope) }
+
+    /** Releases the user chose to skip (app-tracking spec). */
+    val skippedUpdates: SkippedUpdates by lazy { SkippedUpdates.create(this) }
 
     /** After a successful install: refresh the installed state and record what was installed. */
     private suspend fun recordInstall(item: QueueItem?) {

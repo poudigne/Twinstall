@@ -12,6 +12,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import io.github.poudigne.twinstall.apps.PrimaryAction
+import io.github.poudigne.twinstall.install.DownloadState
+import io.github.poudigne.twinstall.release.ReleaseInfo
+import io.github.poudigne.twinstall.release.ResolutionError
+import io.github.poudigne.twinstall.selfupdate.SelfUpdateState
 import android.view.View
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -52,11 +58,28 @@ data class SettingsUiState(
     val notificationsEnabled: Boolean = true,
 )
 
-/** What the Start menu and Settings can ask for; implemented by MainActivity (and fakes in tests). */
+/** What the Start menu, Settings and About can ask for; implemented by MainActivity (and fakes in tests). */
 interface SettingsActions {
     fun cycleInterval()
     fun saveToken(token: String?)
     fun openNotificationSettings()
+
+    /** About: download and install Twinstall's latest release (self-update spec). */
+    fun updateSelf()
+
+    /** About: stop a queued or running self-update download. */
+    fun cancelSelfUpdate()
+
+    /** About: look up Twinstall's latest release now, ignoring the cache. */
+    fun checkSelf()
+}
+
+/** Which Start-menu dialog is open, if any. Hoisted so the update notification can open About. */
+enum class StartDialog { MENU, SETTINGS, ABOUT }
+
+@Stable
+class StartMenuState {
+    var open by mutableStateOf<StartDialog?>(null)
 }
 
 @Composable
@@ -72,9 +95,12 @@ private fun Modifier.closeOnB(onClose: () -> Unit): Modifier = onPreviewKeyEvent
     true
 }
 
-/** The Twinstall menu opened with Start (app-settings spec): Settings now, Sort and filter later. */
+/**
+ * The Twinstall menu opened with Start (app-settings spec): Settings and About (Sort and filter
+ * later). About says when Twinstall has an update.
+ */
 @Composable
-fun TwinstallMenuDialog(onSettings: () -> Unit, onDismiss: () -> Unit) {
+fun TwinstallMenuDialog(onSettings: () -> Unit, onAbout: () -> Unit, onDismiss: () -> Unit, selfUpdateAvailable: Boolean = false) {
     val first = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -85,6 +111,16 @@ fun TwinstallMenuDialog(onSettings: () -> Unit, onDismiss: () -> Unit) {
                     onClick = onSettings,
                     modifier = Modifier.fillMaxWidth().focusRequester(first).dialogButton(onSettings).testTag("menu-settings"),
                 ) { Text(stringResource(R.string.settings_title), modifier = Modifier.padding(vertical = 4.dp)) }
+                TextButton(
+                    onClick = onAbout,
+                    modifier = Modifier.fillMaxWidth().dialogButton(onAbout).testTag("menu-about"),
+                ) {
+                    val about = stringResource(R.string.about_title)
+                    Text(
+                        if (selfUpdateAvailable) about + " · " + stringResource(R.string.about_update_badge) else about,
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
                 LaunchedEffect(Unit) { first.awaitFocus() }
             }
         },
@@ -148,6 +184,72 @@ fun SettingsDialog(state: SettingsUiState, actions: SettingsActions, onDismiss: 
         dismissButton = { CloseButton(onDismiss) },
         modifier = Modifier.testTag("settings"),
     )
+}
+
+/** The status line of About, from the latest release lookup and any self-update download. */
+@Composable
+fun selfUpdateStatus(state: SelfUpdateState): String {
+    when (val download = state.download) {
+        DownloadState.Queued -> return stringResource(R.string.about_status_downloading, state.latestVersion.orEmpty())
+        is DownloadState.Downloading -> return stringResource(R.string.about_status_downloading, state.latestVersion.orEmpty()) +
+            (download.percent?.let { " $it%" } ?: "")
+        DownloadState.Installing -> return stringResource(R.string.about_status_installing)
+        is DownloadState.Failed, null -> Unit
+    }
+    return when {
+        state.updateAvailable -> stringResource(R.string.about_status_available, state.latestVersion.orEmpty())
+        state.release == null || state.release is ReleaseInfo.Loading -> stringResource(R.string.about_status_checking)
+        (state.release as? ReleaseInfo.Failed)?.error == ResolutionError.NoMatchingApk -> stringResource(R.string.about_status_no_release)
+        state.release is ReleaseInfo.Failed -> stringResource(R.string.about_status_failed)
+        else -> stringResource(R.string.about_status_up_to_date)
+    } + if (state.download is DownloadState.Failed) " " + stringResource(R.string.about_status_install_failed) else ""
+}
+
+/**
+ * About (self-update spec): Twinstall's version and whether a newer release exists, with Update
+ * (first, when there is one), Check for updates and Close. B closes.
+ */
+@Composable
+fun AboutDialog(state: SelfUpdateState, actions: SettingsActions, onDismiss: () -> Unit) {
+    val first = remember { FocusRequester() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.app_name)) },
+        text = {
+            Column(Modifier.closeOnB(onDismiss), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.about_version, state.versionName), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(selfUpdateStatus(state), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("about-status"))
+                when (state.action) {
+                    PrimaryAction.UPDATE -> AboutButton(
+                        stringResource(R.string.about_update, state.latestVersion.orEmpty()),
+                        actions::updateSelf,
+                        "about-update",
+                        Modifier.focusRequester(first),
+                    )
+                    PrimaryAction.CANCEL -> AboutButton(stringResource(R.string.action_cancel), actions::cancelSelfUpdate, "about-cancel", Modifier.focusRequester(first))
+                    else -> Unit
+                }
+                val checkFirst = state.action != PrimaryAction.UPDATE && state.action != PrimaryAction.CANCEL
+                AboutButton(
+                    stringResource(R.string.about_check),
+                    actions::checkSelf,
+                    "about-check",
+                    if (checkFirst) Modifier.focusRequester(first) else Modifier,
+                )
+                LaunchedEffect(Unit) { first.awaitFocus() }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { CloseButton(onDismiss) },
+        modifier = Modifier.testTag("about"),
+    )
+}
+
+@Composable
+private fun AboutButton(label: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier) {
+    TextButton(onClick = onClick, modifier = modifier.fillMaxWidth().dialogButton(onClick).testTag(tag)) {
+        Text(label, modifier = Modifier.padding(vertical = 4.dp))
+    }
 }
 
 @Composable

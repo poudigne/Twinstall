@@ -278,28 +278,6 @@
         "assetPattern": "^2s2h\\.apk$",
         "includePrerelease": false
       }
-    },
-    {
-      "id": "twinstall",
-      "name": "Twinstall",
-      "packageName": "io.github.poudigne.twinstall",
-      "category": "tool",
-      "description": "This app: a curated installer and updater for dual-screen games and apps on the Retroid Pocket Duo. Listed here so it can update itself.",
-      "dualScreen": "native",
-      "setup": "Nothing to supply.",
-      "minSdk": 29,
-      "homepage": "https://github.com/poudigne/Twinstall",
-      "icon": "https://raw.githubusercontent.com/poudigne/Twinstall/main/catalog/assets/twinstall-icon.svg",
-      "tags": [
-        "installer",
-        "updater"
-      ],
-      "source": {
-        "type": "github",
-        "repo": "poudigne/Twinstall",
-        "assetPattern": "^twinstall-v[0-9.]+\\.apk$",
-        "includePrerelease": false
-      }
     }
   ]
 }

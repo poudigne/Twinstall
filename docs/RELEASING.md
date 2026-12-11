@@ -26,12 +26,7 @@ Releases are built and published by `.github/workflows/release.yml` when a versi
    git push origin v1.0.0
    ```
 3. The **Release** workflow checks the tag matches the version, builds and signs the APK, verifies the signature, and publishes the GitHub Release with `twinstall-v1.0.0.apk` and its `.sha256`.
-4. Check the live sources, including Twinstall's own catalog entry, which only resolves once a release exists:
-   ```sh
-   python catalog/tools/check_sources.py
-   ```
-
-Every Twinstall with a newer release in its channel then offers the update (the Twinstall card, the Installed tab, and the background notification).
+4. Every Twinstall then offers the update: Start → About ("Update to vX.Y.Z"), the "Menu · Twinstall update" legend, and the background notification. Twinstall's release source (`poudigne/Twinstall`, asset `twinstall-vX.Y.Z.apk`) is built into the app, not the catalog, so keep the asset name.
 
 ## Building a signed release locally
 
