@@ -6,7 +6,7 @@ import org.junit.Test
 class VersionLabelTest {
     @Test
     fun formatsVersionName() {
-        assertEquals("Version 9.9.9", versionLabel("0.1.0"))
+        assertEquals("Version 0.1.0", versionLabel("0.1.0"))
     }
 
     @Test
