@@ -1,11 +1,13 @@
 package io.github.poudigne.twinstall.ui.browse
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +28,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -33,6 +39,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -101,10 +109,11 @@ fun AppCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     download: DownloadState? = null,
+    installed: Boolean = false,
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(16.dp)
-    Column(
+    Box(
         modifier = modifier
             .testTag("card-${app.id}")
             .clip(shape)
@@ -127,8 +136,10 @@ fun AppCard(
             // Recent Compose makes `clickable` unfocusable in touch mode, but the controller-first
             // UI must show focus from launch, before any key is pressed.
             .focusProperties { canFocus = true }
-            .clickable(onClick = onClick)
-            .padding(12.dp),
+            .clickable(onClick = onClick),
+    ) {
+    Column(
+        Modifier.fillMaxWidth().padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -149,9 +160,46 @@ fun AppCard(
             if (download != null && download !is DownloadState.Failed) {
                 CardProgress(app.id, download)
             } else {
-                DualScreenBadge(app.dualScreen)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    DualScreenBadge(app.dualScreen)
+                    if (installed && InstalledBadgePlacement == BadgePlacement.BESIDE_CHIP) InstalledMark(app.id)
+                }
             }
         }
+    }
+        if (installed && InstalledBadgePlacement == BadgePlacement.CORNER) {
+            InstalledMark(app.id, Modifier.align(Alignment.TopEnd).padding(10.dp))
+        }
+    }
+}
+
+/** Where the installed mark goes: still to be chosen (task 2.3), so both placements stay for now. */
+internal enum class BadgePlacement { BESIDE_CHIP, CORNER }
+
+internal var InstalledBadgePlacement = BadgePlacement.BESIDE_CHIP
+
+/**
+ * A small check in a filled circle: the app is installed (app-install spec, "Installed badge on
+ * cards"). Discreet, but readable without focusing the card.
+ */
+@Composable
+fun InstalledMark(appId: String, modifier: Modifier = Modifier) {
+    val fill = MaterialTheme.colorScheme.secondary
+    val check = MaterialTheme.colorScheme.onSecondary
+    val description = stringResource(R.string.badge_installed)
+    Canvas(
+        modifier
+            .size(22.dp)
+            .semantics { contentDescription = description }
+            .testTag("installed-$appId"),
+    ) {
+        drawCircle(fill)
+        val path = Path().apply {
+            moveTo(size.width * 0.28f, size.height * 0.52f)
+            lineTo(size.width * 0.44f, size.height * 0.68f)
+            lineTo(size.width * 0.73f, size.height * 0.36f)
+        }
+        drawPath(path, check, style = Stroke(width = size.width * 0.12f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 

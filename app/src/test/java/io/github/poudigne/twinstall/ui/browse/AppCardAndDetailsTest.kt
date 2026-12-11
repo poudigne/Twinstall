@@ -138,4 +138,25 @@ class AppCardAndDetailsTest {
         compose.onNodeWithText("42 %", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("progress-melonds", useUnmergedTree = true).assertExists()
     }
+
+    @Test
+    fun installedCardsShowTheMarkAndKeepTheirHeight() {
+        // The placement is still undecided (task 2.3); check the one in use.
+        run {
+            compose.setContent {
+                TwinstallTheme {
+                    Row {
+                        AppCard(melonds, onFocused = {}, onClick = {}, installed = true, modifier = Modifier.width(150.dp))
+                        AppCard(pokedaisy, onFocused = {}, onClick = {}, installed = false, modifier = Modifier.width(150.dp))
+                    }
+                }
+            }
+            compose.onNodeWithTag("installed-melonds", useUnmergedTree = true).assertExists()
+            compose.onNodeWithTag("installed-pokedaisy", useUnmergedTree = true).assertDoesNotExist()
+            assertEquals(
+                compose.onNodeWithTag("card-melonds").getUnclippedBoundsInRoot().height,
+                compose.onNodeWithTag("card-pokedaisy").getUnclippedBoundsInRoot().height,
+            )
+        }
+    }
 }

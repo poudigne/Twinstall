@@ -21,6 +21,17 @@ For each catalog app, Twinstall SHALL read whether its `packageName` is installe
 - **WHEN** GBADuo `1.0.5` is installed and the latest release is `v1.0.6`
 - **THEN** its primary action is Update
 
+### Requirement: Installed badge on cards
+The card of every installed catalog app SHALL show a discreet installed marker, visible without focusing the card, in the same style on every layout. Cards of apps that are not installed SHALL have no marker, and every card SHALL keep the same height either way.
+
+#### Scenario: Installed apps are marked in the grid
+- **WHEN** PokeDaisy is installed and melonDS is not, and the grid is shown with focus on another card
+- **THEN** PokeDaisy's card shows the installed marker and melonDS's card does not
+
+#### Scenario: Marker follows installs
+- **WHEN** an app finishes installing
+- **THEN** its card shows the installed marker without restarting Twinstall
+
 ### Requirement: A runs the primary action
 On the Duo and on wide single screens, A SHALL run the focused app's primary action without moving focus. On narrow screens, A on a card SHALL open the details page, and A on the page SHALL run the primary action. The header legend SHALL show A with the current action's label.
 

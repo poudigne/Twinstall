@@ -12,6 +12,8 @@
 - [x] 2.1 Implement `apps/InstalledApps` (installed versionName per catalog package, refreshed on resume) with `QUERY_ALL_PACKAGES`, plus pure `normalizeVersion` and `primaryAction`. Verify with unit tests against every real tag format in the catalog (`v1.0.6`, `1.7.0`, `android-0.1.5-beta14`, `2127.1`, `v9.0.2P2`) and every action outcome.
 - [x] 2.2 Show A with the action in the header legend, the action button in the details, and make A run it (Open launches the app) on wide layouts and the Duo, and on the page in narrow layouts. Verify with Robolectric tests: the legend label follows focus, and A calls the action without moving focus.
 
+- [x] 2.3 Installed badge on cards: a discreet marker on installed apps' cards, visible without focus, cards keep equal heights. Build two placements (beside the "2 screens" chip, and in a card corner), capture both on the Duo, keep the one the user picks. Verify with a Robolectric test (installed card has the marker, others don't, heights equal). Done: both placements built and captured on the Duo; the user deferred the choice (visual only), so `InstalledBadgePlacement` in AppCard.kt keeps both, set to beside the chip for now. The test checks the placement in use.
+
 ## 3. Downloads
 
 - [x] 3.1 Add WorkManager (`work-runtime-ktx`, and `work-testing` for tests). Add the manifest permissions (`REQUEST_INSTALL_PACKAGES`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION`) and `SystemForegroundService` with type `dataSync`. Verify that `./gradlew assembleDebug lint` passes.

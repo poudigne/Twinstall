@@ -15,7 +15,7 @@ Twinstall can browse the catalog but not install anything yet. This is **Milesto
   - **Open** when it is up to date.
   - **Cancel** while it is queued or downloading.
 
-  Tracking, update badges and the Installed tab stay in Milestone 6.
+  Installed cards get a discreet installed badge, visible without focus. Tracking, "Update available" badges and the Installed tab stay in Milestone 6.
 - **A = primary action** in every layout. On the Duo and on wide screens A runs it for the focused app without moving focus. On narrow screens A opens the details page, where A runs it. The header legend shows the current action's label.
 - **Background downloads, one at a time, queued.** A download continues when you leave Twinstall and shows a progress notification. Pressing A on other apps queues them. Progress shows on the card and in the details. Downloads are checked against the size the source reports, and against the SHA-256 digest when GitHub provides one, before installing.
 - **Install through `PackageInstaller`.** Twinstall asks for the "install unknown apps" permission when needed, with a controller-usable path to the system setting. It hands the APK to Android's install confirmation, and reports failures clearly: signature conflict with an existing install, incompatible device, out of space, or a download error. Downloaded APKs are deleted after install or cancel. Updates of apps Twinstall installed may skip the confirmation where Android allows it (Android 12 and later).

@@ -95,4 +95,5 @@
     <string name="install_permission_text">To install %1$s, Android needs your permission for Twinstall to install apps. The next screen opens that setting: turn on “Allow from this source”, then press Back to return. The install continues.</string>
     <string name="install_permission_open">Open setting</string>
     <string name="install_permission_cancel">Cancel</string>
+    <string name="badge_installed">Installed</string>
 </resources>
