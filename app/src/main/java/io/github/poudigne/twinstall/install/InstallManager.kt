@@ -26,7 +26,8 @@ data class PendingConfirmation(val appId: String, val appName: String, val inten
 /**
  * Downloads and installs catalog apps (app-install spec): the [queue] of requests, the per-app
  * [states] shown on cards and in the details, the download loop the worker runs, and the install
- * results from Android. [scheduleWorker] makes sure a download worker runs; [onInstalled] lets the
+ * results from Android. [scheduleWorker] makes sure a download worker runs; [onInstalled] gets the
+ * queue item of each successful install (to record it, and refresh the installed state); the
  * installed state refresh; [notifyConfirmation] tells the user about a confirmation while
  * Twinstall's UI isn't showing.
  */
@@ -35,12 +36,15 @@ class InstallManager(
     private val downloader: ApkDownloader,
     private val installer: ApkInstaller,
     private val scheduleWorker: () -> Unit,
-    private val onInstalled: () -> Unit = {},
+    private val onInstalled: (QueueItem?) -> Unit = {},
     private val notifyConfirmation: (PendingConfirmation) -> Unit = {},
     private val uiStarted: () -> Boolean = { true },
     private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 },
 ) {
     private val progress = MutableStateFlow<Map<String, Int?>>(emptyMap())
+
+    /** Installs handed to Android and waiting for their result, by app id: what to record on success. */
+    private val committed = java.util.concurrent.ConcurrentHashMap<String, QueueItem>()
     private val installing = MutableStateFlow<Set<String>>(emptySet())
     private val failures = MutableStateFlow<Map<String, InstallFailure>>(emptyMap())
     private val _confirmations = MutableStateFlow<List<PendingConfirmation>>(emptyList())
@@ -64,6 +68,7 @@ class InstallManager(
                 apkUrl = resolution.apkUrl,
                 sizeBytes = resolution.sizeBytes,
                 sha256 = resolution.sha256,
+                publishedAt = resolution.publishedAt?.toEpochMilli(),
             ),
         )
         publish()
@@ -119,9 +124,11 @@ class InstallManager(
                 is DownloadResult.Failed -> fail(item, result.reason)
                 is DownloadResult.Done -> {
                     installing.update { it + item.appId }
+                    committed[item.appId] = item
                     val failure = installer.install(result.file, item)
                     if (failure != null) {
                         installing.update { it - item.appId }
+                        committed.remove(item.appId)
                         result.file.delete()
                         fail(item, failure)
                     } else {
@@ -145,11 +152,12 @@ class InstallManager(
             }
             InstallStatus.Success -> {
                 failures.update { it - appId }
-                onInstalled()
+                onInstalled(committed[appId])
             }
             is InstallStatus.Failure -> failures.update { it + (appId to status.reason) }
         }
         installing.update { it - appId }
+        committed.remove(appId)
         _confirmations.update { list -> list.filterNot { it.appId == appId } }
         downloader.fileFor(appId).delete()
         publish()

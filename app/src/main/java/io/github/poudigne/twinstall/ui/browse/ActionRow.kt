@@ -62,7 +62,14 @@ fun installFailureMessage(reason: InstallFailure): Int = when (reason) {
  * never takes focus), and the download progress or last failure under it.
  */
 @Composable
-fun ActionRow(appId: String, action: PrimaryAction, download: DownloadState?, onAction: () -> Unit, modifier: Modifier = Modifier) {
+fun ActionRow(
+    appId: String,
+    action: PrimaryAction,
+    download: DownloadState?,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    onMore: (() -> Unit)? = null,
+) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val buttonModifier = Modifier.testTag("action-$appId").focusProperties { canFocus = false }
@@ -70,6 +77,12 @@ fun ActionRow(appId: String, action: PrimaryAction, download: DownloadState?, on
                 OutlinedButton(onClick = onAction, modifier = buttonModifier) { Text(stringResource(actionLabel(action))) }
             } else {
                 Button(onClick = onAction, enabled = action.runnable, modifier = buttonModifier) { Text(stringResource(actionLabel(action))) }
+            }
+            // "More" opens the Select menu (for touch; the controller uses Select).
+            if (onMore != null) {
+                OutlinedButton(onClick = onMore, modifier = Modifier.testTag("more-$appId").focusProperties { canFocus = false }) {
+                    Text(stringResource(R.string.legend_more))
+                }
             }
             // While installing, the (disabled) button already says so.
             if (download == DownloadState.Queued || download is DownloadState.Downloading) {

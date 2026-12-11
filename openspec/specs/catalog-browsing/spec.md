@@ -22,11 +22,11 @@ The main screen SHALL show the apps of the current catalog as a grid of cards, i
 - **THEN** its card shows a placeholder with the first letter of the app's name, and the grid layout is unchanged
 
 ### Requirement: Categories
-The browser SHALL offer the categories All, Games, Emulators, Apps and Tools as tabs, and SHALL show only the apps of the selected category. L1 and R1 SHALL select the previous and next category, wrapping around at the ends.
+The browser SHALL offer the tabs All, Installed, Games, Emulators, Apps and Tools, and SHALL show only the apps of the selected tab. Installed SHALL list every installed catalog app, apps with an update first, and its label SHALL show how many have an update ("Installed · 2") when there are any. L1 and R1 SHALL select the previous and next category, wrapping around at the ends.
 
 #### Scenario: Switch category with shoulder buttons
 - **WHEN** "All" is selected and the user presses R1
-- **THEN** "Games" is selected and the grid shows only apps whose category is `game`
+- **THEN** "Installed" is selected and the grid shows only installed catalog apps
 
 #### Scenario: Wrap around
 - **WHEN** "All" is selected and the user presses L1
@@ -35,6 +35,10 @@ The browser SHALL offer the categories All, Games, Emulators, Apps and Tools as 
 #### Scenario: Empty category
 - **WHEN** the selected category has no apps
 - **THEN** the grid area shows a message that the category is empty, and L1 and R1 still work
+
+#### Scenario: Installed tab
+- **WHEN** GBADuo (with an update) and PokeDaisy (up to date) are installed and the user selects Installed
+- **THEN** the grid shows GBADuo then PokeDaisy, and the tab reads "Installed · 1"
 
 ### Requirement: Search
 Pressing Y SHALL open a search field. The grid SHALL show only apps of the selected category whose name, description or tags contain every word of the query, ignoring case and accents. B SHALL clear and close the search.
@@ -99,7 +103,7 @@ When no second display is in use and the window is narrower than 600 dp, the gri
 - **THEN** the full-screen details of that app open, then the grid returns with that card focused
 
 ### Requirement: Controller-only operation
-Every part of the browser SHALL be usable with only the D-pad, A, B, X, Y, L1, R1, L2, R2 and the right stick. Focus SHALL always be visible. Controls SHALL be shown as legends of button chips in one style that does not change between states: grid controls in the header (including A with the focused app's primary action), details controls in the details footer. Touch input SHALL also work: tapping a card selects it, and tapping a tab selects the category.
+Every part of the browser SHALL be usable with only the D-pad, A, B, X, Y, L1, R1, L2, R2, Select and the right stick. Focus SHALL always be visible; the header legend SHALL show A with the focused app's primary action. Controls SHALL be shown as legends of button chips in one style that does not change between states: grid controls in the header, details controls in the details footer. Touch input SHALL also work: tapping a card selects it, and tapping a tab selects the category.
 
 #### Scenario: Focus at launch
 - **WHEN** the app launches with a catalog and the user has not touched the screen

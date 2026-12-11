@@ -59,6 +59,8 @@ class SecondScreenTest {
     private val useSecondScreen = mutableStateOf(true)
     private val opened = mutableListOf<String>()
     private val primaryActions = mutableListOf<String>()
+    private val uninstalled = mutableListOf<String>()
+    private val launched = mutableListOf<String>()
 
     private fun launch() {
         val vm = BrowseViewModel(catalogState) {}
@@ -75,6 +77,11 @@ class SecondScreenTest {
             }
             override fun runPrimaryAction(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
                 primaryActions += app.id
+            }
+            override fun openApp(app: io.github.poudigne.twinstall.catalog.CatalogApp) { launched += app.id }
+            override fun skipUpdate(app: io.github.poudigne.twinstall.catalog.CatalogApp, skip: Boolean) = Unit
+            override fun uninstall(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
+                uninstalled += app.id
             }
         }
         compose.setContent {

@@ -29,6 +29,8 @@ data class CatalogApp(
     val icon: String? = null,
     val screenshots: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
+    /** Group 1 is the part of the installed version name to compare with release tags (catalog-format spec). */
+    val versionNamePattern: String? = null,
 )
 
 @Serializable

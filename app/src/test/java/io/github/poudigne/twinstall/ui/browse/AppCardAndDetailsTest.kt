@@ -141,7 +141,7 @@ class AppCardAndDetailsTest {
 
     @Test
     fun installedCardsShowTheMarkAndKeepTheirHeight() {
-        // The placement is still undecided (task 2.3); check the one in use.
+        // The mark sits beside the dual-screen chip.
         run {
             compose.setContent {
                 TwinstallTheme {
@@ -158,5 +158,24 @@ class AppCardAndDetailsTest {
                 compose.onNodeWithTag("card-pokedaisy").getUnclippedBoundsInRoot().height,
             )
         }
+    }
+
+    @Test
+    fun updateMarkReplacesTheInstalledMark() {
+        compose.setContent {
+            TwinstallTheme {
+                Row {
+                    AppCard(melonds, onFocused = {}, onClick = {}, installed = true, hasUpdate = true, modifier = Modifier.width(150.dp))
+                    AppCard(pokedaisy, onFocused = {}, onClick = {}, installed = true, modifier = Modifier.width(150.dp))
+                }
+            }
+        }
+        compose.onNodeWithTag("update-melonds", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("installed-melonds", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("installed-pokedaisy", useUnmergedTree = true).assertExists()
+        assertEquals(
+            compose.onNodeWithTag("card-melonds").getUnclippedBoundsInRoot().height,
+            compose.onNodeWithTag("card-pokedaisy").getUnclippedBoundsInRoot().height,
+        )
     }
 }

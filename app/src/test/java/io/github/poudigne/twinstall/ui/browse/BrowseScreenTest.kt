@@ -14,6 +14,8 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -43,8 +45,11 @@ class BrowseScreenTest {
 
     private val opened = mutableListOf<String>()
     private val primaryActions = mutableListOf<String>()
+    private val uninstalled = mutableListOf<String>()
+    private val launched = mutableListOf<String>()
     private val catalogState = MutableStateFlow(CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE))
 
+    private lateinit var vm: BrowseViewModel
     private var installed = emptyMap<String, io.github.poudigne.twinstall.apps.InstalledApp>()
 
     private fun launch() {
@@ -52,8 +57,24 @@ class BrowseScreenTest {
         val releases = io.github.poudigne.twinstall.release.ReleaseRepository({
             io.github.poudigne.twinstall.release.ResolveResult.Success(io.github.poudigne.twinstall.release.Resolution("v1.0", "u"))
         })
-        val vm = BrowseViewModel(catalogState, releases, resolveDelayMs = 0) {}
-        val installedFlow = MutableStateFlow(installed)
+        // Installed apps come from Robolectric's package manager, as on a device.
+        val pm = compose.activity.packageManager
+        installed.values.forEach { app ->
+            org.robolectric.Shadows.shadowOf(pm).installPackage(
+                android.content.pm.PackageInfo().apply {
+                    packageName = app.packageName
+                    versionName = app.versionName
+                    longVersionCode = app.versionCode
+                },
+            )
+        }
+        vm = BrowseViewModel(
+            catalogState,
+            releases,
+            resolveDelayMs = 0,
+            installedApps = io.github.poudigne.twinstall.apps.InstalledApps(pm),
+            skippedUpdates = io.github.poudigne.twinstall.tracking.SkippedUpdates(io.github.poudigne.twinstall.tracking.MemorySkipStore()),
+        ) {}
         val actions = object : BrowseActions {
             override fun selectCategory(category: BrowseCategory) = vm.selectCategory(category)
             override fun nextCategory() = vm.nextCategory()
@@ -68,12 +89,16 @@ class BrowseScreenTest {
             override fun runPrimaryAction(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
                 primaryActions += app.id
             }
+            override fun openApp(app: io.github.poudigne.twinstall.catalog.CatalogApp) { launched += app.id }
+            override fun skipUpdate(app: io.github.poudigne.twinstall.catalog.CatalogApp, skip: Boolean) = vm.skipUpdate(app, skip)
+            override fun uninstall(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
+                uninstalled += app.id
+            }
         }
         compose.setContent {
             TwinstallTheme {
                 val state by vm.uiState.collectAsState()
-                val installedNow by installedFlow.collectAsState()
-                BrowseScreen(state.copy(installed = installedNow), "0.1.0", actions)
+                BrowseScreen(state, "0.1.0", actions)
             }
         }
         compose.waitForIdle()
@@ -95,7 +120,13 @@ class BrowseScreenTest {
     @Test
     @Config(qualifiers = "w834dp-h468dp-land")
     fun shoulderButtonsSwitchCategoryWithWrapAround() {
+        installed = mapOf("com.example.pokedaisy" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.pokedaisy", "1.0", 1))
         launch()
+        press("card-pokedaisy", Key.ButtonR1) // INSTALLED, right after All
+        compose.onNodeWithTag("tab-INSTALLED").assertIsSelected()
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+        compose.onNodeWithTag("card-melonds").assertDoesNotExist()
+
         press("card-pokedaisy", Key.ButtonR1)
         compose.onNodeWithTag("tab-GAMES").assertIsSelected()
         compose.onNodeWithTag("card-melonds").assertDoesNotExist()
@@ -104,6 +135,7 @@ class BrowseScreenTest {
         compose.onNodeWithTag("card-melonds").assertIsFocused()
 
         press("card-melonds", Key.ButtonL1)
+        press("card-pokedaisy", Key.ButtonL1) // INSTALLED
         press("card-pokedaisy", Key.ButtonL1) // ALL
         press("card-pokedaisy", Key.ButtonL1) // wraps to TOOLS
         compose.onNodeWithTag("tab-TOOLS").assertIsSelected()
@@ -202,6 +234,107 @@ class BrowseScreenTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("action-melonds", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun installedTabCountsUpdatesAndListsThemFirst() {
+        // Every release resolves to v1.0: melonDS 0.9 has an update, PokeDaisy 1.0 doesn't.
+        installed = mapOf(
+            "com.example.pokedaisy" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.pokedaisy", "1.0", 1),
+            "com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "0.9", 1),
+        )
+        launch()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Installed · 1", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("update-melonds", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("installed-pokedaisy", useUnmergedTree = true).assertExists()
+
+        press("card-pokedaisy", Key.ButtonR1)
+        compose.onNodeWithTag("tab-INSTALLED").assertIsSelected()
+        compose.onNodeWithTag("card-melonds").assertIsFocused() // updates first
+        compose.onNodeWithTag("card-azahar").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun selectOpensTheMoreMenuForInstalledAppsOnly() {
+        installed = mapOf("com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "1.0", 1))
+        launch()
+        // PokeDaisy isn't installed: Select does nothing, and the legend dims it.
+        press("card-pokedaisy", Key.ButtonSelect)
+        compose.onNode(isDialog()).assertDoesNotExist()
+
+        press("card-pokedaisy", Key.DirectionRight)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("installed-melonds", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("legend-Select", useUnmergedTree = true).assertExists()
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithTag("menu-uninstall").assertIsFocused()
+
+        // B closes it without doing anything; focus is back on the card.
+        compose.onNodeWithTag("menu-uninstall").performKeyInput { pressKey(Key.ButtonB) }
+        compose.onNode(isDialog()).assertDoesNotExist()
+        compose.onNodeWithTag("card-melonds").assertIsFocused()
+        assertEquals(emptyList<String>(), uninstalled)
+
+        // Select, then A on Uninstall.
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithTag("menu-uninstall").performKeyInput { pressKey(Key.ButtonA) }
+        compose.runOnIdle { assertEquals(listOf("melonds"), uninstalled) }
+        compose.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun moreMenuOpensWithoutUpdatingAndSkipsTheRelease() {
+        // melonDS 0.9 is installed and v1.0 is out: A would update.
+        installed = mapOf("com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "0.9", 1))
+        launch()
+        press("card-pokedaisy", Key.DirectionRight)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("update-melonds", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+
+        // Select, A on "Open without updating" (focused first): launched, not updated.
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithTag("menu-open").assertIsFocused()
+        compose.onNodeWithTag("menu-open").performKeyInput { pressKey(Key.ButtonA) }
+        compose.runOnIdle {
+            assertEquals(listOf("melonds"), launched)
+            assertEquals(emptyList<String>(), primaryActions)
+        }
+
+        // Select, down, A on "Skip v1.0": the update mark goes, the installed mark shows.
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithText("Skip v1.0").assertExists()
+        compose.onNodeWithTag("menu-open").performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithTag("menu-skip_update").assertIsFocused()
+        compose.onNodeWithTag("menu-skip_update").performKeyInput { pressKey(Key.ButtonA) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("installed-melonds", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("update-melonds", useUnmergedTree = true).assertDoesNotExist()
+
+        // The menu now offers it again, first.
+        press("card-melonds", Key.ButtonSelect)
+        compose.onNodeWithTag("menu-unskip_update").assertIsFocused()
+        compose.onNodeWithTag("menu-unskip_update").performKeyInput { pressKey(Key.ButtonA) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("update-melonds", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun focusMovesToACardWhenTheFocusedOneIsUninstalled() {
+        installed = mapOf(
+            "com.example.pokedaisy" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.pokedaisy", "1.0", 1),
+            "com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "1.0", 1),
+        )
+        launch()
+        press("card-pokedaisy", Key.ButtonR1) // Installed
+        press("card-pokedaisy", Key.DirectionRight)
+        compose.onNodeWithTag("card-melonds").assertIsFocused()
+
+        // melonDS gets uninstalled (Twinstall re-reads installed apps on resume).
+        org.robolectric.Shadows.shadowOf(compose.activity.packageManager).deletePackage("com.example.melonds")
+        compose.runOnIdle { vm.refreshInstalled() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("card-melonds").fetchSemanticsNodes().isEmpty() }
+        compose.waitForIdle()
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
     }
 
     @Test

@@ -28,6 +28,7 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 class BrowseViewModelTest {
     private fun app(id: String, category: Category, tags: List<String> = emptyList()) = CatalogApp(
         id = id, name = id, packageName = "com.example.${id.replace("-", "")}", category = category,
@@ -86,11 +87,15 @@ class BrowseViewModelTest {
         source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
         vm.select("launcher")
 
+        vm.nextCategory() // INSTALLED (nothing installed here)
+        assertEquals(BrowseCategory.INSTALLED, vm.uiState.value.category)
+        assertEquals(emptyList<String>(), vm.visibleIds())
         vm.nextCategory() // GAMES
         assertEquals(BrowseCategory.GAMES, vm.uiState.value.category)
         assertEquals(listOf("pokedaisy"), vm.visibleIds())
         assertEquals("pokedaisy", vm.uiState.value.selectedApp?.id)
 
+        vm.previousCategory()
         vm.previousCategory()
         vm.previousCategory() // TOOLS (wrapped)
         assertEquals(BrowseCategory.TOOLS, vm.uiState.value.category)
@@ -139,5 +144,28 @@ class BrowseViewModelTest {
         vm.select("melonds")
         assertEquals(2, resolved.size)
         assertEquals(ReleaseInfo.Resolved(Resolution("v1", "u")), vm.uiState.value.releases["melonds"])
+    }
+
+    @Test
+    fun installedAppsAreResolvedWithoutBeingSelected() {
+        val resolved = mutableListOf<String>()
+        val releases = ReleaseRepository({ src ->
+            resolved += (src as AppSource.GitHub).repo
+            ResolveResult.Success(Resolution("v1", "u"))
+        })
+        val pm = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().packageManager
+        listOf("com.example.melonds", "com.example.launcher").forEach { pkg ->
+            org.robolectric.Shadows.shadowOf(pm).installPackage(android.content.pm.PackageInfo().apply { packageName = pkg; versionName = "1"; longVersionCode = 1 })
+        }
+        // A long debounce: only installed apps are looked up, not the selected one.
+        val vm = BrowseViewModel(source, releases, resolveDelayMs = 60_000, installedApps = io.github.poudigne.twinstall.apps.InstalledApps(pm)) {}
+        source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        Thread.sleep(200) // the installed list is read on Dispatchers.IO
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+        assertEquals(setOf("a/b"), resolved.toSet())
+        assertEquals(2, resolved.size) // melonds and launcher (both use source a/b here), and no others
+        assertEquals(setOf("melonds", "launcher"), vm.uiState.value.releases.keys)
     }
 }

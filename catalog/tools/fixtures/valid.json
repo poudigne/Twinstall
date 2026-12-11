@@ -18,7 +18,8 @@
         "repo": "example/app",
         "assetPattern": "^app-.*\\.apk$",
         "includePrerelease": false
-      }
+      },
+      "versionNamePattern": "^(\\d+(\\.\\d+)*)"
     },
     {
       "id": "example-html",

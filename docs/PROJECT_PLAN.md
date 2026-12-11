@@ -81,6 +81,7 @@ No modes. Grid controls move focus; details controls act on the shown details (b
 | B | Exit the app | Narrow page: back to the same card | Clear and close |
 | L1 / R1 | Previous / next category (wraps) | same | same |
 | Y | Open search | same | n/a |
+| Select | "More options" menu for the focused app (Uninstall), D-pad + A to choose, B to close | | n/a |
 
 Focus is always visible (3 dp border); cards are focusable even in touch mode. Legends are button chips in one style (`ControlsLegend`): grid controls in the header, details controls in a footer pinned under the details (`DetailsControlsFooter`).
 
@@ -91,7 +92,7 @@ Focus is always visible (3 dp border); cards are focusable even in touch mode. L
 | `release/` | Latest release of an app from its source: `GitHubResolver` (releases API, `assetPattern`, prereleases, size, SHA-256 digest, ETag body cache, rate-limit errors) and `HtmlResolver` (first `apkPattern` link, `versionPattern`), the same rules as `catalog/tools/check_sources.py`. `ReleaseRepository` resolves on demand and caches results for 30 minutes. A personal token in Settings comes in Milestone 7. |
 | `apps/` | Installed versions of catalog packages (`PackageManager`, `QUERY_ALL_PACKAGES`) and the primary action (Install, Update, Open, Cancel) from installed version, latest release and install job. |
 | `install/` | `InstallManager`: a persisted download queue, per-app states, and install results. `DownloadWorker` (WorkManager, foreground `dataSync`) drains the queue one APK at a time; `ApkDownloader` verifies size and SHA-256; `PackageInstallerApkInstaller` checks the package name and commits a `PackageInstaller` session; `InstallResultReceiver` maps the outcome. `InstallPermissionGate` handles the "install unknown apps" permission. |
-| `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). Uninstall requests (Milestone 6). |
+| `tracking/` | Room table of what Twinstall installed (`TrackedInstall`: channel, tag, asset, date, version code), pruned when an app is uninstalled or replaced. `updateAvailable` decides updates: the recorded release within its channel for Twinstall's installs, `compareVersions` (lenient: numbers, alpha < beta < rc < release, suffixes ignored) plus the catalog's optional `versionNamePattern` otherwise. |
 | `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
 | `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map the details buttons (X, L2, R2). On one display, the browser uses its list-detail layouts. |
 | `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |
@@ -109,16 +110,17 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 | 3 | `catalog-browsing-ui` | Grid, categories, search, details incl. setup instructions; full controller navigation | ✅ Done ([PR #4](https://github.com/poudigne/Twinstall/pull/4), archived 2026-12-11) |
 | 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback. Move the self-contained `AppDetailsPane` from Milestone 3 to the bottom display | ✅ Done ([PR #5](https://github.com/poudigne/Twinstall/pull/5), archived 2026-12-11) |
 | 5 | `release-resolution-and-install` | GitHub release lookup, asset matching, download with progress, PackageInstaller install | ✅ Done ([PR #6](https://github.com/poudigne/Twinstall/pull/6), archived 2026-12-11) |
-| 6 | `installed-tracking-and-updates` | Room tracking, version compare (installed `versionName` and release tags differ per app, e.g. Azahar `2127.1-vanilla` vs tag `2127.1`: expect per-app quirks, possibly a catalog field to map them), "Update available" badges, Installed tab; uninstall from Twinstall (Android's confirmation, `REQUEST_DELETE_PACKAGES`), also offered when an update fails because the installed copy has a different signature | ☐ |
+| 6 | `installed-tracking-and-updates` | Room tracking, version compare (installed `versionName` and release tags differ per app, e.g. Azahar `2127.1-vanilla` vs tag `2127.1`: expect per-app quirks, possibly a catalog field to map them), "Update available" badges, Installed tab; uninstall from Twinstall (Android's confirmation, `REQUEST_DELETE_PACKAGES`), also offered when an update fails because the installed copy has a different signature | ✅ Done ([PR #8](https://github.com/poudigne/Twinstall/pull/8), archived 2026-12-11) |
 | 7 | `background-update-notifications` | WorkManager periodic check + notifications; settings for interval and token | ☐ |
 | 8 | `release-v1` | App signing; Twinstall publishes its own APK on GitHub Releases and updates itself through its own catalog entry | ☐ |
 
 ### After v1
-Planned for v1.1, once v1 is released. Same workflow: one OpenSpec change per milestone.
+Planned for v1.1 and v1.2, once v1 is released. Same workflow: one OpenSpec change per milestone.
 
 | # | Change | Outcome | Status |
 |---|---|---|---|
 | 9 | `sort-and-filter` | A sort/filter panel opened with Start or Select (D-pad and A to choose, B to close); the active choice shows in the header. Sort: A–Z, Z–A, last updated (latest release date, from Milestone 6's lookup of every app), most recently added (needs a new per-app `added` date in `catalog.json` and `schema.json`). Filter: installed, not installed, update available. | ☐ |
+| 10 | `update-changelog` | Show what changed in an available update: the release notes (GitHub release body, rendered as plain text or simple Markdown) in the details when an update is available, before updating. v1.1 or v1.2. | ☐ |
 
 ## Verification strategy
 - Unit tests: catalog parsing, asset-pattern matching, version comparison

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -110,6 +111,7 @@ fun AppCard(
     modifier: Modifier = Modifier,
     download: DownloadState? = null,
     installed: Boolean = false,
+    hasUpdate: Boolean = false,
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(16.dp)
@@ -162,21 +164,48 @@ fun AppCard(
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     DualScreenBadge(app.dualScreen)
-                    if (installed && InstalledBadgePlacement == BadgePlacement.BESIDE_CHIP) InstalledMark(app.id)
+                    // The installed or update mark sits beside the chip (placement chosen in task 3.5).
+                    if (installed) StatusMark(app.id, hasUpdate)
                 }
             }
         }
     }
-        if (installed && InstalledBadgePlacement == BadgePlacement.CORNER) {
-            InstalledMark(app.id, Modifier.align(Alignment.TopEnd).padding(10.dp))
-        }
     }
 }
 
-/** Where the installed mark goes: still to be chosen (task 2.3), so both placements stay for now. */
-internal enum class BadgePlacement { BESIDE_CHIP, CORNER }
+/** The installed mark, or the update mark when [hasUpdate] (app-tracking spec, "Update mark on cards"). */
+@Composable
+private fun StatusMark(appId: String, hasUpdate: Boolean, modifier: Modifier = Modifier) {
+    if (hasUpdate) UpdateMark(appId, modifier) else InstalledMark(appId, modifier)
+}
 
-internal var InstalledBadgePlacement = BadgePlacement.BESIDE_CHIP
+/**
+ * An up arrow in a filled circle: the installed app has an update. Same size as the installed
+ * mark, in the primary color so it stands apart from it.
+ */
+@Composable
+fun UpdateMark(appId: String, modifier: Modifier = Modifier) {
+    val fill = MaterialTheme.colorScheme.primary
+    val arrow = MaterialTheme.colorScheme.onPrimary
+    val description = stringResource(R.string.badge_update)
+    Canvas(
+        modifier
+            .size(22.dp)
+            .semantics { contentDescription = description }
+            .testTag("update-$appId"),
+    ) {
+        drawCircle(fill)
+        val stroke = Stroke(width = size.width * 0.12f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val cx = size.width / 2
+        drawLine(arrow, Offset(cx, size.height * 0.74f), Offset(cx, size.height * 0.28f), strokeWidth = stroke.width, cap = StrokeCap.Round)
+        val head = Path().apply {
+            moveTo(size.width * 0.31f, size.height * 0.46f)
+            lineTo(cx, size.height * 0.27f)
+            lineTo(size.width * 0.69f, size.height * 0.46f)
+        }
+        drawPath(head, arrow, style = stroke)
+    }
+}
 
 /**
  * A small check in a filled circle: the app is installed (app-install spec, "Installed badge on

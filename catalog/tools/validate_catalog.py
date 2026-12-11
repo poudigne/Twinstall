@@ -3,7 +3,7 @@
 
 Checks the JSON Schema (catalog/schema.json), then the rules a schema can't express:
 unique ids and package names, regexes that compile, and a capture group in every
-versionPattern. Problems are printed as `<id>.<field>: <problem>`.
+versionPattern and versionNamePattern. Problems are printed as `<id>.<field>: <problem>`.
 
 Usage: python catalog/tools/validate_catalog.py [catalog.json] [--schema schema.json]
 Needs: pip install jsonschema
@@ -84,6 +84,14 @@ def rule_problems(catalog):
                 continue
             if field == "versionPattern" and compiled.groups < 1:
                 problems.append(f"{label}.source.versionPattern: needs a capture group for the version")
+
+        pattern = app.get("versionNamePattern")
+        if isinstance(pattern, str):
+            try:
+                if re.compile(pattern).groups < 1:
+                    problems.append(f"{label}.versionNamePattern: needs a capture group (group 1 is compared)")
+            except re.error as e:
+                problems.append(f"{label}.versionNamePattern: invalid regular expression ({e})")
     return problems
 
 

@@ -85,6 +85,15 @@ interface BrowseActions {
 
     /** Runs [app]'s primary action: install, update, open or cancel (app-install spec). */
     fun runPrimaryAction(app: CatalogApp)
+
+    /** Asks Android to uninstall [app]; Android confirms (app-menu spec). */
+    fun uninstall(app: CatalogApp)
+
+    /** Launches [app] as it is, even with an update available (app-menu spec, "Open"). */
+    fun openApp(app: CatalogApp)
+
+    /** Skips [app]'s latest release, or offers it again (app-tracking spec, "Skip this version"). */
+    fun skipUpdate(app: CatalogApp, skip: Boolean)
 }
 
 /**
@@ -105,6 +114,7 @@ fun BrowseScreen(
     modifier: Modifier = Modifier,
     secondScreen: SecondScreen? = null,
     rightStick: RightStickState = remember { RightStickState() },
+    menu: AppMenuState = remember { AppMenuState() },
 ) {
     val cardFocus = remember { mutableStateMapOf<String, FocusRequester>() }
     fun cardRequester(id: String) = cardFocus.getOrPut(id) { FocusRequester() }
@@ -196,6 +206,11 @@ fun BrowseScreen(
                             val app = currentState.selectedApp ?: return@onPreviewKeyEvent true
                             ({ actions.runPrimaryAction(app) })
                         }
+                        // Select: the "More options" menu, when the selected app has extra actions.
+                        Key.ButtonSelect -> {
+                            val app = currentState.selectedApp
+                            ({ if (app != null && menuActions(app, currentState).isNotEmpty()) menu.openFor = app.id })
+                        }
                         Key.ButtonL1 -> actions::previousCategory
                         Key.ButtonR1 -> actions::nextCategory
                         Key.ButtonY -> actions::openSearch
@@ -226,7 +241,7 @@ fun BrowseScreen(
                     showDetailsButton = !wide && !dualScreen,
                     pageOpen = !twoPane && !dualScreen && detailsOpen,
                 )
-                CategoryTabs(state.category, actions::selectCategory, Modifier.focusRequester(tabsFocus))
+                CategoryTabs(state.category, actions::selectCategory, state.updateCount, Modifier.focusRequester(tabsFocus))
                 if (state.searchOpen) {
                     SearchField(
                         query = state.query,
@@ -250,6 +265,7 @@ fun BrowseScreen(
                             action = state.actionFor(selected),
                             download = state.downloads[selected.id],
                             onAction = { actions.runPrimaryAction(selected) },
+                            onMore = { menu.openFor = selected.id }.takeIf { menuActions(selected, state).isNotEmpty() },
                             pageMode = true,
                             firstFocus = detailsFocus,
                         )
@@ -288,6 +304,7 @@ fun BrowseScreen(
                                             action = state.actionFor(selected),
                                             download = state.downloads[selected.id],
                                             onAction = { actions.runPrimaryAction(selected) },
+                                            onMore = { menu.openFor = selected.id }.takeIf { menuActions(selected, state).isNotEmpty() },
                                         )
                                     }
                                 }
@@ -295,6 +312,28 @@ fun BrowseScreen(
                         }
                     }
                 }
+            }
+
+            // The "More options" menu, over whichever layout is shown.
+            val menuApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == menu.openFor }
+            if (menuApp != null) {
+                val menuItems = menuActions(menuApp, state)
+                AppMenuDialog(
+                    app = menuApp,
+                    actions = menuItems,
+                    initialFocus = initialMenuAction(menuApp, state, menuItems),
+                    onChoose = { action ->
+                        menu.openFor = null
+                        when (action) {
+                            MenuAction.OPEN -> actions.openApp(menuApp)
+                            MenuAction.SKIP_UPDATE -> actions.skipUpdate(menuApp, true)
+                            MenuAction.UNSKIP_UPDATE -> actions.skipUpdate(menuApp, false)
+                            MenuAction.UNINSTALL -> actions.uninstall(menuApp)
+                        }
+                    },
+                    onDismiss = { menu.openFor = null },
+                    latestTag = state.latestTag(menuApp),
+                )
             }
 
             // Back layers, innermost last (the last enabled handler wins). With none enabled,
@@ -328,6 +367,15 @@ fun BrowseScreen(
                     awaitFocusCard(null)
                 }
             }
+            // The focused card left the grid (e.g. uninstalled from the Installed tab): focus the
+            // first card instead of letting focus fall back to the tabs.
+            val visibleIds = state.visibleApps.map { it.id }
+            LaunchedEffect(visibleIds) {
+                val focusedId = lastFocusedId
+                if (focusedId != null && focusedId !in visibleIds && !state.searchOpen && !detailsOpen && visibleIds.isNotEmpty()) {
+                    awaitFocusCard(null)
+                }
+            }
             // First card at launch and after a category change (not while typing a query).
             LaunchedEffect(state.phase, state.category) {
                 if (state.phase == BrowseUiState.Phase.READY && !state.searchOpen) {
@@ -352,7 +400,11 @@ private fun AppGrid(
     if (state.visibleApps.isEmpty()) {
         Box(modifier, contentAlignment = Alignment.Center) {
             Text(
-                if (state.query.isNotBlank()) stringResource(R.string.search_no_results, state.query) else stringResource(R.string.category_empty),
+                when {
+                    state.query.isNotBlank() -> stringResource(R.string.search_no_results, state.query)
+                    state.category == BrowseCategory.INSTALLED -> stringResource(R.string.installed_empty)
+                    else -> stringResource(R.string.category_empty)
+                },
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(24.dp),
@@ -376,6 +428,7 @@ private fun AppGrid(
                 modifier = Modifier.focusRequester(cardRequester(app.id)),
                 download = state.downloads[app.id],
                 installed = app.packageName in state.installed,
+                hasUpdate = state.hasUpdate(app),
             )
         }
     }
@@ -416,6 +469,10 @@ private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle
                 val action = state.actionFor(selected)
                 add(LegendItem(listOf("A"), stringResource(actionLabel(action)), enabled = action.runnable))
             }
+            // Select: the "More options" menu, dimmed when the selected app has nothing to offer.
+            if (selected != null) {
+                add(LegendItem(listOf("Select"), stringResource(R.string.legend_more), enabled = menuActions(selected, state).isNotEmpty()))
+            }
             // On the details page, B belongs to the page (its footer shows "B Back").
             if (!pageOpen) add(LegendItem(listOf("B"), stringResource(R.string.legend_exit)))
         },
@@ -453,7 +510,7 @@ private fun StatusText(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CategoryTabs(selected: BrowseCategory, onSelect: (BrowseCategory) -> Unit, modifier: Modifier = Modifier) {
+private fun CategoryTabs(selected: BrowseCategory, onSelect: (BrowseCategory) -> Unit, updateCount: Int, modifier: Modifier = Modifier) {
     PrimaryScrollableTabRow(
         selectedTabIndex = selected.ordinal,
         edgePadding = 12.dp,
@@ -464,7 +521,11 @@ private fun CategoryTabs(selected: BrowseCategory, onSelect: (BrowseCategory) ->
             Tab(
                 selected = category == selected,
                 onClick = { onSelect(category) },
-                text = { Text(stringResource(categoryTabLabel(category))) },
+                text = {
+                    val label = stringResource(categoryTabLabel(category))
+                    // "Installed · 2": how many installed apps have an update.
+                    Text(if (category == BrowseCategory.INSTALLED && updateCount > 0) "$label · $updateCount" else label)
+                },
                 modifier = Modifier.testTag("tab-${category.name}"),
             )
         }
@@ -539,6 +600,7 @@ private fun catalogStatusText(status: CatalogStatusLine): String {
 
 private fun categoryTabLabel(category: BrowseCategory): Int = when (category) {
     BrowseCategory.ALL -> R.string.category_all
+    BrowseCategory.INSTALLED -> R.string.category_installed
     BrowseCategory.GAMES -> R.string.category_games
     BrowseCategory.EMULATORS -> R.string.category_emulators
     BrowseCategory.APPS -> R.string.category_apps
