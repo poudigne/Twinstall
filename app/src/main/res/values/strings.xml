@@ -96,6 +96,7 @@
     <string name="action_open">Open</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_installing">Installing…</string>
+    <string name="action_running">Running</string>
     <string name="download_queued">Queued</string>
     <string name="download_running">Downloading…</string>
     <string name="download_percent">%1$d %%</string>
@@ -112,6 +113,8 @@
     <string name="notification_channel_downloads">Downloads</string>
     <string name="notification_channel_installs">Ready to install</string>
     <string name="notification_channel_updates">App updates</string>
+    <string name="self_updated">Twinstall updated to %1$s</string>
+    <string name="self_updated_open">Tap to open Twinstall.</string>
     <string name="notification_downloading">Downloading %1$s %2$s</string>
     <string name="notification_tap_to_install">Tap to install %1$s</string>
 

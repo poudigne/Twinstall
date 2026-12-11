@@ -30,10 +30,12 @@ fun actionLabel(action: PrimaryAction): Int = when (action) {
     PrimaryAction.OPEN -> R.string.action_open
     PrimaryAction.CANCEL -> R.string.action_cancel
     PrimaryAction.BUSY -> R.string.action_installing
+    PrimaryAction.RUNNING -> R.string.action_running
 }
 
 /** Whether A does anything for [action]. */
-val PrimaryAction.runnable: Boolean get() = this != PrimaryAction.UNAVAILABLE && this != PrimaryAction.BUSY
+val PrimaryAction.runnable: Boolean
+    get() = this != PrimaryAction.UNAVAILABLE && this != PrimaryAction.BUSY && this != PrimaryAction.RUNNING
 
 /** "Queued", "Downloading… 42 %", "Installing…" or the failure, for the card and the details. */
 @Composable

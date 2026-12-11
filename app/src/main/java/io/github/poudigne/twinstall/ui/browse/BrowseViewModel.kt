@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.poudigne.twinstall.BuildConfig
 import io.github.poudigne.twinstall.TwinstallApplication
 import io.github.poudigne.twinstall.apps.InstalledApp
 import io.github.poudigne.twinstall.apps.InstalledApps
@@ -56,7 +57,14 @@ data class BrowseUiState(
 
     /** What A does for [app] right now. */
     fun actionFor(app: CatalogApp): PrimaryAction =
-        primaryAction(installed[app.packageName], releases[app.id], downloads[app.id], tracked[app.packageName], app.versionNamePattern)
+        primaryAction(
+            installed[app.packageName],
+            releases[app.id],
+            downloads[app.id],
+            tracked[app.packageName],
+            app.versionNamePattern,
+            self = app.packageName == BuildConfig.APPLICATION_ID,
+        )
 
     /** How many installed catalog apps have an update (the Installed tab's count). */
     val updateCount: Int

@@ -2,14 +2,14 @@
 
 ## 1. Build
 
-- [ ] 1.1 Version 1.0.0 / 10000 (constants with the formula, and a `versionCode(major, minor, patch)` function under unit test), plus the release signing config from environment variables or Gradle properties. Verify: `assembleRelease` with a throwaway keystore (scratchpad, never committed) gives an APK that `apksigner verify` accepts, and without the variables it gives an unsigned APK; `assembleDebug lint testDebugUnitTest` still passes.
-- [ ] 1.2 `.github/workflows/release.yml` (tag check, keystore from secrets, signed build, apksigner verify, `twinstall-vX.Y.Z.apk` + `.sha256`, `gh release create`). Verify: the YAML parses, and the tag-check shell step behaves as intended (run locally against `v1.0.0` and `v1.0.1`).
+- [x] 1.1 Version 1.0.0 / 10000 (constants with the formula, and a `versionCode(major, minor, patch)` function under unit test), plus the release signing config from environment variables or Gradle properties. Verify: `assembleRelease` with a throwaway keystore (scratchpad, never committed) gives an APK that `apksigner verify` accepts, and without the variables it gives an unsigned APK; `assembleDebug lint testDebugUnitTest` still passes.
+- [x] 1.2 `.github/workflows/release.yml` (tag check, keystore from secrets, signed build, apksigner verify, `twinstall-vX.Y.Z.apk` + `.sha256`, `gh release create`). Verify: the YAML parses, and the tag-check shell step behaves as intended (run locally against `v1.0.0` and `v1.0.1`).
 
 ## 2. Self-update
 
-- [ ] 2.1 The `twinstall` catalog entry (and its icon PNG, if one can be produced from the launcher icon). Verify: `validate_catalog.py` passes and the app's catalog file test parses it.
-- [ ] 2.2 `PrimaryAction.RUNNING` for Twinstall's own package when up to date (label "Running", not runnable). Verify with unit tests (up to date gives RUNNING, an update gives UPDATE) and a Robolectric legend test.
-- [ ] 2.3 `SelfUpdateReceiver` (`MY_PACKAGE_REPLACED`) and the "Twinstall updated to X" notification that opens Twinstall. Verify with a Robolectric test of the posted notification.
+- [x] 2.1 The `twinstall` catalog entry (and its icon PNG, if one can be produced from the launcher icon). Verify: `validate_catalog.py` passes and the app's catalog file test parses it.
+- [x] 2.2 `PrimaryAction.RUNNING` for Twinstall's own package when up to date (label "Running", not runnable). Verify with unit tests (up to date gives RUNNING, an update gives UPDATE) and a Robolectric legend test.
+- [x] 2.3 `SelfUpdateReceiver` (`MY_PACKAGE_REPLACED`) and the "Twinstall updated to X" notification that opens Twinstall. Verify with a Robolectric test of the posted notification.
 
 ## 3. Devices (Duo)
 

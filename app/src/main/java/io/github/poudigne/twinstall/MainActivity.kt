@@ -282,7 +282,7 @@ class MainActivity : ComponentActivity() {
             PrimaryAction.OPEN -> openApp(app)
             PrimaryAction.INSTALL, PrimaryAction.UPDATE -> requestInstall(app)
             PrimaryAction.CANCEL -> viewModel.cancel(app)
-            PrimaryAction.BUSY, PrimaryAction.UNAVAILABLE -> Unit
+            PrimaryAction.BUSY, PrimaryAction.UNAVAILABLE, PrimaryAction.RUNNING -> Unit
         }
     }
 

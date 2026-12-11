@@ -1,0 +1,83 @@
+name: Release
+
+# Publishes a signed release when a version tag is pushed (app-release spec).
+# Needs the repository secrets described in docs/RELEASING.md.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Signed APK on GitHub Releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches versionName
+        run: |
+          major=$(sed -n 's/^val versionMajor = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          minor=$(sed -n 's/^val versionMinor = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          patch=$(sed -n 's/^val versionPatch = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          expected="v$major.$minor.$patch"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match the app version $expected (app/build.gradle.kts)."
+            exit 1
+          fi
+          echo "Releasing $expected"
+
+      # Same major JDK as Android Studio's bundled JBR and the CI workflow.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode the signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TWINSTALL_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret TWINSTALL_KEYSTORE_BASE64 is not set (see docs/RELEASING.md)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Build the signed release APK
+        env:
+          TWINSTALL_KEYSTORE: ${{ runner.temp }}/release.jks
+          TWINSTALL_KEYSTORE_PASSWORD: ${{ secrets.TWINSTALL_KEYSTORE_PASSWORD }}
+          TWINSTALL_KEY_ALIAS: ${{ secrets.TWINSTALL_KEY_ALIAS }}
+          TWINSTALL_KEY_PASSWORD: ${{ secrets.TWINSTALL_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Verify the signature and name the files
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          if [ ! -f "$apk" ]; then
+            echo "::error::No signed APK was produced (are all four signing secrets set?)."
+            exit 1
+          fi
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$apksigner" verify --print-certs "$apk"
+          cp "$apk" "twinstall-$GITHUB_REF_NAME.apk"
+          sha256sum "twinstall-$GITHUB_REF_NAME.apk" > "twinstall-$GITHUB_REF_NAME.apk.sha256"
+          cat "twinstall-$GITHUB_REF_NAME.apk.sha256"
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "twinstall-$GITHUB_REF_NAME.apk" \
+            "twinstall-$GITHUB_REF_NAME.apk.sha256" \
+            --title "Twinstall $GITHUB_REF_NAME" \
+            --generate-notes
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
