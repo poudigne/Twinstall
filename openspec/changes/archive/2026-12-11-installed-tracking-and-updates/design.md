@@ -7,7 +7,7 @@
   - `InstalledApps`: installed versionName and versionCode per catalog package, refreshed on resume.
   - `primaryAction()`, which today compares normalized strings for equality.
   - `InstallManager` (queue, worker, `PackageInstaller` results).
-  - The installed mark on cards (`InstalledMark`), with an undecided placement (`InstalledBadgePlacement`).
+  - The installed mark on cards (`InstalledMark`), with an undecided placement (`InstalledBadgePlacement`), since settled beside the chip.
 - **Seen on the Duo:** Azahar, installed by Obtainium, reports `2127.1-vanilla` for tag `2127.1`. KH Days tags look like `android-0.1.5-beta14`.
 - **User decisions for this milestone:**
   - Track installs from any source.
@@ -72,8 +72,8 @@ Requirements: `specs/app-tracking`, `specs/app-menu`, and the `app-install`, `ca
 
 ### UI
 - **Update mark:** an `UpdateMark` (filled circle with an up arrow, in the primary color, so it's distinct from the installed mark's secondary color). It takes the installed mark's place.
-  - Both marks share `InstalledBadgePlacement`.
-  - Task 3.1 builds both placements with both marks and captures them on the Duo. The user picks one placement, and the switch is then removed.
+  - Both marks sit beside the dual-screen chip.
+  - Task 3.1 builds both placements with both marks and captures them on the Duo. The user picks one placement, and the switch is then removed. Decided: beside the chip; the switch and the corner option are removed.
 - **Installed tab:** `BrowseCategory.INSTALLED`, inserted after ALL.
   - `filterApps` gains the installed packages and the apps with updates. For INSTALLED it keeps installed apps, updates first, then catalog order.
   - The tab label is "Installed", or "Installed · N" when N > 0.

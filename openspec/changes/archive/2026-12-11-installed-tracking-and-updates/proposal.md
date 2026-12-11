@@ -16,7 +16,7 @@ This is **Milestone 6 (`installed-tracking-and-updates`)** in `docs/PROJECT_PLAN
   - An optional per-app catalog field (`versionNamePattern`) fixes the odd app that still compares wrong.
   - An installed version newer than the latest offers Open, not a downgrade.
 - **Installed apps are checked at launch.** At launch and when Twinstall returns to the foreground, every installed catalog app's latest release is looked up, within the existing 30-minute cache and ETags, so update marks show without focusing each card. Apps that aren't installed are still looked up only when focused.
-- **Update mark on cards.** Installed cards with an update show an update mark in place of the installed mark. The placement (beside the "2 screens" chip, or the card corner) is still to be chosen. Both marks are previewed on the Duo, and the user picks one placement for both.
+- **Update mark on cards.** Installed cards with an update show an update mark in place of the installed mark. Both marks sit beside the "2 screens" chip (chosen by the user after previewing that and the card corner on the Duo).
 - **Installed tab.**
   - A new tab right after All, reached with L1/R1 like the others.
   - It lists every installed catalog app, wherever it came from, with apps that have updates first.
