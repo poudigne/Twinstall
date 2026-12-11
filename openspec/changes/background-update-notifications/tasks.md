@@ -2,15 +2,15 @@
 
 ## 1. Settings and token
 
-- [ ] 1.1 `settings/Settings`: SharedPreferences-backed `updateInterval` (OFF, H6, H12, H24; default H24), `githubToken`, and `tokenRejected` as StateFlows. Changing the token clears `tokenRejected`. Verify with a Robolectric test: defaults, persistence across instances, and that clearing the token works.
-- [ ] 1.2 `GitHubResolver` token: an `Authorization: Bearer` header when set, and on a 401 report it and retry once without the token. Wire it from `Settings` in `TwinstallApplication`. Verify with MockWebServer tests: the header is sent, the 401 retry succeeds anonymously and reports the rejection, and nothing is sent without a token.
+- [x] 1.1 `settings/Settings`: SharedPreferences-backed `updateInterval` (OFF, H6, H12, H24; default H24), `githubToken`, and `tokenRejected` as StateFlows. Changing the token clears `tokenRejected`. Verify with a Robolectric test: defaults, persistence across instances, and that clearing the token works.
+- [x] 1.2 `GitHubResolver` token: an `Authorization: Bearer` header when set, and on a 401 report it and retry once without the token. Wire it from `Settings` in `TwinstallApplication`. Verify with MockWebServer tests: the header is sent, the 401 retry succeeds anonymously and reports the rejection, and nothing is sent without a token.
 
 ## 2. Background check
 
-- [ ] 2.1 `updates/UpdateChecker`: refresh the catalog, installed apps and tracking, resolve the installed apps, and return the found updates. Verify with a unit test using fake sources: an outdated app is found, up-to-date and uninstalled apps are not.
-- [ ] 2.2 `UpdateNotifier`: the `updates` channel, deduplication (`newUpdates(previous, found)`) stored in SharedPreferences, one summary notification listing the current updates, nothing without permission, and a tap that opens the Installed tab. Verify with unit tests for deduplication (new, same, newer, dropped) and a Robolectric test that a notification is posted with the right text and is not posted again for the same releases.
-- [ ] 2.3 `UpdateCheckWorker` and `UpdateSchedule` (unique periodic work, UPDATE policy, network and battery-not-low constraints, Off cancels), applied at app start and on interval change. Verify with a work-testing test: the worker runs the checker and notifier and succeeds, and the schedule enqueues or cancels by interval.
-- [ ] 2.4 Open the Installed tab from the notification: the `open_tab` extra, `singleTop`, handled in `onCreate` and `onNewIntent`. Verify with a Robolectric test that the intent selects INSTALLED.
+- [x] 2.1 `updates/UpdateChecker`: refresh the catalog, installed apps and tracking, resolve the installed apps, and return the found updates. Verify with a unit test using fake sources: an outdated app is found, up-to-date and uninstalled apps are not.
+- [x] 2.2 `UpdateNotifier`: the `updates` channel, deduplication (`newUpdates(previous, found)`) stored in SharedPreferences, one summary notification listing the current updates, nothing without permission, and a tap that opens the Installed tab. Verify with unit tests for deduplication (new, same, newer, dropped) and a Robolectric test that a notification is posted with the right text and is not posted again for the same releases.
+- [x] 2.3 `UpdateCheckWorker` and `UpdateSchedule` (unique periodic work, UPDATE policy, network and battery-not-low constraints, Off cancels), applied at app start and on interval change. Verify with a work-testing test: the worker runs the checker and notifier and succeeds, and the schedule enqueues or cancels by interval.
+- [x] 2.4 Open the Installed tab from the notification: the `open_tab` extra, `singleTop`, handled in `onCreate` and `onNewIntent`. Verify with a Robolectric test that the intent selects INSTALLED.
 
 ## 3. UI
 

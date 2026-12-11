@@ -89,6 +89,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         permissionGate.restore(savedInstanceState?.getString(STATE_PENDING_INSTALL))
+        if (savedInstanceState == null) handleOpenTab(intent)
         // Downloads queued before Twinstall was closed (or killed) continue.
         installManager.resume()
         // The app theme is always dark, so the system bars must use light icons whatever
@@ -155,6 +156,18 @@ class MainActivity : ComponentActivity() {
         return super.dispatchGenericMotionEvent(event)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleOpenTab(intent)
+    }
+
+    /** The update notification opens Twinstall on the Installed tab (update-checks spec). */
+    private fun handleOpenTab(intent: Intent?) {
+        val tab = tabToOpen(intent) ?: return
+        viewModel.selectCategory(tab)
+        intent?.removeExtra(EXTRA_OPEN_TAB)
+    }
+
     override fun onResume() {
         super.onResume()
         // Apps may have been installed, updated or removed while we were away.
@@ -219,9 +232,15 @@ class MainActivity : ComponentActivity() {
         secondScreen = screen
     }
 
-    private companion object {
-        const val TAG = "Twinstall"
-        const val STATE_PENDING_INSTALL = "pendingInstall"
+    companion object {
+        const val EXTRA_OPEN_TAB = "io.github.poudigne.twinstall.OPEN_TAB"
+        const val TAB_INSTALLED = "installed"
+
+        /** The tab an intent asks for (the update notification asks for Installed), or null. */
+        fun tabToOpen(intent: Intent?): BrowseCategory? =
+            if (intent?.getStringExtra(EXTRA_OPEN_TAB) == TAB_INSTALLED) BrowseCategory.INSTALLED else null
+        private const val TAG = "Twinstall"
+        private const val STATE_PENDING_INSTALL = "pendingInstall"
     }
 
     /** A, or the details' action button (app-install spec). */

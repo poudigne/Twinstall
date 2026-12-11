@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">Twinstall</string>
 
+    <plurals name="updates_available">
+        <item quantity="one">%d update available</item>
+        <item quantity="other">%d updates available</item>
+    </plurals>
     <plurals name="catalog_app_count">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
@@ -92,6 +96,7 @@
     <!-- Notifications -->
     <string name="notification_channel_downloads">Downloads</string>
     <string name="notification_channel_installs">Ready to install</string>
+    <string name="notification_channel_updates">App updates</string>
     <string name="notification_downloading">Downloading %1$s %2$s</string>
     <string name="notification_tap_to_install">Tap to install %1$s</string>
 
