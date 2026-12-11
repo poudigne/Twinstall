@@ -79,7 +79,8 @@ class AppCardAndDetailsTest {
         compose.onNodeWithText("PokeDaisy").assertIsDisplayed()
         compose.onNodeWithText("Game · Built for two screens").assertIsDisplayed()
         compose.onNodeWithText("Description of PokeDaisy").assertIsDisplayed()
-        compose.onNodeWithText("Setup").assertIsDisplayed()
+        compose.onNodeWithText("Checking the latest version…", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Setup").performScrollTo().assertIsDisplayed()
         // Markdown is rendered: the ** markers are gone.
         // The renderer parses Markdown off the main thread, which Compose's idling doesn't track.
         compose.waitUntil(timeoutMillis = 5_000) {
