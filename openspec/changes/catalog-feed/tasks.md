@@ -2,14 +2,31 @@
 
 ## 1. Catalog format and validation
 
-- [ ] 1.1 Write `catalog/schema.json` (Draft 2020-12): document fields, app fields, enums, the `github` and `html` source variants (a `oneOf` on `type`), and HTTPS-only URL patterns. Verify that a hand-written minimal catalog with one entry of each source type validates, and that `http://`, an unknown category and a missing `schemaVersion` each fail.
-- [ ] 1.2 Write `catalog/tools/validate_catalog.py`: schema validation, unique `id`/`packageName`, regexes compile, `versionPattern` has a group, and `<id>.<field>: <problem>` output. Verify it against small fixtures in `catalog/tools/fixtures/` (valid, duplicate id, duplicate package, bad regex, no version group). Each one passes or fails with the expected message.
-- [ ] 1.3 Write `catalog/tools/check_sources.py` (stdlib only, optional `GITHUB_TOKEN`): resolve `github` and `html` sources to version plus APK URL, and exit non-zero on any failure. Verify it on a one-entry PokeDaisy catalog: it prints a 1.7.x version and a `pokedaisy.com/dl/...apk` URL.
+- [x] 1.1 Write `catalog/schema.json` (Draft 2020-12): document fields, app fields, enums, the `github` and `html` source variants (a `oneOf` on `type`), and HTTPS-only URL patterns. Verify that a hand-written minimal catalog with one entry of each source type validates, and that `http://`, an unknown category and a missing `schemaVersion` each fail.
+- [x] 1.2 Write `catalog/tools/validate_catalog.py`: schema validation, unique `id`/`packageName`, regexes compile, `versionPattern` has a group, and `<id>.<field>: <problem>` output. Verify it against small fixtures in `catalog/tools/fixtures/` (valid, duplicate id, duplicate package, bad regex, no version group). Each one passes or fails with the expected message.
+- [x] 1.3 Write `catalog/tools/check_sources.py` (stdlib only, optional `GITHUB_TOKEN`): resolve `github` and `html` sources to version plus APK URL, and exit non-zero on any failure. Verify it on a one-entry PokeDaisy catalog: it prints a 1.7.x version and a `pokedaisy.com/dl/...apk` URL.
 
 ## 2. Seed catalog
 
-- [ ] 2.1 Write `catalog/catalog.json` with the 11 seed entries from proposal.md. Confirm each `packageName` from the project's build files or manifest, write `setup` text that names what the user must supply (no links to ROMs, BIOS or game data), and set `dualScreen`, `minSdk`, `homepage` and `tags`. Verify that `validate_catalog.py` passes.
-- [ ] 2.2 Run `check_sources.py` on the full catalog and fix patterns until every entry resolves. Drop any entry that can't resolve and record why under this task. Verify with a run where every entry exits successfully, and paste the summary under this task.
+- [x] 2.1 Write `catalog/catalog.json` with the 11 seed entries from proposal.md. Confirm each `packageName` from the project's build files or manifest, write `setup` text that names what the user must supply (no links to ROMs, BIOS or game data), and set `dualScreen`, `minSdk`, `homepage` and `tags`. Verify that `validate_catalog.py` passes.
+  - 2026-12-11: package names and minSdk come from each project's Gradle files or manifest (PokeDaisy's from GitLab `app/build.gradle.kts`). Azahar uses the `vanilla` flavor (`org.azahar_emu.azahar`). The `googlePlay` APK uses a different package, so the pattern excludes it.
+  - The RE2 release APK is the **on-device** build. `aapt2 dump badging` shows `com.re2thor.game.ondevice`, not the build file's default `com.re2thor.game`, and the entry uses the APK's value.
+  - The DuoLauncher APK declares no minSdk (`aapt2`: package `com.duo.launcher`, target 35), so the entry uses 29, Twinstall's own floor.
+- [x] 2.2 Run `check_sources.py` on the full catalog and fix patterns until every entry resolves. Drop any entry that can't resolve and record why under this task. Verify with a run where every entry exits successfully, and paste the summary under this task.
+  - 2026-12-11: all 11 resolved on the first run (exit 0), and none were dropped:
+    ```
+    pokedaisy           1.7.0                 .../dl/v1.7.0/PokeDaisy-1.7.0.apk
+    gbaduo              v1.0.6                .../gbaduo-v1.0.6.apk
+    retrods             v1.2.0                .../retrods-v1.2.0-android.apk
+    duolauncher         v1.7.7                .../DuoLauncher.apk
+    ff7-recomp          v2.0.39               .../FF7Recomp-2.0.39.apk
+    re2-recomp          v0.1.0                .../re2-recomp-v0.1.0.apk
+    khdays-358          android-0.1.5-beta14  .../khdays-358-android-0.1.5-beta14.apk
+    melonds             2.0.1                 .../app-gitHub-prod-release.apk
+    azahar              2127.1                .../azahar-android-vanilla-2127.1.apk
+    ship-of-harkinian   v9.0.2P2              .../soh.apk
+    2-ship-2-harkinian  v1.1.2P1              .../2s2h.apk
+    ```
 
 ## 3. CI
 

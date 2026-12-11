@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/poudigne/Twinstall/main/catalog/schema.json",
+  "title": "Twinstall catalog",
+  "description": "Curated list of apps for the Retroid Pocket Duo. Each app's source says how to find its latest APK and version automatically, so the catalog only changes when apps are added or their source moves.",
+  "type": "object",
+  "required": ["schemaVersion", "updatedAt", "apps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": {
+      "description": "Format version. Apps refuse catalogs newer than the version they support.",
+      "const": 1
+    },
+    "updatedAt": {
+      "description": "When the catalog content last changed, ISO 8601 UTC.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "apps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/app" }
+    }
+  },
+  "$defs": {
+    "httpsUrl": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$"
+    },
+    "regex": {
+      "description": "Java regular expression (java.util.regex). Stay within the subset Python's re module also accepts.",
+      "type": "string",
+      "minLength": 1
+    },
+    "app": {
+      "type": "object",
+      "required": ["id", "name", "packageName", "category", "description", "dualScreen", "setup", "minSdk", "homepage", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Stable catalog id, lowercase kebab-case.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "packageName": {
+          "description": "Android application ID of the APK.",
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$"
+        },
+        "category": { "enum": ["game", "emulator", "app", "tool"] },
+        "description": { "type": "string", "minLength": 1 },
+        "dualScreen": {
+          "description": "native: built for two screens. optional: can use a second screen. none: single screen only.",
+          "enum": ["native", "optional", "none"]
+        },
+        "setup": {
+          "description": "Markdown: what the user must supply (e.g. their own ROM dump) and the steps. Never link to ROMs, BIOS, firmware or game data.",
+          "type": "string",
+          "minLength": 1
+        },
+        "minSdk": { "type": "integer", "minimum": 21 },
+        "homepage": { "$ref": "#/$defs/httpsUrl" },
+        "icon": { "$ref": "#/$defs/httpsUrl" },
+        "screenshots": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/httpsUrl" }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "uniqueItems": true
+        },
+        "source": {
+          "oneOf": [
+            { "$ref": "#/$defs/githubSource" },
+            { "$ref": "#/$defs/htmlSource" }
+          ]
+        }
+      }
+    },
+    "githubSource": {
+      "description": "Latest version = newest GitHub release with an asset matching assetPattern.",
+      "type": "object",
+      "required": ["type", "repo", "assetPattern", "includePrerelease"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "github" },
+        "repo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "assetPattern": { "$ref": "#/$defs/regex" },
+        "includePrerelease": { "type": "boolean" }
+      }
+    },
+    "htmlSource": {
+      "description": "Latest version = first link on the page at url whose target matches apkPattern; versionPattern's group 1 on that link is the version.",
+      "type": "object",
+      "required": ["type", "url", "apkPattern", "versionPattern"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "html" },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "apkPattern": { "$ref": "#/$defs/regex" },
+        "versionPattern": { "$ref": "#/$defs/regex" }
+      }
+    }
+  }
+}

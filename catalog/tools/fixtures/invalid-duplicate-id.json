@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11T00:00:00Z",
+  "apps": [
+    {
+      "id": "example-github",
+      "name": "Example GitHub",
+      "packageName": "com.example.gh",
+      "category": "emulator",
+      "description": "Fixture entry with a GitHub source.",
+      "dualScreen": "optional",
+      "setup": "Nothing to supply.",
+      "minSdk": 29,
+      "homepage": "https://example.com",
+      "source": {
+        "type": "github",
+        "repo": "example/app",
+        "assetPattern": "^app-.*\\.apk$",
+        "includePrerelease": false
+      }
+    },
+    {
+      "id": "example-github",
+      "name": "Example HTML",
+      "packageName": "com.example.html",
+      "category": "game",
+      "description": "Fixture entry with an HTML source.",
+      "dualScreen": "native",
+      "setup": "Your own legally dumped ROM.",
+      "minSdk": 29,
+      "homepage": "https://example.com",
+      "source": {
+        "type": "html",
+        "url": "https://example.com/latest",
+        "apkPattern": "App-[0-9.]+\\.apk",
+        "versionPattern": "App-([0-9.]+)\\.apk"
+      }
+    }
+  ]
+}
