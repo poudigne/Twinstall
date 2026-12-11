@@ -39,7 +39,7 @@ class AppCardAndDetailsTest {
         compose.onNodeWithTag("icon-letter-melonds", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("M", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("melonDS", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText("2nd screen optional", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Opt. 2 screens", useUnmergedTree = true).assertIsDisplayed()
 
         compose.runOnIdle { focus.requestFocus() }
         compose.onNodeWithTag("card-melonds").assertIsFocused()

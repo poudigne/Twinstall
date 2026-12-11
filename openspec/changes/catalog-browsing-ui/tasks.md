@@ -35,7 +35,7 @@
 
 ## 5. Devices
 
-- [ ] 5.1 Duo, with Wi-Fi on. Screenshot the top screen:
+- [x] 5.1 Duo, with Wi-Fi on. Screenshot the top screen:
   - Two-pane layout with live icons (including FF7Recomp's SVG, and RE2 Recomp's letter tile).
   - Moving the D-pad updates the details.
   - Physical A enters the details, the D-pad scrolls them, and B returns to the same card.
@@ -45,6 +45,13 @@
   - The homepage button opens the browser.
   - B from the grid exits.
   Record any issue and fix it before ticking.
+  - 2026-12-11: passed on the Duo with a build pointed at this branch's catalog. Live icons load, including FF7Recomp's SVG, and RE2 Recomp shows its "R" tile. The details follow the D-pad. Injected gamepad events covered every step, and you confirmed the physical buttons (D-pad, A, B, L1, R1, Y, on-screen keyboard). Issues found on the device and fixed:
+    - **No focus at launch.** Compose 1.13 makes `clickable` unfocusable in touch mode, so the launch focus request did nothing. Cards and the homepage button now set `focusProperties { canFocus = true }`, and focus requests retry per frame until the target is attached.
+    - **Focus lost after closing search.** The grid kept its scroll anchored on a card that moved, so the first card wasn't composed. The target card is now scrolled into view before requesting focus.
+    - **Gamepad B didn't close search** while the text field had focus, because it never fell back to Back. B is now mapped on the field, and a Robolectric test covers it.
+    - **The details kept their scroll** when the selected app changed. The scroll state is now keyed per app.
+    - **The optional badge was cut off** ("2nd screen optional"). It now reads "Opt. 2 screens".
+    - **The homepage button had no visible focus.** It now gets a 3 dp focus border.
 - [ ] 5.2 API 29 emulator (portrait, no network): one-pane layout from the bundled catalog, letter placeholders shown for icons, A opens the details page and B returns. Take a screenshot.
 
 ## 6. Docs

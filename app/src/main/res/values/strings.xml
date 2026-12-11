@@ -28,7 +28,7 @@
 
     <!-- Dual-screen support -->
     <string name="badge_dual_screen_native">2 screens</string>
-    <string name="badge_dual_screen_optional">2nd screen optional</string>
+    <string name="badge_dual_screen_optional">Opt. 2 screens</string>
     <string name="dual_screen_native">Built for two screens</string>
     <string name="dual_screen_optional">Can use a second screen</string>
     <string name="dual_screen_none">Single screen</string>

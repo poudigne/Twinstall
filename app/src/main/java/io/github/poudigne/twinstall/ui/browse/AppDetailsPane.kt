@@ -1,5 +1,6 @@
 package io.github.poudigne.twinstall.ui.browse
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -75,7 +77,8 @@ fun AppDetailsPane(
         modifier = modifier
             .testTag("details-${app.id}")
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            // A new app starts at the top of its details.
+            .verticalScroll(remember(app.id) { ScrollState(0) })
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -125,10 +128,15 @@ fun AppDetailsPane(
             )
         }
 
+        var buttonFocused by remember { mutableStateOf(false) }
         Button(
             onClick = { onOpenUrl(app.homepage) },
+            // Material buttons barely change when focused: add the app's focus border.
+            border = if (buttonFocused) BorderStroke(3.dp, MaterialTheme.colorScheme.secondary) else null,
             modifier = Modifier
                 .testTag("homepage-${app.id}")
+                .onFocusChanged { buttonFocused = it.isFocused }
+                .focusProperties { canFocus = true }
                 .onPreviewKeyEvent {
                     if (it.key != Key.ButtonA) return@onPreviewKeyEvent false
                     if (it.type == KeyEventType.KeyUp) onOpenUrl(app.homepage)

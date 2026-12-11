@@ -36,6 +36,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +62,7 @@ import io.github.poudigne.twinstall.R
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.launch
 
 /** Width from which the grid and the details are shown side by side (the Duo's top screen is ~834 dp). */
 val TwoPaneMinWidth = 600.dp
@@ -92,10 +96,35 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
     var detailsOpen by rememberSaveable { mutableStateOf(false) } // one-pane details page
     var detailsHaveFocus by remember { mutableStateOf(false) } // two-pane details pane
 
+    val scope = rememberCoroutineScope()
+    val currentState by rememberUpdatedState(state)
+
+    /**
+     * Focuses card [id] (or the first visible card). Lazy grid items are only attached after
+     * layout, so this retries once per frame before falling back to the tabs.
+     */
+    suspend fun awaitFocusCard(id: String?) {
+        repeat(FOCUS_RETRY_FRAMES) {
+            val visible = currentState.visibleApps
+            val index = visible.indexOfFirst { it.id == id }.takeIf { it >= 0 } ?: 0
+            val target = visible.getOrNull(index)?.id ?: return@repeat
+            // The card must be composed to take focus: bring it into view first (the grid may
+            // have kept its scroll anchored on a card that moved, e.g. after a search).
+            if (gridState.layoutInfo.visibleItemsInfo.none { it.key == target }) {
+                runCatching { gridState.scrollToItem(index) }
+            }
+            if (cardFocus[target]?.requestFocusSafely() == true) return
+            withFrameNanos { }
+        }
+        tabsFocus.requestFocusSafely()
+    }
+
     fun focusCard(id: String?) {
-        val target = id?.takeIf { wanted -> state.visibleApps.any { it.id == wanted } } ?: state.visibleApps.firstOrNull()?.id
-        val requester = target?.let { cardFocus[it] }
-        if (requester == null || !requester.requestFocusSafely()) tabsFocus.requestFocusSafely()
+        scope.launch { awaitFocusCard(id) }
+    }
+
+    fun focusDetails() {
+        scope.launch { detailsFocus.awaitFocus() }
     }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -126,6 +155,7 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
                         query = state.query,
                         onQueryChange = actions::setQuery,
                         onDone = { focusCard(null) },
+                        onClose = actions::closeSearch,
                         modifier = Modifier.focusRequester(searchFocus),
                     )
                 }
@@ -142,7 +172,7 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
                                 gridState = gridState,
                                 cardRequester = ::cardRequester,
                                 onCardFocused = { id -> lastFocusedId = id; actions.select(id) },
-                                onCardClick = { id -> actions.select(id); detailsFocus.requestFocusSafely() },
+                                onCardClick = { id -> actions.select(id); focusDetails() },
                                 modifier = Modifier.weight(0.58f).fillMaxHeight(),
                             )
                             VerticalDivider()
@@ -177,7 +207,7 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
 
             // Focus the details when the one-pane page opens, and the card again when it closes.
             LaunchedEffect(detailsOpen) {
-                if (detailsOpen) detailsFocus.requestFocusSafely() else focusCard(lastFocusedId)
+                if (detailsOpen) detailsFocus.awaitFocus() else awaitFocusCard(lastFocusedId)
             }
             // Open: focus the field. Closed (after being open): back to the first card, once the
             // grid shows the unfiltered apps again.
@@ -185,10 +215,10 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
             LaunchedEffect(state.searchOpen) {
                 if (state.searchOpen) {
                     searchWasOpen = true
-                    searchFocus.requestFocusSafely()
+                    searchFocus.awaitFocus()
                 } else if (searchWasOpen) {
                     searchWasOpen = false
-                    focusCard(null)
+                    awaitFocusCard(null)
                 }
             }
             // First card at launch and after a category change (not while typing a query).
@@ -196,7 +226,7 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
                 if (state.phase == BrowseUiState.Phase.READY && !state.searchOpen) {
                     gridState.scrollToItem(0)
                     lastFocusedId = null
-                    focusCard(null)
+                    awaitFocusCard(null)
                 }
             }
         }
@@ -296,7 +326,13 @@ private fun CategoryTabs(selected: BrowseCategory, onSelect: (BrowseCategory) ->
 }
 
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onDone: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -307,6 +343,13 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: 
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
+            // While the text field has focus, gamepad B is consumed before it can fall back to
+            // Back, so map it here.
+            .onPreviewKeyEvent {
+                if (it.key != Key.ButtonB) return@onPreviewKeyEvent false
+                if (it.type == KeyEventType.KeyUp) onClose()
+                true
+            }
             .testTag("search-field"),
     )
 }
@@ -354,6 +397,18 @@ private fun categoryTabLabel(category: BrowseCategory): Int = when (category) {
     BrowseCategory.EMULATORS -> R.string.category_emulators
     BrowseCategory.APPS -> R.string.category_apps
     BrowseCategory.TOOLS -> R.string.category_tools
+}
+
+/** Frames to wait for a focus target to be attached (about half a second at 60 Hz). */
+private const val FOCUS_RETRY_FRAMES = 30
+
+/** Requests focus, retrying once per frame until the target is attached. */
+internal suspend fun FocusRequester.awaitFocus(): Boolean {
+    repeat(FOCUS_RETRY_FRAMES) {
+        if (requestFocusSafely()) return true
+        withFrameNanos { }
+    }
+    return false
 }
 
 /** Requests focus, returning false instead of throwing when the target isn't composed yet. */

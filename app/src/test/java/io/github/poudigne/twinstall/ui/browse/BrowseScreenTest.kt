@@ -109,6 +109,17 @@ class BrowseScreenTest {
 
     @Test
     @Config(qualifiers = "w834dp-h468dp-land")
+    fun gamepadBClosesSearchFromTheTextField() {
+        launch()
+        press("card-pokedaisy", Key.ButtonY)
+        compose.onNodeWithTag("search-field").performTextInput("3ds")
+        press("search-field", Key.ButtonB)
+        compose.onNodeWithTag("search-field").assertDoesNotExist()
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
     fun twoPaneDetailsFollowFocusAndABEnterAndLeave() {
         launch()
         compose.onNodeWithTag("details-pokedaisy").assertIsDisplayed()

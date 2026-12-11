@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -112,6 +113,9 @@ fun AppCard(app: CatalogApp, onFocused: () -> Unit, onClick: () -> Unit, modifie
                 focused = it.isFocused
                 if (it.isFocused) onFocused()
             }
+            // Recent Compose makes `clickable` unfocusable in touch mode, but the controller-first
+            // UI must show focus from launch, before any key is pressed.
+            .focusProperties { canFocus = true }
             .clickable(onClick = onClick)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
