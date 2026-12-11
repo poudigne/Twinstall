@@ -1,9 +1,12 @@
 package io.github.poudigne.twinstall
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import android.view.InputDevice
@@ -13,19 +16,26 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.poudigne.twinstall.apps.PrimaryAction
+import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.dualscreen.DetailsPresentation
 import io.github.poudigne.twinstall.dualscreen.SecondScreen
 import io.github.poudigne.twinstall.dualscreen.SecondScreenDetails
 import io.github.poudigne.twinstall.dualscreen.presentationDisplay
+import io.github.poudigne.twinstall.install.InstallNotifications
+import io.github.poudigne.twinstall.install.InstallPermissionDialog
+import io.github.poudigne.twinstall.install.InstallPermissionGate
 import io.github.poudigne.twinstall.ui.browse.BrowseActions
 import io.github.poudigne.twinstall.ui.browse.BrowseCategory
 import io.github.poudigne.twinstall.ui.browse.BrowseScreen
@@ -41,6 +51,20 @@ class MainActivity : ComponentActivity() {
     private var secondScreen by mutableStateOf<SecondScreen?>(null)
     private var presentation: DetailsPresentation? = null
 
+    /**
+     * Installs wait here for the "install unknown apps" permission. The waiting app is saved, since
+     * the system may restart Twinstall when the setting changes.
+     */
+    private val permissionGate = InstallPermissionGate(
+        canInstall = { packageManager.canRequestPackageInstalls() },
+        start = { appId -> catalogApp(appId)?.let(::startInstall) },
+    )
+    private var askedForNotifications = false
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Denied is fine: downloads still run, just without a notification.
+    }
+    private val installManager get() = (application as TwinstallApplication).installManager
+
     /** The right stick, which scrolls the shown details (see dispatchGenericMotionEvent). */
     private val rightStick = RightStickState()
 
@@ -53,10 +77,14 @@ class MainActivity : ComponentActivity() {
         override fun closeSearch() = viewModel.closeSearch()
         override fun select(appId: String) = viewModel.select(appId)
         override fun openUrl(url: String) = openInBrowser(url)
+        override fun runPrimaryAction(app: CatalogApp) = this@MainActivity.runPrimaryAction(app)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        permissionGate.restore(savedInstanceState?.getString(STATE_PENDING_INSTALL))
+        // Downloads queued before Twinstall was closed (or killed) continue.
+        installManager.resume()
         // The app theme is always dark, so the system bars must use light icons whatever
         // the system's light or dark setting is. The default "auto" style follows the system
         // setting, which gives dark icons on our dark background.
@@ -74,6 +102,29 @@ class MainActivity : ComponentActivity() {
                     secondScreen = secondScreen,
                     rightStick = rightStick,
                 )
+                val pendingApp = state.catalogState.catalog?.apps?.firstOrNull { it.id == permissionGate.pendingAppId }
+                if (permissionGate.dialogShown && pendingApp != null) {
+                    InstallPermissionDialog(
+                        appName = pendingApp.name,
+                        onOpenSettings = ::openInstallPermissionSetting,
+                        onDismiss = permissionGate::dismiss,
+                    )
+                }
+            }
+        }
+        // Android's install prompts, one at a time, whenever Twinstall is in front.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                installManager.confirmations.collect { pending ->
+                    val next = pending.firstOrNull() ?: return@collect
+                    installManager.confirmationShown(next)
+                    InstallNotifications(this@MainActivity).cancelConfirmation(next.appId)
+                    try {
+                        startActivity(next.intent)
+                    } catch (e: ActivityNotFoundException) {
+                        Log.w(TAG, "No installer UI for ${next.appId}", e)
+                    }
+                }
             }
         }
         // Follow the second display only while started: the presentation must not outlive the
@@ -95,6 +146,19 @@ class MainActivity : ComponentActivity() {
             rightStick.vertical = event.getAxisValue(MotionEvent.AXIS_RZ)
         }
         return super.dispatchGenericMotionEvent(event)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Apps may have been installed, updated or removed while we were away.
+        viewModel.refreshInstalled()
+        // Back from the "install unknown apps" setting: continue the install if it was allowed.
+        permissionGate.onResume()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PENDING_INSTALL, permissionGate.pendingAppId)
     }
 
     override fun onStop() {
@@ -119,7 +183,7 @@ class MainActivity : ComponentActivity() {
         val shown = DetailsPresentation(this, display) {
             TwinstallTheme {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
-                SecondScreenDetails(state, screen, onOpenUrl = ::openInBrowser)
+                SecondScreenDetails(state, screen, onOpenUrl = ::openInBrowser, onPrimaryAction = ::runPrimaryAction)
             }
         }
         // The system dismisses a presentation whose display goes away: fall back to one screen.
@@ -144,6 +208,53 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "Twinstall"
+        const val STATE_PENDING_INSTALL = "pendingInstall"
+    }
+
+    /** A, or the details' action button (app-install spec). */
+    private fun runPrimaryAction(app: CatalogApp) {
+        when (viewModel.uiState.value.actionFor(app)) {
+            PrimaryAction.OPEN -> openApp(app)
+            PrimaryAction.INSTALL, PrimaryAction.UPDATE -> requestInstall(app)
+            PrimaryAction.CANCEL -> viewModel.cancel(app)
+            PrimaryAction.BUSY, PrimaryAction.UNAVAILABLE -> Unit
+        }
+    }
+
+    /** Installs need "install unknown apps": explain and open the setting first if it's missing. */
+    private fun requestInstall(app: CatalogApp) = permissionGate.request(app.id)
+
+    private fun catalogApp(appId: String): CatalogApp? =
+        viewModel.uiState.value.catalogState.catalog?.apps?.firstOrNull { it.id == appId }
+
+    private fun startInstall(app: CatalogApp) {
+        // Android 13+: ask once for notifications, so downloads show progress outside the app.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !askedForNotifications &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            askedForNotifications = true
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        viewModel.install(app)
+    }
+
+    private fun openInstallPermissionSetting() {
+        permissionGate.openingSetting()
+        try {
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:$packageName".toUri()))
+        } catch (e: ActivityNotFoundException) {
+            permissionGate.dismiss()
+            Toast.makeText(this, R.string.install_permission_title, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun openApp(app: CatalogApp) {
+        val launch = packageManager.getLaunchIntentForPackage(app.packageName)
+        if (launch == null) {
+            Toast.makeText(this, getString(R.string.open_failed, app.name), Toast.LENGTH_LONG).show()
+            return
+        }
+        startActivity(launch)
     }
 
     private fun openInBrowser(url: String) {

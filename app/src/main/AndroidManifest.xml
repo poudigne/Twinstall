@@ -1,10 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 10 refuses to add a Presentation window to some secondary displays (e.g. overlay
          displays) without it. Install-time permission: no prompt. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The installed version of each catalog app (app-install spec). The catalog changes at
+         runtime, so a static <queries> list can't name the packages. Twinstall is sideloaded,
+         not on the Play Store, so the Play policy for this permission doesn't apply. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Installing and updating catalog apps (app-install spec). The user allows Twinstall in
+         the "install unknown apps" setting; Twinstall asks before the first install. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: updates of apps Twinstall installed may skip the confirmation. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Downloads continue in the background with a progress notification. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".TwinstallApplication"
@@ -21,6 +37,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- PackageInstaller session results; only the system's installer sends them. -->
+        <receiver
+            android:name=".install.InstallResultReceiver"
+            android:exported="false" />
+
+        <!-- WorkManager runs the download worker in the foreground as a data sync. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
     </application>
 
 </manifest>

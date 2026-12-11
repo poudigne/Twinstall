@@ -55,4 +55,45 @@
     <string name="details_source_website">Website · %1$s</string>
     <string name="details_open_homepage">Open homepage</string>
     <string name="details_no_browser">No browser available to open %1$s</string>
+
+    <!-- Latest release (release-resolution spec) -->
+    <string name="release_checking">Checking the latest version…</string>
+    <string name="release_latest">Latest: %1$s</string>
+    <string name="release_error_offline">No internet connection. Connect to check the latest version.</string>
+    <string name="release_error_unreachable">Couldn’t reach %1$s. Try again later.</string>
+    <string name="release_error_rate_limited">GitHub limits how often Twinstall can check. Try again in a few minutes.</string>
+    <string name="release_error_rate_limited_until">GitHub limits how often Twinstall can check. Try again after %1$s.</string>
+    <string name="release_error_no_apk">No installable APK was found in this app’s releases.</string>
+    <string name="release_error_page_changed">The download page changed and no longer links to an APK. The catalog entry needs an update.</string>
+
+    <!-- Primary action (app-install spec) -->
+    <string name="action_install">Install</string>
+    <string name="action_update">Update</string>
+    <string name="action_open">Open</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_installing">Installing…</string>
+    <string name="download_queued">Queued</string>
+    <string name="download_running">Downloading…</string>
+    <string name="download_percent">%1$d %%</string>
+    <string name="install_failed_conflict">The installed copy comes from a different source. Uninstall it first, then Twinstall can install this one.</string>
+    <string name="install_failed_incompatible">This app isn’t compatible with this device.</string>
+    <string name="install_failed_storage">Not enough storage to install this app.</string>
+    <string name="install_failed_download">The download failed or was interrupted. Try again.</string>
+    <string name="install_failed_verification">The download isn’t the expected app, or it was damaged. It wasn’t installed.</string>
+    <string name="install_failed_aborted">Install cancelled.</string>
+    <string name="install_failed_other">The install failed.</string>
+    <string name="open_failed">%1$s can’t be opened from here.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_downloads">Downloads</string>
+    <string name="notification_channel_installs">Ready to install</string>
+    <string name="notification_downloading">Downloading %1$s %2$s</string>
+    <string name="notification_tap_to_install">Tap to install %1$s</string>
+
+    <!-- "Install unknown apps" permission (app-install spec) -->
+    <string name="install_permission_title">Allow Twinstall to install apps</string>
+    <string name="install_permission_text">To install %1$s, Android needs your permission for Twinstall to install apps. The next screen opens that setting: turn on “Allow from this source”, then press Back to return. The install continues.</string>
+    <string name="install_permission_open">Open setting</string>
+    <string name="install_permission_cancel">Cancel</string>
+    <string name="badge_installed">Installed</string>
 </resources>

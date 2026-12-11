@@ -24,6 +24,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.poudigne.twinstall.R
+import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.ui.browse.AppDetailsPane
 import io.github.poudigne.twinstall.ui.browse.BrowseUiState
 
@@ -32,7 +33,13 @@ import io.github.poudigne.twinstall.ui.browse.BrowseUiState
  * controls footer, or a message matching the top screen's state.
  */
 @Composable
-fun SecondScreenDetails(state: BrowseUiState, secondScreen: SecondScreen, onOpenUrl: (String) -> Unit, modifier: Modifier = Modifier) {
+fun SecondScreenDetails(
+    state: BrowseUiState,
+    secondScreen: SecondScreen,
+    onOpenUrl: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onPrimaryAction: (CatalogApp) -> Unit = {},
+) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(
             Modifier
@@ -51,6 +58,10 @@ fun SecondScreenDetails(state: BrowseUiState, secondScreen: SecondScreen, onOpen
                     app = app,
                     onOpenUrl = onOpenUrl,
                     controller = secondScreen.details,
+                    release = state.releases[app.id],
+                    action = state.actionFor(app),
+                    download = state.downloads[app.id],
+                    onAction = { onPrimaryAction(app) },
                     screenshotHeight = 220.dp,
                     modifier = Modifier.fillMaxSize(),
                 )

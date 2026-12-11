@@ -1,0 +1,44 @@
+[
+ {
+  "tag_name": "android-0.1.5-beta14",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-11-27T16:29:26Z",
+  "assets": [
+   {
+    "name": "khdays-358-android-0.1.5-beta14.apk",
+    "size": 43648852,
+    "browser_download_url": "https://github.com/sonofskywalker3/khdays-358-android/releases/download/android-0.1.5-beta14/khdays-358-android-0.1.5-beta14.apk",
+    "digest": "sha256:e1fb46df0bc1224f4b67c03238d8d72f3b86b8fb84a345310c397bfc0adda002"
+   }
+  ]
+ },
+ {
+  "tag_name": "android-0.1.5-beta13",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-11-24T17:14:02Z",
+  "assets": [
+   {
+    "name": "khdays-358-android-0.1.5-beta13.apk",
+    "size": 44076144,
+    "browser_download_url": "https://github.com/sonofskywalker3/khdays-358-android/releases/download/android-0.1.5-beta13/khdays-358-android-0.1.5-beta13.apk",
+    "digest": "sha256:609d6d8503ebe0433b6a70afffc45a39fdb9c295dac3ac6945779fc3af28ff57"
+   }
+  ]
+ },
+ {
+  "tag_name": "android-0.1.5-beta12",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-11-22T15:24:26Z",
+  "assets": [
+   {
+    "name": "khdays-358-android-0.1.5-beta12.apk",
+    "size": 44073784,
+    "browser_download_url": "https://github.com/sonofskywalker3/khdays-358-android/releases/download/android-0.1.5-beta12/khdays-358-android-0.1.5-beta12.apk",
+    "digest": "sha256:47f97d2f8e9f0547479b5899ac5db4cd26ec0cf4c2ace35af2a917707b9f2dab"
+   }
+  ]
+ }
+]

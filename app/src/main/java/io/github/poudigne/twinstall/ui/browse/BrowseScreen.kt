@@ -82,12 +82,16 @@ interface BrowseActions {
     fun closeSearch()
     fun select(appId: String)
     fun openUrl(url: String)
+
+    /** Runs [app]'s primary action: install, update, open or cancel (app-install spec). */
+    fun runPrimaryAction(app: CatalogApp)
 }
 
 /**
  * The catalog browser (catalog-browsing spec). Grid controls: D-pad moves, L1/R1 switch category,
- * Y opens search, B (Back) closes search or the details page and otherwise exits, and A opens the
- * details page on narrow screens (on wide layouts it is reserved for installing).
+ * Y opens search, B (Back) closes search or the details page and otherwise exits. A runs the
+ * focused app's primary action (install, update, open, cancel) on wide layouts and on the details
+ * page; on a narrow grid it opens the details page. Tapping a card only selects it.
  *
  * Details controls, modeless and the same in every layout (dual-screen spec): the right stick
  * scrolls the details, L2/R2 page screenshots and X opens the homepage, without moving grid focus.
@@ -111,6 +115,7 @@ fun BrowseScreen(
 
     var lastFocusedId by rememberSaveable { mutableStateOf<String?>(null) }
     var detailsOpen by rememberSaveable { mutableStateOf(false) } // one-pane details page
+    var gridFocused by remember { mutableStateOf(false) }
 
     // Where the shown details keep their scroll and screenshot position: the second display's, or
     // this screen's (side pane or page). The details controls act on it.
@@ -119,6 +124,8 @@ fun BrowseScreen(
 
     val scope = rememberCoroutineScope()
     val currentState by rememberUpdatedState(state)
+    // The layout's width, for the key handler that sits outside BoxWithConstraints' scope.
+    val maxWidthState = remember { mutableStateOf(0.dp) }
 
     /**
      * Focuses card [id] (or the first visible card). Lazy grid items are only attached after
@@ -179,7 +186,16 @@ fun BrowseScreen(
                 .fillMaxSize()
                 .safeDrawingPadding()
                 .onPreviewKeyEvent { event ->
+                    val pageShown = detailsOpen && secondScreen == null && maxWidthState.value < TwoPaneMinWidth
                     val action: (() -> Unit) = when (event.key) {
+                        // A: the primary action of the app on a card (wide layouts) or on the page.
+                        // On a narrow grid, A reaches the card and opens the page.
+                        Key.ButtonA -> {
+                            val wideGrid = gridFocused && (secondScreen != null || maxWidthState.value >= TwoPaneMinWidth)
+                            if (!wideGrid && !pageShown) return@onPreviewKeyEvent false
+                            val app = currentState.selectedApp ?: return@onPreviewKeyEvent true
+                            ({ actions.runPrimaryAction(app) })
+                        }
                         Key.ButtonL1 -> actions::previousCategory
                         Key.ButtonR1 -> actions::nextCategory
                         Key.ButtonY -> actions::openSearch
@@ -196,6 +212,7 @@ fun BrowseScreen(
                     true
                 },
         ) {
+            maxWidthState.value = maxWidth
             val dualScreen = secondScreen != null
             val wide = maxWidth >= TwoPaneMinWidth
             val twoPane = wide && !dualScreen
@@ -229,6 +246,10 @@ fun BrowseScreen(
                             onOpenUrl = actions::openUrl,
                             controller = localDetails,
                             modifier = Modifier.fillMaxSize(),
+                            release = state.releases[selected.id],
+                            action = state.actionFor(selected),
+                            download = state.downloads[selected.id],
+                            onAction = { actions.runPrimaryAction(selected) },
                             pageMode = true,
                             firstFocus = detailsFocus,
                         )
@@ -245,16 +266,29 @@ fun BrowseScreen(
                                     actions.select(id)
                                     lastFocusedId = id
                                     // Narrow screens open the details page. On wide layouts the
-                                    // details are already shown, and A is reserved for installing.
+                                    // details are already shown; A was handled above as the
+                                    // primary action, so this is a tap, which only selects.
                                     if (!twoPane && !dualScreen) detailsOpen = true
                                 },
-                                modifier = Modifier.weight(if (twoPane) 0.58f else 1f).fillMaxHeight(),
+                                modifier = Modifier
+                                    .weight(if (twoPane) 0.58f else 1f)
+                                    .fillMaxHeight()
+                                    .onFocusChanged { gridFocused = it.hasFocus },
                             )
                             if (twoPane) {
                                 VerticalDivider()
                                 Box(Modifier.weight(0.42f).fillMaxHeight()) {
                                     if (selected != null) {
-                                        AppDetailsPane(selected, actions::openUrl, localDetails, Modifier.fillMaxSize())
+                                        AppDetailsPane(
+                                            selected,
+                                            actions::openUrl,
+                                            localDetails,
+                                            Modifier.fillMaxSize(),
+                                            release = state.releases[selected.id],
+                                            action = state.actionFor(selected),
+                                            download = state.downloads[selected.id],
+                                            onAction = { actions.runPrimaryAction(selected) },
+                                        )
                                     }
                                 }
                             }
@@ -340,6 +374,8 @@ private fun AppGrid(
                 onFocused = { onCardFocused(app.id) },
                 onClick = { onCardClick(app.id) },
                 modifier = Modifier.focusRequester(cardRequester(app.id)),
+                download = state.downloads[app.id],
+                installed = app.packageName in state.installed,
             )
         }
     }
@@ -347,6 +383,7 @@ private fun AppGrid(
 
 @Composable
 private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle: Boolean, showDetailsButton: Boolean, pageOpen: Boolean) {
+    val selected = state.selectedApp
     val status = catalogStatusText(catalogStatusLine(state.catalogState))
     Row(
         Modifier
@@ -372,8 +409,14 @@ private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle
         buildList {
             add(LegendItem(listOf("L1", "R1"), stringResource(R.string.legend_category)))
             add(LegendItem(listOf("Y"), stringResource(R.string.legend_search)))
-            // On the details page, A and B belong to the page (its footer shows "B Back").
-            if (showDetailsButton && !pageOpen) add(LegendItem(listOf("A"), stringResource(R.string.legend_details)))
+            // A: the selected app's primary action, except on a narrow grid where it opens the page.
+            if (showDetailsButton && !pageOpen) {
+                add(LegendItem(listOf("A"), stringResource(R.string.legend_details)))
+            } else if (selected != null) {
+                val action = state.actionFor(selected)
+                add(LegendItem(listOf("A"), stringResource(actionLabel(action)), enabled = action.runnable))
+            }
+            // On the details page, B belongs to the page (its footer shows "B Back").
             if (!pageOpen) add(LegendItem(listOf("B"), stringResource(R.string.legend_exit)))
         },
         Modifier.padding(horizontal = 20.dp, vertical = 4.dp).testTag("controls-legend"),

@@ -77,7 +77,7 @@ No modes. Grid controls move focus; details controls act on the shown details (b
 | Right stick (AXIS_RZ) | | Scroll, speed ∝ tilt² past a 0.2 dead zone | |
 | L2 / R2 | | Previous / next screenshot | |
 | X | | Open the homepage (always consumed: an unhandled X becomes Delete) | same |
-| A | Narrow: open the details page. Wide/Duo: reserved for **Install** (Milestone 5) | | n/a |
+| A | Wide/Duo: the focused app's primary action (Install, Update, Open, Cancel). Narrow: open the details page; A on the page runs the action | | n/a |
 | B | Exit the app | Narrow page: back to the same card | Clear and close |
 | L1 / R1 | Previous / next category (wraps) | same | same |
 | Y | Open search | same | n/a |
@@ -88,9 +88,10 @@ Focus is always visible (3 dp border); cards are focusable even in touch mode. L
 | Package | Responsibility |
 |---|---|
 | `catalog/` | Fetch and cache the feed (OkHttp + ETag, kotlinx.serialization). Keep the last good copy for offline use, with a copy bundled in the APK for the first launch. |
-| `github/` | GitHub Releases API client. Picks the asset with `assetPattern`. Handles rate limits: 60 req/h unauthenticated, ETag conditional requests, optional personal token in Settings. |
-| `install/` | Download to cache with progress, then install through a `PackageInstaller` session. Needs `REQUEST_INSTALL_PACKAGES` and handles the "install unknown apps" permission flow. |
-| `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). |
+| `release/` | Latest release of an app from its source: `GitHubResolver` (releases API, `assetPattern`, prereleases, size, SHA-256 digest, ETag body cache, rate-limit errors) and `HtmlResolver` (first `apkPattern` link, `versionPattern`), the same rules as `catalog/tools/check_sources.py`. `ReleaseRepository` resolves on demand and caches results for 30 minutes. A personal token in Settings comes in Milestone 7. |
+| `apps/` | Installed versions of catalog packages (`PackageManager`, `QUERY_ALL_PACKAGES`) and the primary action (Install, Update, Open, Cancel) from installed version, latest release and install job. |
+| `install/` | `InstallManager`: a persisted download queue, per-app states, and install results. `DownloadWorker` (WorkManager, foreground `dataSync`) drains the queue one APK at a time; `ApkDownloader` verifies size and SHA-256; `PackageInstallerApkInstaller` checks the package name and commits a `PackageInstaller` session; `InstallResultReceiver` maps the outcome. `InstallPermissionGate` handles the "install unknown apps" permission. |
+| `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). Uninstall requests (Milestone 6). |
 | `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
 | `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map the details buttons (X, L2, R2). On one display, the browser uses its list-detail layouts. |
 | `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |
@@ -107,8 +108,8 @@ Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-ch
 | 2 | `catalog-feed` | schema.json + catalog.json seeded with real entries (PokeDaisy, …); CI schema validation; app fetches and caches the feed | ✅ Done ([PR #3](https://github.com/poudigne/Twinstall/pull/3), archived 2026-12-11) |
 | 3 | `catalog-browsing-ui` | Grid, categories, search, details incl. setup instructions; full controller navigation | ✅ Done ([PR #4](https://github.com/poudigne/Twinstall/pull/4), archived 2026-12-11) |
 | 4 | `dual-screen-details` | On-device spike, then list on top + details/screenshots on bottom; single-screen fallback. Move the self-contained `AppDetailsPane` from Milestone 3 to the bottom display | ✅ Done ([PR #5](https://github.com/poudigne/Twinstall/pull/5), archived 2026-12-11) |
-| 5 | `release-resolution-and-install` | GitHub release lookup, asset matching, download with progress, PackageInstaller install | ☐ |
-| 6 | `installed-tracking-and-updates` | Room tracking, version compare, "Update available" badges, Installed tab | ☐ |
+| 5 | `release-resolution-and-install` | GitHub release lookup, asset matching, download with progress, PackageInstaller install | ✅ Done ([PR #6](https://github.com/poudigne/Twinstall/pull/6), archived 2026-12-11) |
+| 6 | `installed-tracking-and-updates` | Room tracking, version compare (installed `versionName` and release tags differ per app, e.g. Azahar `2127.1-vanilla` vs tag `2127.1`: expect per-app quirks, possibly a catalog field to map them), "Update available" badges, Installed tab; uninstall from Twinstall (Android's confirmation, `REQUEST_DELETE_PACKAGES`), also offered when an update fails because the installed copy has a different signature | ☐ |
 | 7 | `background-update-notifications` | WorkManager periodic check + notifications; settings for interval and token | ☐ |
 | 8 | `release-v1` | App signing; Twinstall publishes its own APK on GitHub Releases and updates itself through its own catalog entry | ☐ |
 

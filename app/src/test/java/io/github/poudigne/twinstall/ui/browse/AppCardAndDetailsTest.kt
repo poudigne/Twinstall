@@ -10,6 +10,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -79,7 +81,8 @@ class AppCardAndDetailsTest {
         compose.onNodeWithText("PokeDaisy").assertIsDisplayed()
         compose.onNodeWithText("Game · Built for two screens").assertIsDisplayed()
         compose.onNodeWithText("Description of PokeDaisy").assertIsDisplayed()
-        compose.onNodeWithText("Setup").assertIsDisplayed()
+        compose.onNodeWithText("Checking the latest version…", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Setup").performScrollTo().assertIsDisplayed()
         // Markdown is rendered: the ** markers are gone.
         // The renderer parses Markdown off the main thread, which Compose's idling doesn't track.
         compose.waitUntil(timeoutMillis = 5_000) {
@@ -101,5 +104,59 @@ class AppCardAndDetailsTest {
             sourceLabel(AppSource.Html("https://www.pokedaisy.com/releases/latest", "a", "(a)")),
         )
         assertEquals(SourceLabel(SourceLabel.Kind.WEBSITE, "dl.example.org"), sourceLabel(AppSource.Html("https://dl.example.org/x", "a", "(a)")))
+    }
+
+    @Test
+    fun cardShowsQueuedThenPercentageInPlaceOfTheBadge() {
+        var download by androidx.compose.runtime.mutableStateOf<io.github.poudigne.twinstall.install.DownloadState?>(
+            io.github.poudigne.twinstall.install.DownloadState.Queued,
+        )
+        compose.setContent { TwinstallTheme { AppCard(melonds, onFocused = {}, onClick = {}, download = download) } }
+        compose.onNodeWithText("Queued", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Opt. 2 screens", useUnmergedTree = true).assertDoesNotExist()
+
+        compose.runOnIdle { download = io.github.poudigne.twinstall.install.DownloadState.Downloading(42) }
+        compose.onNodeWithText("42 %", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("card-progress-melonds", useUnmergedTree = true).assertExists()
+
+        compose.runOnIdle { download = null }
+        compose.onNodeWithText("Opt. 2 screens", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun detailsShowProgressAndCancel() {
+        compose.setContent {
+            TwinstallTheme {
+                AppDetailsPane(
+                    melonds, onOpenUrl = {}, controller = DetailsController(),
+                    action = io.github.poudigne.twinstall.apps.PrimaryAction.CANCEL,
+                    download = io.github.poudigne.twinstall.install.DownloadState.Downloading(42),
+                )
+            }
+        }
+        compose.onNodeWithText("Cancel", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("42 %", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("progress-melonds", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun installedCardsShowTheMarkAndKeepTheirHeight() {
+        // The placement is still undecided (task 2.3); check the one in use.
+        run {
+            compose.setContent {
+                TwinstallTheme {
+                    Row {
+                        AppCard(melonds, onFocused = {}, onClick = {}, installed = true, modifier = Modifier.width(150.dp))
+                        AppCard(pokedaisy, onFocused = {}, onClick = {}, installed = false, modifier = Modifier.width(150.dp))
+                    }
+                }
+            }
+            compose.onNodeWithTag("installed-melonds", useUnmergedTree = true).assertExists()
+            compose.onNodeWithTag("installed-pokedaisy", useUnmergedTree = true).assertDoesNotExist()
+            assertEquals(
+                compose.onNodeWithTag("card-melonds").getUnclippedBoundsInRoot().height,
+                compose.onNodeWithTag("card-pokedaisy").getUnclippedBoundsInRoot().height,
+            )
+        }
     }
 }
