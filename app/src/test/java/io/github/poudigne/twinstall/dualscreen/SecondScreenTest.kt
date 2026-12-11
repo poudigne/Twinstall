@@ -58,6 +58,7 @@ class SecondScreenTest {
     private val rightStick = RightStickState()
     private val useSecondScreen = mutableStateOf(true)
     private val opened = mutableListOf<String>()
+    private val primaryActions = mutableListOf<String>()
 
     private fun launch() {
         val vm = BrowseViewModel(catalogState) {}
@@ -71,6 +72,9 @@ class SecondScreenTest {
             override fun select(appId: String) = vm.select(appId)
             override fun openUrl(url: String) {
                 opened += url
+            }
+            override fun runPrimaryAction(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
+                primaryActions += app.id
             }
         }
         compose.setContent {
@@ -155,11 +159,12 @@ class SecondScreenTest {
     }
 
     @Test
-    fun aDoesNothingOnTheDuoAndBExitsDirectly() {
+    fun aRunsThePrimaryActionOnTheDuoAndBExitsDirectly() {
         launch()
         press("card-pokedaisy", Key.ButtonA)
         compose.waitForIdle()
         compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+        assertEquals(listOf("pokedaisy"), primaryActions)
         assertTrue(opened.isEmpty())
         back()
         assertTrue(compose.activity.isFinishing)

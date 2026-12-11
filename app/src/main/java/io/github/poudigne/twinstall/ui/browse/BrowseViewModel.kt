@@ -73,6 +73,8 @@ class BrowseViewModel(
     resolveDelayMs: Long = 300,
     private val installedApps: InstalledApps? = null,
     downloads: StateFlow<Map<String, DownloadState>>? = null,
+    private val installRequests: ((CatalogApp) -> Unit)? = null,
+    private val cancelRequests: ((CatalogApp) -> Unit)? = null,
     refresh: suspend () -> Unit,
 ) : ViewModel() {
     private val category = MutableStateFlow(BrowseCategory.ALL)
@@ -135,6 +137,16 @@ class BrowseViewModel(
     }
 
     fun select(appId: String) = selectedId.update { appId }
+
+    /** Queues [app]'s latest release for download and install (app-install spec). */
+    fun install(app: CatalogApp) {
+        installRequests?.invoke(app)
+    }
+
+    /** Cancels [app]'s queued or running download. */
+    fun cancel(app: CatalogApp) {
+        cancelRequests?.invoke(app)
+    }
 
     /** Re-reads installed versions, e.g. when Twinstall returns to the foreground. */
     fun refreshInstalled() {

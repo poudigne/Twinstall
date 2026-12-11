@@ -9,6 +9,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -37,10 +42,18 @@ class BrowseScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val opened = mutableListOf<String>()
+    private val primaryActions = mutableListOf<String>()
     private val catalogState = MutableStateFlow(CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE))
 
+    private var installed = emptyMap<String, io.github.poudigne.twinstall.apps.InstalledApp>()
+
     private fun launch() {
-        val vm = BrowseViewModel(catalogState) {}
+        // Every app resolves to v1.0 at once; installed versions come from [installed].
+        val releases = io.github.poudigne.twinstall.release.ReleaseRepository({
+            io.github.poudigne.twinstall.release.ResolveResult.Success(io.github.poudigne.twinstall.release.Resolution("v1.0", "u"))
+        })
+        val vm = BrowseViewModel(catalogState, releases, resolveDelayMs = 0) {}
+        val installedFlow = MutableStateFlow(installed)
         val actions = object : BrowseActions {
             override fun selectCategory(category: BrowseCategory) = vm.selectCategory(category)
             override fun nextCategory() = vm.nextCategory()
@@ -52,11 +65,15 @@ class BrowseScreenTest {
             override fun openUrl(url: String) {
                 opened += url
             }
+            override fun runPrimaryAction(app: io.github.poudigne.twinstall.catalog.CatalogApp) {
+                primaryActions += app.id
+            }
         }
         compose.setContent {
             TwinstallTheme {
                 val state by vm.uiState.collectAsState()
-                BrowseScreen(state, "0.1.0", actions)
+                val installedNow by installedFlow.collectAsState()
+                BrowseScreen(state.copy(installed = installedNow), "0.1.0", actions)
             }
         }
         compose.waitForIdle()
@@ -133,10 +150,11 @@ class BrowseScreenTest {
         compose.onNodeWithTag("details-melonds").assertIsDisplayed()
         press("card-melonds", Key.DirectionLeft)
 
-        // A doesn't move focus into the pane (reserved for installing).
+        // A runs the app's primary action and doesn't move focus into the pane.
         press("card-pokedaisy", Key.ButtonA)
         compose.waitForIdle()
         compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+        assertEquals(listOf("pokedaisy"), primaryActions)
 
         // R2 pages the side pane's screenshots and X opens the homepage; focus stays on the card.
         press("card-pokedaisy", Key.ButtonR2)
@@ -158,9 +176,41 @@ class BrowseScreenTest {
         compose.onNodeWithTag("grid").assertDoesNotExist()
         press("details-melonds", Key.ButtonX)
         compose.runOnIdle { assertEquals(listOf("https://example.com/melonds"), opened) }
+        // A on the page is the primary action (A on the narrow grid only opened the page).
+        assertEquals(emptyList<String>(), primaryActions)
+        press("details-melonds", Key.ButtonA)
+        compose.runOnIdle { assertEquals(listOf("melonds"), primaryActions) }
 
         back()
         compose.onNodeWithTag("card-melonds").assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun legendShowsTheFocusedAppsPrimaryAction() {
+        installed = mapOf("com.example.melonds" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.melonds", "1.0", 1))
+        launch()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Install", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("legend-A", useUnmergedTree = true).assertExists()
+        compose.onNode(hasTestTag("legend-A") and hasAnyDescendant(hasText("Install")), useUnmergedTree = true).assertExists()
+
+        press("card-pokedaisy", Key.DirectionRight) // melonDS 1.0 is installed and the latest is v1.0
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag("legend-A") and hasAnyDescendant(hasText("Open")), useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("action-melonds", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
+    fun tappingACardOnlySelectsIt() {
+        launch()
+        compose.onNodeWithTag("card-melonds").performClick()
+        compose.onNodeWithTag("details-melonds").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(emptyList<String>(), primaryActions) }
     }
 
     @Test

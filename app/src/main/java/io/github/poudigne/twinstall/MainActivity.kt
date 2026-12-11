@@ -22,6 +22,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.poudigne.twinstall.apps.PrimaryAction
+import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.dualscreen.DetailsPresentation
 import io.github.poudigne.twinstall.dualscreen.SecondScreen
 import io.github.poudigne.twinstall.dualscreen.SecondScreenDetails
@@ -53,6 +55,7 @@ class MainActivity : ComponentActivity() {
         override fun closeSearch() = viewModel.closeSearch()
         override fun select(appId: String) = viewModel.select(appId)
         override fun openUrl(url: String) = openInBrowser(url)
+        override fun runPrimaryAction(app: CatalogApp) = this@MainActivity.runPrimaryAction(app)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -125,7 +128,7 @@ class MainActivity : ComponentActivity() {
         val shown = DetailsPresentation(this, display) {
             TwinstallTheme {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
-                SecondScreenDetails(state, screen, onOpenUrl = ::openInBrowser)
+                SecondScreenDetails(state, screen, onOpenUrl = ::openInBrowser, onPrimaryAction = ::runPrimaryAction)
             }
         }
         // The system dismisses a presentation whose display goes away: fall back to one screen.
@@ -150,6 +153,25 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "Twinstall"
+    }
+
+    /** A, or the details' action button (app-install spec). */
+    private fun runPrimaryAction(app: CatalogApp) {
+        when (viewModel.uiState.value.actionFor(app)) {
+            PrimaryAction.OPEN -> openApp(app)
+            PrimaryAction.INSTALL, PrimaryAction.UPDATE -> viewModel.install(app)
+            PrimaryAction.CANCEL -> viewModel.cancel(app)
+            PrimaryAction.BUSY, PrimaryAction.UNAVAILABLE -> Unit
+        }
+    }
+
+    private fun openApp(app: CatalogApp) {
+        val launch = packageManager.getLaunchIntentForPackage(app.packageName)
+        if (launch == null) {
+            Toast.makeText(this, getString(R.string.open_failed, app.name), Toast.LENGTH_LONG).show()
+            return
+        }
+        startActivity(launch)
     }
 
     private fun openInBrowser(url: String) {

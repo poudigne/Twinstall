@@ -65,4 +65,22 @@
     <string name="release_error_rate_limited_until">GitHub limits how often Twinstall can check. Try again after %1$s.</string>
     <string name="release_error_no_apk">No installable APK was found in this app’s releases.</string>
     <string name="release_error_page_changed">The download page changed and no longer links to an APK. The catalog entry needs an update.</string>
+
+    <!-- Primary action (app-install spec) -->
+    <string name="action_install">Install</string>
+    <string name="action_update">Update</string>
+    <string name="action_open">Open</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_installing">Installing…</string>
+    <string name="download_queued">Queued</string>
+    <string name="download_running">Downloading…</string>
+    <string name="download_percent">%1$d %%</string>
+    <string name="install_failed_conflict">The installed copy comes from a different source. Uninstall it first, then Twinstall can install this one.</string>
+    <string name="install_failed_incompatible">This app isn’t compatible with this device.</string>
+    <string name="install_failed_storage">Not enough storage to install this app.</string>
+    <string name="install_failed_download">The download failed or was interrupted. Try again.</string>
+    <string name="install_failed_verification">The download isn’t the expected app, or it was damaged. It wasn’t installed.</string>
+    <string name="install_failed_aborted">Install cancelled.</string>
+    <string name="install_failed_other">The install failed.</string>
+    <string name="open_failed">%1$s can’t be opened from here.</string>
 </resources>

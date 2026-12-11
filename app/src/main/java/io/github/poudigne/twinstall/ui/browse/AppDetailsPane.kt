@@ -1,6 +1,5 @@
 package io.github.poudigne.twinstall.ui.browse
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,17 +29,14 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.m3.Markdown
 import io.github.poudigne.twinstall.R
+import io.github.poudigne.twinstall.apps.PrimaryAction
+import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.catalog.AppSource
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.catalog.Category
@@ -79,6 +75,9 @@ fun AppDetailsPane(
     controller: DetailsController,
     modifier: Modifier = Modifier,
     release: ReleaseInfo? = null,
+    action: PrimaryAction? = null,
+    download: DownloadState? = null,
+    onAction: () -> Unit = {},
     pageMode: Boolean = false,
     firstFocus: FocusRequester = remember { FocusRequester() },
     screenshotHeight: Dp = 160.dp,
@@ -106,6 +105,10 @@ fun AppDetailsPane(
                         )
                         ReleaseRow(app, release, Modifier.padding(top = 4.dp))
                     }
+                }
+                if (action != null) {
+                    Spacer(Modifier.height(10.dp))
+                    ActionRow(app.id, action, download, onAction)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(app.description, style = MaterialTheme.typography.bodyLarge)
@@ -148,21 +151,12 @@ fun AppDetailsPane(
                 )
             }
 
-            var buttonFocused by remember { mutableStateOf(false) }
-            Button(
+            // For touch: the controller opens the homepage with X, and A is the primary action.
+            OutlinedButton(
                 onClick = { onOpenUrl(app.homepage) },
-                // Material buttons barely change when focused: add the app's focus border.
-                border = if (buttonFocused) BorderStroke(3.dp, MaterialTheme.colorScheme.secondary) else null,
                 modifier = Modifier
                     .testTag("homepage-${app.id}")
-                    .onFocusChanged { buttonFocused = it.isFocused }
-                    // Focusable only on the full-screen page; elsewhere X opens the homepage.
-                    .focusProperties { canFocus = pageMode }
-                    .onPreviewKeyEvent {
-                        if (it.key != Key.ButtonA) return@onPreviewKeyEvent false
-                        if (it.type == KeyEventType.KeyUp) onOpenUrl(app.homepage)
-                        true
-                    },
+                    .focusProperties { canFocus = false },
             ) {
                 Text(stringResource(R.string.details_open_homepage))
             }
