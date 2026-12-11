@@ -54,13 +54,18 @@ python catalog/tools/check_sources.py --only <id>            # resolves the live
 
 | Button | Action |
 |---|---|
-| D-pad | Move through the grid, or scroll the details |
-| A | Open the focused app's details |
-| B | Leave the details or search; on the grid, exit |
+| D-pad | Move through the grid (the details follow the focused app) |
 | L1 / R1 | Previous / next category |
 | Y | Search |
+| Right stick | Scroll the details (faster with more tilt) |
+| L2 / R2 | Previous / next screenshot |
+| X | Open the app's homepage |
+| A | On a phone: open the details page. Elsewhere, reserved for installing (coming soon) |
+| B | Close search or the details page; on the grid, exit |
 
-**On the Retroid Pocket Duo** the grid uses the top screen and the focused app's details (with screenshots) show on the bottom screen. A turns on *details mode*, which controls the bottom screen from the controller: D-pad up/down scroll, left/right change screenshot, A opens the homepage, B leaves. You can also scroll and tap the bottom screen directly. When you leave Twinstall, the bottom screen goes back to your launcher.
+There is no mode to enter: the details controls work wherever the details are shown, and the on-screen legends (top: grid, under the details: details) always show them in the same style.
+
+**On the Retroid Pocket Duo** the grid uses the top screen and the focused app's details (with screenshots) show on the bottom screen, driven by the controls above. You can also scroll, swipe and tap the bottom screen directly. When you leave Twinstall, the bottom screen goes back to your launcher.
 
 ## Contributing
 

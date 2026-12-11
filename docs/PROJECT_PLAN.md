@@ -69,24 +69,20 @@ Twinstall/
 - Optional: `icon` (PNG, WebP, JPEG or SVG; omitted when the project publishes no image, and the app shows a letter tile), `screenshots`, `tags`. All URLs are HTTPS. Regexes are Java regexes kept within the subset Python also accepts.
 
 ### Controller mapping
-| Button | Grid | Details | Search |
+No modes. Grid controls move focus; details controls act on the shown details (beside the grid, on the Duo's bottom screen, or on the phone page) **without** moving focus. Keys always reach the top window.
+
+| Button | Grid | Details controls (any layout) | Search |
 |---|---|---|---|
-| D-pad | Move (details follow focus on wide screens) | Scroll / reach "Open homepage" | Down: back to the grid |
-| A | Open details (wide: focus moves into the pane; narrow: full-screen page) | Activate the button | n/a |
-| B | Exit the app | Back to the same card | Clear and close |
+| D-pad | Move (details follow focus) | Narrow page only: scroll through sections | Down: back to the grid |
+| Right stick (AXIS_RZ) | | Scroll, speed ∝ tilt² past a 0.2 dead zone | |
+| L2 / R2 | | Previous / next screenshot | |
+| X | | Open the homepage (always consumed: an unhandled X becomes Delete) | same |
+| A | Narrow: open the details page. Wide/Duo: reserved for **Install** (Milestone 5) | | n/a |
+| B | Exit the app | Narrow page: back to the same card | Clear and close |
 | L1 / R1 | Previous / next category (wraps) | same | same |
 | Y | Open search | same | n/a |
 
-Focus is always visible (3 dp border). Cards are focusable even in touch mode, so a controller user sees focus from launch.
-
-**With a second display (the Duo's bottom screen)** the grid spans the top screen and the bottom screen shows the focused app's details. Keys always reach the top window, so the bottom screen is driven from there:
-
-| Button | Grid | Details mode |
-|---|---|---|
-| D-pad | Move (the bottom screen follows) | ▲▼ scroll the bottom screen, ◀▶ previous / next screenshot |
-| A | Enter details mode | Open the homepage |
-| B | Exit the app | Leave details mode (same card focused) |
-| L1 / R1 / Y | Category / search | Leave details mode, then category / search |
+Focus is always visible (3 dp border); cards are focusable even in touch mode. Legends are button chips in one style (`ControlsLegend`): grid controls in the header, details controls in a footer pinned under the details (`DetailsControlsFooter`).
 
 ### App packages (`app/src/main/java/.../twinstall/`)
 | Package | Responsibility |
@@ -96,7 +92,7 @@ Focus is always visible (3 dp border). Cards are focusable even in touch mode, s
 | `install/` | Download to cache with progress, then install through a `PackageInstaller` session. Needs `REQUEST_INSTALL_PACKAGES` and handles the "install unknown apps" permission flow. |
 | `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). |
 | `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
-| `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map details-mode keys. On one display, the browser uses its list-detail layouts. |
+| `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map the details buttons (X, L2, R2). On one display, the browser uses its list-detail layouts. |
 | `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |
 
 ### Second screen: how the Duo exposes it (resolved in Milestone 4)

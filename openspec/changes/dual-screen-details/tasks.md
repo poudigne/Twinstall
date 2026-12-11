@@ -100,7 +100,7 @@
     - **Fix, two parts:** `useSecondDisplay` now catches a failing `show()` and falls back to one screen (checked: no crash, the app stays up), and the manifest declares `WAKE_LOCK` (install-time, no prompt), with which the overlay presentation works.
     - **One-pane:** A opened Duo Launcher's page, the D-pad reached the Setup section, R2 paged to 2/4, X opened Chrome, and B returned to the grid. On the page, the header now hides "A Details" and "B Exit", because the page footer shows "B Back".
     - **Overlay:** the bottom-screen details showed with the footer, R2 paged to 2/4 with focus kept, and removal switched back to one-pane with Duo Launcher focused.
-- [ ] 7.8 Docs: the README controls (no details mode; X, L2/R2, right stick; A reserved for installing) and the `docs/PROJECT_PLAN.md` controller-mapping tables. Verify that `openspec validate --all` passes.
+- [x] 7.8 Docs: the README controls (no details mode; X, L2/R2, right stick; A reserved for installing) and the `docs/PROJECT_PLAN.md` controller-mapping tables. Verify that `openspec validate --all` passes.
 
 ## Workflow follow-up
 
