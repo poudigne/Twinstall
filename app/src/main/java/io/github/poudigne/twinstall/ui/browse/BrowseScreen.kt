@@ -202,7 +202,13 @@ fun BrowseScreen(
             val selected = state.selectedApp
 
             Column(Modifier.fillMaxSize()) {
-                Header(state, versionName, statusBesideTitle = wide, showDetailsButton = !wide && !dualScreen)
+                Header(
+                    state,
+                    versionName,
+                    statusBesideTitle = wide,
+                    showDetailsButton = !wide && !dualScreen,
+                    pageOpen = !twoPane && !dualScreen && detailsOpen,
+                )
                 CategoryTabs(state.category, actions::selectCategory, Modifier.focusRequester(tabsFocus))
                 if (state.searchOpen) {
                     SearchField(
@@ -340,7 +346,7 @@ private fun AppGrid(
 }
 
 @Composable
-private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle: Boolean, showDetailsButton: Boolean) {
+private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle: Boolean, showDetailsButton: Boolean, pageOpen: Boolean) {
     val status = catalogStatusText(catalogStatusLine(state.catalogState))
     Row(
         Modifier
@@ -366,8 +372,9 @@ private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle
         buildList {
             add(LegendItem(listOf("L1", "R1"), stringResource(R.string.legend_category)))
             add(LegendItem(listOf("Y"), stringResource(R.string.legend_search)))
-            if (showDetailsButton) add(LegendItem(listOf("A"), stringResource(R.string.legend_details)))
-            add(LegendItem(listOf("B"), stringResource(R.string.legend_exit)))
+            // On the details page, A and B belong to the page (its footer shows "B Back").
+            if (showDetailsButton && !pageOpen) add(LegendItem(listOf("A"), stringResource(R.string.legend_details)))
+            if (!pageOpen) add(LegendItem(listOf("B"), stringResource(R.string.legend_exit)))
         },
         Modifier.padding(horizontal = 20.dp, vertical = 4.dp).testTag("controls-legend"),
     )

@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.Display
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -115,22 +116,34 @@ class MainActivity : ComponentActivity() {
 
         val screen = secondScreen?.takeIf { it.displayId == display.displayId }
             ?: SecondScreen(display.displayId)
-        secondScreen = screen
-        presentation = DetailsPresentation(this, display) {
+        val shown = DetailsPresentation(this, display) {
             TwinstallTheme {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
                 SecondScreenDetails(state, screen, onOpenUrl = ::openInBrowser)
             }
-        }.also { shown ->
-            // The system dismisses a presentation whose display goes away: fall back to one screen.
-            shown.setOnDismissListener {
-                if (presentation === shown) {
-                    presentation = null
-                    secondScreen = null
-                }
-            }
-            shown.show()
         }
+        // The system dismisses a presentation whose display goes away: fall back to one screen.
+        shown.setOnDismissListener {
+            if (presentation === shown) {
+                presentation = null
+                secondScreen = null
+            }
+        }
+        try {
+            shown.show()
+        } catch (e: RuntimeException) {
+            // The display vanished, or the system refused the window (e.g. Android 10 overlay
+            // displays asking for WAKE_LOCK). Never crash over the second screen: use one screen.
+            Log.w(TAG, "Can't show details on display ${display.displayId}, using one screen", e)
+            secondScreen = null
+            return
+        }
+        presentation = shown
+        secondScreen = screen
+    }
+
+    private companion object {
+        const val TAG = "Twinstall"
     }
 
     private fun openInBrowser(url: String) {

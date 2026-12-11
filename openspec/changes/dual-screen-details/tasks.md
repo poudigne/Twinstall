@@ -82,7 +82,7 @@
     - The joystick event is observed, not consumed. On the Duo the D-pad arrives as hat-axis joystick motion, which the system turns into D-pad keys only when nothing consumes it.
     - The scroll loop is keyed on a `derivedStateOf` "tilted" flag, so it only runs while the stick is tilted.
     - The Robolectric stick test calls `Snapshot.sendApplyNotifications()` after writing the stick value, because Robolectric's paused looper delays Compose's notification while the test clock is stepped by hand.
-- [ ] 7.6 Duo check, with both displays captured at each step:
+- [x] 7.6 Duo check, with both displays captured at each step:
   - The D-pad moves the grid and the bottom screen follows.
   - The physical right stick scrolls smoothly, in proportion to tilt.
   - R2 and L2 page FF7Recomp's screenshots.
@@ -91,9 +91,15 @@
   - B exits, and Cocoon returns.
   - The header and footer legends match in style.
   Ask the user to confirm with the physical controls.
-- [ ] 7.7 API 29 emulator check:
+  - 2026-12-11: passed. The header (L1/R1 Category · Y Search · B Exit) and the bottom screen's footer (RS Scroll · L2/R2 Screenshots · X Homepage) use the same chip style. Injected R2, R2, L2 landed on screenshot 2/4. A did nothing. X opened Chrome, and coming back kept 2/4. You confirmed it all with the physical controls, including smooth right-stick scrolling and B exiting straight away.
+- [x] 7.7 API 29 emulator check:
   - One-pane: A opens the page, the D-pad scrolls, R2 pages, X opens the homepage, and B returns.
   - An overlay display added and removed still switches layouts and keeps focus.
+  - 2026-12-11, `Pixel_4` (API 29): passed after fixing a crash.
+    - **Crash:** adding an overlay display crashed Twinstall in `Presentation.show()` with `SecurityException: ... android.permission.WAKE_LOCK` (Android 10 window manager), 4 out of 4 times.
+    - **Fix, two parts:** `useSecondDisplay` now catches a failing `show()` and falls back to one screen (checked: no crash, the app stays up), and the manifest declares `WAKE_LOCK` (install-time, no prompt), with which the overlay presentation works.
+    - **One-pane:** A opened Duo Launcher's page, the D-pad reached the Setup section, R2 paged to 2/4, X opened Chrome, and B returned to the grid. On the page, the header now hides "A Details" and "B Exit", because the page footer shows "B Back".
+    - **Overlay:** the bottom-screen details showed with the footer, R2 paged to 2/4 with focus kept, and removal switched back to one-pane with Duo Launcher focused.
 - [ ] 7.8 Docs: the README controls (no details mode; X, L2/R2, right stick; A reserved for installing) and the `docs/PROJECT_PLAN.md` controller-mapping tables. Verify that `openspec validate --all` passes.
 
 ## Workflow follow-up
