@@ -20,7 +20,7 @@ The app downloads and caches the catalog (Milestone 2) but only shows a count. T
   - L1 and R1 switch category.
   - Y opens search.
   - Every screen works without touch, and touch still works.
-- **Icons:** every catalog entry gets an `icon`, which becomes a **required** field. The app loads icons with an image loader that caches them on disk. A card whose icon is missing or fails to load shows a lettered placeholder. `check_sources.py` also checks that each icon URL serves an image.
+- **Icons:** catalog entries get an `icon` wherever the project publishes one (PNG, WebP, JPEG or SVG). The field stays optional, because some projects (e.g. RE2 Recomp) only ship Android vector drawables. The app loads icons with an image loader that caches them on disk. A card whose icon is missing or fails to load shows a lettered placeholder. `check_sources.py` checks that each icon URL serves an image, and warns about entries without one.
 - **Empty and edge states:** loading, no catalog at all, a category with no apps, and a search with no results.
 
 **Out of scope:** using the bottom screen. That's **Milestone 4 (`dual-screen-details`)**, which moves the details pane to the second display. Also out: screenshots (they will be shown on the bottom screen in Milestone 4), versions, install buttons and release lookups (Milestone 5), installed status and update badges (Milestone 6), and sorting options.
@@ -32,12 +32,12 @@ The app downloads and caches the catalog (Milestone 2) but only shows a count. T
 
 ### Modified Capabilities
 - `app-shell`: the main screen is now the catalog browser. "Home screen shows app name and version" and "Controller input works from launch" now describe the browser.
-- `catalog-format`: `icon` becomes a required field, and the source check also verifies icons.
+- `catalog-format`: `icon` may be SVG, and the source check verifies icons (and warns when one is missing).
 - `catalog-sync`: the catalog status is shown in the browser header instead of on the old home screen.
 
 ## Impact
 
 - App: a new `ui/browse/` package (screen, state holder, filtering logic, cards, details pane). `HomeScreen` is removed and its version label and status line move into the header. `MainActivity` hosts the browser.
-- New dependencies: Coil 3 (`coil-compose` and `coil-network-okhttp`, which reuses our OkHttp client) for icons, and a Compose Markdown renderer for `setup`. Both are added to the version catalog.
-- Catalog: `icon` is added to all 11 entries, using each project's own launcher icon or site icon over HTTPS. Updates to `catalog/schema.json`, `validate_catalog.py` fixtures and `check_sources.py`.
+- New dependencies: Coil 3 (`coil-compose`, `coil-network-okhttp`, which reuses our OkHttp client, and `coil-svg`) for icons, and a Compose Markdown renderer for `setup`. Both are added to the version catalog.
+- Catalog: `icon` is added to every entry whose project publishes an icon image (each project's own launcher icon or site icon over HTTPS). Updates to `catalog/schema.json` and `check_sources.py`.
 - Docs: `README.md` (status, adding an icon) and `docs/PROJECT_PLAN.md` (controller mapping).

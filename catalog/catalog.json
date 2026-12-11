@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T00:00:00Z",
+  "updatedAt": "2026-12-11T12:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -13,7 +13,14 @@
       "setup": "No games are included. Supply your own legally dumped Game Boy, Game Boy Color, GBA or DS ROMs and open them in PokeDaisy. See the PokeDaisy website for supported games and setup.",
       "minSdk": 26,
       "homepage": "https://pokedaisy.com",
-      "tags": ["pokemon", "companion", "game-boy", "gba", "nds"],
+      "icon": "https://pokedaisy.com/apple-touch-icon.png",
+      "tags": [
+        "pokemon",
+        "companion",
+        "game-boy",
+        "gba",
+        "nds"
+      ],
       "source": {
         "type": "html",
         "url": "https://pokedaisy.com/releases/latest",
@@ -31,7 +38,11 @@
       "setup": "No games are included. Supply your own legally dumped Game Boy, Game Boy Color or GBA ROMs.",
       "minSdk": 30,
       "homepage": "https://gbaduo.com",
-      "tags": ["game-boy", "gba"],
+      "icon": "https://raw.githubusercontent.com/khumam/gba-duo/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "game-boy",
+        "gba"
+      ],
       "source": {
         "type": "github",
         "repo": "khumam/gba-duo",
@@ -49,7 +60,11 @@
       "setup": "No games are included. Supply your own legally dumped SNES ROMs and PlayStation discs. PlayStation games may also need a BIOS dumped from your own console; see the project README.",
       "minSdk": 26,
       "homepage": "https://github.com/iosue-iulianus/retro-ds",
-      "tags": ["snes", "ps1"],
+      "icon": "https://raw.githubusercontent.com/iosue-iulianus/retro-ds/retrods/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "snes",
+        "ps1"
+      ],
       "source": {
         "type": "github",
         "repo": "iosue-iulianus/retro-ds",
@@ -67,7 +82,10 @@
       "setup": "Nothing to supply. Set it as your home app if you want it to replace the default launcher.",
       "minSdk": 29,
       "homepage": "https://github.com/GenKnot/DuoLauncher",
-      "tags": ["launcher"],
+      "icon": "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "launcher"
+      ],
       "source": {
         "type": "github",
         "repo": "GenKnot/DuoLauncher",
@@ -85,7 +103,11 @@
       "setup": "No game files are included. Supply the files from your own PC copy of FINAL FANTASY VII (Steam release) and follow the project README to import them.",
       "minSdk": 29,
       "homepage": "https://github.com/bhuiyah/ff7-recomp-android",
-      "tags": ["recomp", "final-fantasy"],
+      "icon": "https://raw.githubusercontent.com/bhuiyah/ff7-recomp-android/main/docs/images/icon.svg",
+      "tags": [
+        "recomp",
+        "final-fantasy"
+      ],
       "source": {
         "type": "github",
         "repo": "bhuiyah/ff7-recomp-android",
@@ -103,7 +125,10 @@
       "setup": "No game files are included. Supply the game folder from your own GOG copy of Resident Evil 2 and follow the project README to import it.",
       "minSdk": 30,
       "homepage": "https://github.com/RetroWave64/re2-recomp",
-      "tags": ["recomp", "resident-evil"],
+      "tags": [
+        "recomp",
+        "resident-evil"
+      ],
       "source": {
         "type": "github",
         "repo": "RetroWave64/re2-recomp",
@@ -121,7 +146,12 @@
       "setup": "No game data is included. Supply your own legally dumped Nintendo DS ROM of Kingdom Hearts 358/2 Days and follow the project README.",
       "minSdk": 29,
       "homepage": "https://github.com/sonofskywalker3/khdays-358-android",
-      "tags": ["port", "kingdom-hearts", "beta"],
+      "icon": "https://raw.githubusercontent.com/sonofskywalker3/khdays-358-android/master/android/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "port",
+        "kingdom-hearts",
+        "beta"
+      ],
       "source": {
         "type": "github",
         "repo": "sonofskywalker3/khdays-358-android",
@@ -139,7 +169,10 @@
       "setup": "No games are included. Supply your own legally dumped Nintendo DS ROMs. DS BIOS and firmware are optional and must be dumped from your own console.",
       "minSdk": 24,
       "homepage": "https://github.com/rafaelvcaetano/melonDS-android",
-      "tags": ["nds"],
+      "icon": "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "nds"
+      ],
       "source": {
         "type": "github",
         "repo": "rafaelvcaetano/melonDS-android",
@@ -157,7 +190,10 @@
       "setup": "No games are included. Supply your own 3DS games, dumped and decrypted from your own console.",
       "minSdk": 29,
       "homepage": "https://azahar-emu.org",
-      "tags": ["3ds"],
+      "icon": "https://raw.githubusercontent.com/azahar-emu/azahar/master/dist/azahar.png",
+      "tags": [
+        "3ds"
+      ],
       "source": {
         "type": "github",
         "repo": "azahar-emu/azahar",
@@ -175,7 +211,11 @@
       "setup": "No game data is included. Supply your own legally dumped Ocarina of Time ROM. The app converts it to an .otr file on first launch; see the project README for supported ROM versions.",
       "minSdk": 24,
       "homepage": "https://github.com/Waterdish/Shipwright-Android",
-      "tags": ["port", "zelda"],
+      "icon": "https://raw.githubusercontent.com/Waterdish/Shipwright-Android/main/Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+      "tags": [
+        "port",
+        "zelda"
+      ],
       "source": {
         "type": "github",
         "repo": "Waterdish/Shipwright-Android",
@@ -193,7 +233,11 @@
       "setup": "No game data is included. Supply your own legally dumped Majora's Mask ROM. The app converts it to an .otr file on first launch; see the project README for supported ROM versions.",
       "minSdk": 24,
       "homepage": "https://github.com/Waterdish/2ship2harkinian-Android",
-      "tags": ["port", "zelda"],
+      "icon": "https://raw.githubusercontent.com/Waterdish/2ship2harkinian-Android/android/Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+      "tags": [
+        "port",
+        "zelda"
+      ],
       "source": {
         "type": "github",
         "repo": "Waterdish/2ship2harkinian-Android",

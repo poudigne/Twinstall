@@ -2,13 +2,19 @@
 
 ## 1. Catalog icons
 
-- [ ] 1.1 Make `icon` required in `catalog/schema.json`, and add an `icon` to `catalog/tools/fixtures/valid.json` and the other fixtures. Add a `invalid-missing-icon.json` fixture. Verify that `validate_catalog.py` passes on `valid.json` and fails on the new fixture with `<id>.icon`-style output (the entry and the missing field are named).
-- [ ] 1.2 Extend `check_sources.py` to fetch each `icon` and fail the entry unless the response is 2xx with an `image/*` content type. Verify on a one-entry catalog with a broken icon URL: it fails and names the icon.
-- [ ] 1.3 Add an `icon` URL to all 11 entries in `catalog/catalog.json`: the project's own launcher icon as a PNG or WebP (raw GitHub URL on the default branch), or the site's icon for `html` sources. Fall back to the project's logo where only vector icons exist, and record which entries needed a fallback under this task. Verify that `validate_catalog.py` passes and that `check_sources.py` resolves all 11 sources and icons.
+- [x] 1.1 Document `icon` in `catalog/schema.json` as the app's own PNG, WebP, JPEG or SVG icon, keeping it optional (it was briefly made required; reverted because RE2 Recomp publishes no image). Give the fixture entries icons. Verify that `validate_catalog.py` passes on `valid.json` and on an entry without an icon, and still fails `http://` icons.
+- [x] 1.2 Extend `check_sources.py` to fetch each `icon` and fail the entry unless the response is 2xx with an `image/*` content type, and to print a warning (not a failure) for entries without an icon. Verify on a one-entry catalog: a broken icon URL fails and names the icon, and an entry without an icon resolves with a warning.
+- [x] 1.3 Add an `icon` URL to every entry whose project publishes an icon image: the project's own launcher icon as a PNG or WebP (raw GitHub URL on the default branch), an SVG where that's all there is, or the site's icon for `html` sources. Record entries left without an icon under this task. Verify that `validate_catalog.py` passes and that `check_sources.py` resolves all 11 sources, with every present icon checked.
+  - 2026-12-11: 10 of 11 entries have an icon, and `check_sources.py` passes: 11/11 resolved, 1 without an icon.
+    - 8 entries use launcher icons from the repo (`mipmap-xxxhdpi`: PNG, or WebP for both Harkinian ports).
+    - Azahar uses `dist/azahar.png`, because its launcher icon is adaptive only.
+    - PokeDaisy uses its site's `apple-touch-icon.png`.
+    - FF7Recomp uses `docs/images/icon.svg`, its only icon.
+    - RE2 Recomp has **no icon**: the repo has no image files, only Android vector drawables.
 
 ## 2. Dependencies
 
-- [ ] 2.1 Add to the version catalog and app: Coil 3 (`coil-compose`, `coil-network-okhttp`), the Markdown renderer (`multiplatform-markdown-renderer-m3`), and for tests Robolectric and `androidx.compose.ui:ui-test-junit4` (plus `ui-test-manifest` for debug). Use current stable versions checked on Maven Central and Google Maven. Verify that `./gradlew assembleDebug` succeeds and that an empty Robolectric Compose test runs in `testDebugUnitTest`. If Robolectric can't run, record why here and apply the fallback in design.md.
+- [ ] 2.1 Add to the version catalog and app: Coil 3 (`coil-compose`, `coil-network-okhttp`, `coil-svg`), the Markdown renderer (`multiplatform-markdown-renderer-m3`), and for tests Robolectric and `androidx.compose.ui:ui-test-junit4` (plus `ui-test-manifest` for debug). Use current stable versions checked on Maven Central and Google Maven. Verify that `./gradlew assembleDebug` succeeds and that an empty Robolectric Compose test runs in `testDebugUnitTest`. If Robolectric can't run, record why here and apply the fallback in design.md.
 
 ## 3. Browsing logic
 
@@ -30,7 +36,7 @@
 ## 5. Devices
 
 - [ ] 5.1 Duo, with Wi-Fi on. Screenshot the top screen:
-  - Two-pane layout with live icons.
+  - Two-pane layout with live icons (including FF7Recomp's SVG, and RE2 Recomp's letter tile).
   - Moving the D-pad updates the details.
   - Physical A enters the details, the D-pad scrolls them, and B returns to the same card.
   - L1 and R1 switch categories.

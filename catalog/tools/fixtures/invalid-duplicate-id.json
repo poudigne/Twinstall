@@ -12,6 +12,7 @@
       "setup": "Nothing to supply.",
       "minSdk": 29,
       "homepage": "https://example.com",
+      "icon": "https://example.com/example-github.png",
       "source": {
         "type": "github",
         "repo": "example/app",
@@ -29,6 +30,7 @@
       "setup": "Your own legally dumped ROM.",
       "minSdk": 29,
       "homepage": "https://example.com",
+      "icon": "https://example.com/example-github.png",
       "source": {
         "type": "html",
         "url": "https://example.com/latest",
