@@ -14,12 +14,12 @@
 
 ## 2. Dependencies
 
-- [ ] 2.1 Add to the version catalog and app: Coil 3 (`coil-compose`, `coil-network-okhttp`, `coil-svg`), the Markdown renderer (`multiplatform-markdown-renderer-m3`), and for tests Robolectric and `androidx.compose.ui:ui-test-junit4` (plus `ui-test-manifest` for debug). Use current stable versions checked on Maven Central and Google Maven. Verify that `./gradlew assembleDebug` succeeds and that an empty Robolectric Compose test runs in `testDebugUnitTest`. If Robolectric can't run, record why here and apply the fallback in design.md.
+- [x] 2.1 Add to the version catalog and app: Coil 3 (`coil-compose`, `coil-network-okhttp`, `coil-svg`), the Markdown renderer (`multiplatform-markdown-renderer-m3`), and for tests Robolectric and `androidx.compose.ui:ui-test-junit4` (plus `ui-test-manifest` for debug). Use current stable versions checked on Maven Central and Google Maven. Verify that `./gradlew assembleDebug` succeeds and that an empty Robolectric Compose test runs in `testDebugUnitTest`. If Robolectric can't run, record why here and apply the fallback in design.md.
 
 ## 3. Browsing logic
 
-- [ ] 3.1 Implement `ui/browse/BrowseLogic.kt`: `filterApps` (category plus a multi-word query over name, description and tags, ignoring case and accents), `nextCategory`/`previousCategory` with wrap-around, and `resolveSelection`. Verify with unit tests: each category, multi-word AND, accent folding ("pokemon" finds "Pokémon"), tag matching, wrap-around both ways, and selection kept, moved or cleared.
-- [ ] 3.2 Implement `BrowseViewModel` (replacing `CatalogViewModel`): combine the repository state with category, query, search-open and selected id into `BrowseUiState`, and refresh the catalog once per launch. Verify with unit tests on a fake repository state: category and query changes update the visible apps and selection, and the loading and no-catalog states map correctly.
+- [x] 3.1 Implement `ui/browse/BrowseLogic.kt`: `filterApps` (category plus a multi-word query over name, description and tags, ignoring case and accents), `nextCategory`/`previousCategory` with wrap-around, and `resolveSelection`. Verify with unit tests: each category, multi-word AND, accent folding ("pokemon" finds "Pokémon"), tag matching, wrap-around both ways, and selection kept, moved or cleared.
+- [x] 3.2 Implement `BrowseViewModel` (replacing `CatalogViewModel`): combine the repository state with category, query, search-open and selected id into `BrowseUiState`, and refresh the catalog once per launch. Verify with unit tests on a fake repository state: category and query changes update the visible apps and selection, and the loading and no-catalog states map correctly.
 
 ## 4. Browser UI
 

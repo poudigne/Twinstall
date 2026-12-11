@@ -42,6 +42,8 @@ android {
     }
 
     testOptions {
+        // Robolectric needs merged Android resources for Compose UI tests.
+        unitTests.isIncludeAndroidResources = true
         unitTests.all {
             // CatalogFileTest parses the real feed with the app's parser.
             it.systemProperty("twinstall.catalogFile", rootProject.file("catalog/catalog.json").absolutePath)
@@ -98,9 +100,17 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.svg)
+    implementation(libs.markdown.renderer.m3)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(composeBom)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 }
