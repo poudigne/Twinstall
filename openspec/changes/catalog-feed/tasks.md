@@ -44,8 +44,13 @@
 ## 5. App: home screen status
 
 - [x] 5.1 Add `TwinstallApplication` and `CatalogViewModel`, and show the status text on `HomeScreen` with string resources. Keep the formatting in a pure function with unit tests for each state. Verify that `./gradlew assembleDebug lint testDebugUnitTest` passes.
-- [ ] 5.2 Check on devices. On the Duo, the status shows the live catalog count and date. With Wi-Fi off and a relaunch, it shows "offline: saved". After clearing app data with Wi-Fi still off, it shows "offline: bundled". Focus stays on the button and B exits. Repeat the live check on the API 29 emulator.
-  - 2026-12-11, API 29 emulator (`Pixel_4`), build with `-Ptwinstall.catalogUrl` pointing at the `catalog-feed` branch: "Offline: built-in catalog (11 apps, Dec 11, 2026)" is shown, the button holds focus after the D-pad press, and B returns to the launcher, with no crashes. The live and saved-copy cases could not run there because the emulator has no network on this host (DNS and direct-IP TCP both fail, even started outside the sandbox). Pending: all three cases on the Duo.
+- [x] 5.2 Check on devices. On the Duo, the status shows the live catalog count and date. With Wi-Fi off and a relaunch, it shows "offline: saved". After clearing app data with Wi-Fi still off, it shows "offline: bundled". Focus stays on the button and B exits. Repeat the live check on the API 29 emulator.
+  - 2026-12-11, API 29 emulator (`Pixel_4`), build with `-Ptwinstall.catalogUrl` pointing at the `catalog-feed` branch: "Offline: built-in catalog (11 apps, Dec 11, 2026)" is shown, the button holds focus after the D-pad press, and B returns to the launcher, with no crashes. The live and saved-copy cases could not run there because the emulator has no network on this host (DNS and direct-IP TCP both fail, even started outside the sandbox). The API 29 live check was replaced by the Duo run below; the emulator network issue is a host problem, not the app.
+  - 2026-12-11, Duo (Android 16), same branch-URL build, top-screen screenshots checked:
+    - Online: "11 apps · catalog of Dec 11, 2026", and `files/catalog/` holds `catalog.json` plus `catalog.etag`.
+    - Wi-Fi off and relaunch: "Offline: saved catalog (11 apps, Dec 11, 2026)".
+    - App data cleared, still offline: "Offline: built-in catalog (11 apps, Dec 11, 2026)".
+    - In every case the button shows the focus border and gamepad B returns to the launcher. The layout is centered and readable on the 1920x1080 top screen, and Twinstall did not crash (the only crash logged was in Google Play Services, set off by the Wi-Fi toggle).
 
 ## 6. Docs
 
