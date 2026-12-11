@@ -39,11 +39,11 @@
 - [x] 4.2 Implement the catalog models and parser (per-entry decoding, skipping invalid entries, schema-version check). Verify with unit tests for: a valid document, an unknown field, an unknown source type (skipped), a bad entry among good ones, not JSON, and a newer `schemaVersion`.
 - [x] 4.3 Add a unit test that parses the real `catalog/catalog.json` with the app parser (no skipped entries) and compiles every pattern with `java.util.regex`. Verify that `./gradlew testDebugUnitTest` passes.
 - [x] 4.4 Bundle the catalog: a Gradle copy task into generated assets. Verify that `catalog.json` is inside the built APK (`aapt2 dump` or unzip listing).
-- [ ] 4.5 Implement the repository: saved file plus ETag, bundled fallback, picking the newer `updatedAt`, conditional fetch, atomic replace, and states (live, offline-saved, offline-bundled, update-failed, needs-app-update). Verify with MockWebServer tests for 200, 304, network error, corrupt body and newer schema, each asserting the resulting state and the saved file.
+- [x] 4.5 Implement the repository: saved file plus ETag, bundled fallback, picking the newer `updatedAt`, conditional fetch, atomic replace, and states (live, offline-saved, offline-bundled, update-failed, needs-app-update). Verify with MockWebServer tests for 200, 304, network error, corrupt body and newer schema, each asserting the resulting state and the saved file.
 
 ## 5. App: home screen status
 
-- [ ] 5.1 Add `TwinstallApplication` and `CatalogViewModel`, and show the status text on `HomeScreen` with string resources. Keep the formatting in a pure function with unit tests for each state. Verify that `./gradlew assembleDebug lint testDebugUnitTest` passes.
+- [x] 5.1 Add `TwinstallApplication` and `CatalogViewModel`, and show the status text on `HomeScreen` with string resources. Keep the formatting in a pure function with unit tests for each state. Verify that `./gradlew assembleDebug lint testDebugUnitTest` passes.
 - [ ] 5.2 Check on devices. On the Duo, the status shows the live catalog count and date. With Wi-Fi off and a relaunch, it shows "offline: saved". After clearing app data with Wi-Fi still off, it shows "offline: bundled". Focus stays on the button and B exits. Repeat the live check on the API 29 emulator.
 
 ## 6. Docs

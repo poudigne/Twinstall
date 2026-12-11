@@ -18,11 +18,11 @@ android {
         versionName = "0.1.0"
 
         // Published catalog feed (catalog-sync spec). A copy is also bundled in the APK.
-        buildConfigField(
-            "String",
-            "CATALOG_URL",
-            "\"https://raw.githubusercontent.com/poudigne/Twinstall/main/catalog/catalog.json\"",
-        )
+        // Local testing can point at another branch: ./gradlew assembleDebug -Ptwinstall.catalogUrl=<url>
+        val catalogUrl = providers.gradleProperty("twinstall.catalogUrl")
+            .orElse("https://raw.githubusercontent.com/poudigne/Twinstall/main/catalog/catalog.json")
+            .get()
+        buildConfigField("String", "CATALOG_URL", "\"$catalogUrl\"")
     }
 
     buildTypes {

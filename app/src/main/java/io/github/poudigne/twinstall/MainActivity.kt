@@ -6,7 +6,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.poudigne.twinstall.catalog.CatalogViewModel
 import io.github.poudigne.twinstall.ui.home.HomeScreen
+import io.github.poudigne.twinstall.ui.home.catalogStatusLine
 import io.github.poudigne.twinstall.ui.theme.TwinstallTheme
 
 class MainActivity : ComponentActivity() {
@@ -21,7 +26,12 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             TwinstallTheme {
-                HomeScreen(versionName = BuildConfig.VERSION_NAME)
+                val catalogViewModel: CatalogViewModel = viewModel(factory = CatalogViewModel.Factory)
+                val catalogState by catalogViewModel.state.collectAsStateWithLifecycle()
+                HomeScreen(
+                    versionName = BuildConfig.VERSION_NAME,
+                    catalogStatus = catalogStatusLine(catalogState),
+                )
             }
         }
     }
