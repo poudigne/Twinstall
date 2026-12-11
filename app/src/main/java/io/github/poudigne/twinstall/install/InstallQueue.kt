@@ -19,6 +19,9 @@ data class QueueItem(
     val apkUrl: String,
     val sizeBytes: Long? = null,
     val sha256: String? = null,
+    /** Epoch milliseconds, when the source published the release. */
+    val publishedAt: Long? = null,
+    val channel: String = "stable",
 )
 
 /**

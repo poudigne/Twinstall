@@ -15,6 +15,10 @@ import io.github.poudigne.twinstall.install.InstallManager
 import io.github.poudigne.twinstall.install.InstallNotifications
 import io.github.poudigne.twinstall.install.InstallQueue
 import io.github.poudigne.twinstall.install.PackageInstallerApkInstaller
+import io.github.poudigne.twinstall.install.QueueItem
+import io.github.poudigne.twinstall.tracking.TrackedInstall
+import io.github.poudigne.twinstall.tracking.TrackedInstalls
+import io.github.poudigne.twinstall.tracking.TwinstallDatabase
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import kotlinx.coroutines.MainScope
@@ -63,6 +67,31 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
 
     val installedApps: InstalledApps by lazy { InstalledApps(packageManager) }
 
+    private val database: TwinstallDatabase by lazy { TwinstallDatabase.create(this) }
+
+    /** What Twinstall installed, per package (app-tracking spec). */
+    val trackedInstalls: TrackedInstalls by lazy { TrackedInstalls(database.trackedInstalls(), appScope) }
+
+    /** After a successful install: refresh the installed state and record what was installed. */
+    private suspend fun recordInstall(item: QueueItem?) {
+        installedApps.refresh()
+        if (item == null) return
+        val installed = installedApps.installed.value[item.packageName] ?: return
+        trackedInstalls.record(
+            TrackedInstall(
+                packageName = item.packageName,
+                appId = item.appId,
+                channel = item.channel,
+                tag = item.version,
+                assetUrl = item.apkUrl,
+                sha256 = item.sha256,
+                publishedAt = item.publishedAt,
+                versionCode = installed.versionCode,
+                installedAt = System.currentTimeMillis(),
+            ),
+        )
+    }
+
     private val appScope = MainScope()
 
     /** Downloads and installs (app-install spec): queue in filesDir, APKs in cacheDir/downloads. */
@@ -73,7 +102,7 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
             downloader = ApkDownloader(httpClient, File(cacheDir, "downloads")),
             installer = PackageInstallerApkInstaller(this),
             scheduleWorker = { DownloadWorker.schedule(this) },
-            onInstalled = { appScope.launch { installedApps.refresh() } },
+            onInstalled = { item -> appScope.launch { recordInstall(item) } },
             notifyConfirmation = notifications::confirmation,
             uiStarted = { ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) },
         )

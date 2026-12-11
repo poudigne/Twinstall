@@ -16,6 +16,8 @@
 
     <!-- Category tabs -->
     <string name="category_all">All</string>
+    <string name="category_installed">Installed</string>
+    <string name="installed_empty">No catalog apps installed yet.</string>
     <string name="category_games">Games</string>
     <string name="category_emulators">Emulators</string>
     <string name="category_apps">Apps</string>

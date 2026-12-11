@@ -16,6 +16,9 @@ import io.github.poudigne.twinstall.catalog.CatalogSync
 import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.install.InstallManager
 import io.github.poudigne.twinstall.release.ResolveResult
+import io.github.poudigne.twinstall.tracking.TrackedInstall
+import io.github.poudigne.twinstall.tracking.TrackedInstalls
+import io.github.poudigne.twinstall.tracking.updateAvailable
 import io.github.poudigne.twinstall.release.ReleaseInfo
 import io.github.poudigne.twinstall.release.ReleaseRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,12 +49,25 @@ data class BrowseUiState(
     val installed: Map<String, InstalledApp> = emptyMap(),
     /** Install jobs by app id: queued, downloading, installing or failed. */
     val downloads: Map<String, DownloadState> = emptyMap(),
+    /** What Twinstall installed, by package name (app-tracking spec). */
+    val tracked: Map<String, TrackedInstall> = emptyMap(),
 ) {
     val selectedRelease: ReleaseInfo? get() = selectedApp?.let { releases[it.id] }
 
     /** What A does for [app] right now. */
     fun actionFor(app: CatalogApp): PrimaryAction =
-        primaryAction(installed[app.packageName], releases[app.id], downloads[app.id])
+        primaryAction(installed[app.packageName], releases[app.id], downloads[app.id], tracked[app.packageName], app.versionNamePattern)
+
+    /** How many installed catalog apps have an update (the Installed tab's count). */
+    val updateCount: Int
+        get() = catalogState.catalog?.apps.orEmpty().count(::hasUpdate)
+
+    /** Whether [app] is installed and has an update (app-tracking spec); false while unknown. */
+    fun hasUpdate(app: CatalogApp): Boolean {
+        val installedApp = installed[app.packageName] ?: return false
+        val latest = (releases[app.id] as? ReleaseInfo.Resolved)?.resolution
+        return updateAvailable(installedApp, tracked[app.packageName], latest, app.versionNamePattern) == true
+    }
 
     enum class Phase { LOADING, NO_CATALOG, READY }
 
@@ -75,6 +91,7 @@ class BrowseViewModel(
     resolveDelayMs: Long = 300,
     private val installedApps: InstalledApps? = null,
     private val installManager: InstallManager? = null,
+    private val trackedInstalls: TrackedInstalls? = null,
     downloads: StateFlow<Map<String, DownloadState>>? = installManager?.states,
     refresh: suspend () -> Unit,
 ) : ViewModel() {
@@ -83,27 +100,41 @@ class BrowseViewModel(
     private val searchOpen = MutableStateFlow(false)
     private val selectedId = MutableStateFlow<String?>(null)
 
+    private data class Status(
+        val releases: Map<String, ReleaseInfo>,
+        val installed: Map<String, InstalledApp>,
+        val downloads: Map<String, DownloadState>,
+        val tracked: Map<String, TrackedInstall>,
+    )
+
+    private val status = combine(
+        releaseRepository?.releases ?: MutableStateFlow(emptyMap()),
+        installedApps?.installed ?: MutableStateFlow(emptyMap()),
+        downloads ?: MutableStateFlow(emptyMap()),
+        trackedInstalls?.records ?: MutableStateFlow(emptyMap()),
+        ::Status,
+    )
+
     val uiState: StateFlow<BrowseUiState> =
         combine(catalogState, category, query, searchOpen, selectedId) { catalog, category, query, searchOpen, selectedId ->
-            val visible = filterApps(catalog.catalog?.apps.orEmpty(), category, query)
-            val selected = resolveSelection(selectedId, visible)
-            BrowseUiState(
-                catalogState = catalog,
-                category = category,
-                query = query,
-                searchOpen = searchOpen,
-                visibleApps = visible,
-                selectedApp = visible.firstOrNull { it.id == selected },
+            BrowseUiState(catalogState = catalog, category = category, query = query, searchOpen = searchOpen, selectedApp = null)
+                .copy(visibleApps = emptyList()) to selectedId
+        }.combine(status) { (base, selectedId), status ->
+            val withStatus = base.copy(
+                releases = status.releases,
+                installed = status.installed,
+                downloads = status.downloads,
+                tracked = status.tracked,
             )
-        }.combine(
-            combine(
-                releaseRepository?.releases ?: MutableStateFlow(emptyMap()),
-                installedApps?.installed ?: MutableStateFlow(emptyMap()),
-                downloads ?: MutableStateFlow(emptyMap()),
-                ::Triple,
-            ),
-        ) { state, (releases, installed, jobs) ->
-            state.copy(releases = releases, installed = installed, downloads = jobs)
+            val visible = filterApps(
+                base.catalogState.catalog?.apps.orEmpty(),
+                base.category,
+                base.query,
+                installedPackages = status.installed.keys,
+                hasUpdate = withStatus::hasUpdate,
+            )
+            val selected = resolveSelection(selectedId, visible)
+            withStatus.copy(visibleApps = visible, selectedApp = visible.firstOrNull { it.id == selected })
         }.stateIn(viewModelScope, SharingStarted.Eagerly, BrowseUiState(catalogState = catalogState.value))
 
     init {
@@ -112,7 +143,19 @@ class BrowseViewModel(
             viewModelScope.launch {
                 catalogState.map { state -> state.catalog?.apps.orEmpty().map { it.packageName }.toSet() }
                     .distinctUntilChanged()
-                    .collect { installedApps.refresh(it) }
+                    .collect { refreshInstalledAndPrune(it) }
+            }
+        }
+        if (releaseRepository != null && installedApps != null) {
+            // Installed apps are looked up at launch and whenever the installed set changes (after a
+            // refresh on resume, an install or an uninstall), so update marks need no focus
+            // (app-tracking spec). The repository's cache keeps repeats free.
+            viewModelScope.launch {
+                combine(catalogState, installedApps.installed) { catalog, installed ->
+                    catalog.catalog?.apps.orEmpty().filter { it.packageName in installed }
+                }.distinctUntilChanged().collect { apps ->
+                    apps.forEach { app -> launch { releaseRepository.resolve(app) } }
+                }
             }
         }
         if (releaseRepository != null) {
@@ -156,8 +199,21 @@ class BrowseViewModel(
 
     /** Re-reads installed versions, e.g. when Twinstall returns to the foreground. */
     fun refreshInstalled() {
-        installedApps?.let { viewModelScope.launch { it.refresh() } }
+        if (installedApps != null) viewModelScope.launch { refreshInstalledAndPrune(null) }
     }
+
+    /**
+     * Re-reads installed versions ([packages], or the last set), then drops tracking records of apps
+     * that were uninstalled or replaced. Never prunes against an empty package list (no catalog yet).
+     */
+    private suspend fun refreshInstalledAndPrune(packages: Collection<String>?) {
+        val apps = installedApps ?: return
+        if (packages != null) apps.refresh(packages) else apps.refresh()
+        if (packages?.isEmpty() == true || currentPackages().isEmpty()) return
+        trackedInstalls?.prune(apps.installed.value)
+    }
+
+    private fun currentPackages(): List<String> = uiState.value.catalogState.catalog?.apps.orEmpty().map { it.packageName }
 
     companion object {
         val Factory = viewModelFactory {
@@ -169,6 +225,7 @@ class BrowseViewModel(
                     application.releaseRepository,
                     installedApps = application.installedApps,
                     installManager = application.installManager,
+                    trackedInstalls = application.trackedInstalls,
                     refresh = repository::refresh,
                 )
             }

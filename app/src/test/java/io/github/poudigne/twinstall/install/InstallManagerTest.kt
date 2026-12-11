@@ -34,6 +34,7 @@ class InstallManagerTest {
     private var installFailure: InstallFailure? = null
     private var scheduled = 0
     private var refreshed = 0
+    private val recorded = mutableListOf<QueueItem?>()
     private val notified = mutableListOf<String>()
     private var uiStarted = true
     private lateinit var downloader: ApkDownloader
@@ -56,7 +57,7 @@ class InstallManagerTest {
                 installFailure
             },
             scheduleWorker = { scheduled++ },
-            onInstalled = { refreshed++ },
+            onInstalled = { refreshed++; recorded += it },
             notifyConfirmation = { notified += it.appId },
             uiStarted = { uiStarted },
         )
@@ -144,12 +145,18 @@ class InstallManagerTest {
 
         manager.onInstallResult("gbaduo", "Gbaduo", InstallStatus.Success)
         assertEquals(1, refreshed)
+        // The installed release is handed over to be recorded (app-tracking spec).
+        assertEquals("gbaduo", recorded.single()?.appId)
+        assertEquals(resolution("gbaduo").apkUrl, recorded.single()?.apkUrl)
         assertTrue(manager.states.value.isEmpty())
         assertTrue(manager.confirmations.value.isEmpty())
         assertFalse(downloader.fileFor("gbaduo").exists())
 
         manager.onInstallResult("retrods", "Retrods", InstallStatus.Failure(InstallFailure.CONFLICT))
         assertEquals(DownloadState.Failed(InstallFailure.CONFLICT), manager.states.value["retrods"])
+        // Failures and aborts record nothing.
+        manager.onInstallResult("gbaduo", "Gbaduo", InstallStatus.Failure(InstallFailure.ABORTED))
+        assertEquals(1, recorded.size)
     }
 
     @Test

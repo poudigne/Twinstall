@@ -226,7 +226,7 @@ fun BrowseScreen(
                     showDetailsButton = !wide && !dualScreen,
                     pageOpen = !twoPane && !dualScreen && detailsOpen,
                 )
-                CategoryTabs(state.category, actions::selectCategory, Modifier.focusRequester(tabsFocus))
+                CategoryTabs(state.category, actions::selectCategory, state.updateCount, Modifier.focusRequester(tabsFocus))
                 if (state.searchOpen) {
                     SearchField(
                         query = state.query,
@@ -352,7 +352,11 @@ private fun AppGrid(
     if (state.visibleApps.isEmpty()) {
         Box(modifier, contentAlignment = Alignment.Center) {
             Text(
-                if (state.query.isNotBlank()) stringResource(R.string.search_no_results, state.query) else stringResource(R.string.category_empty),
+                when {
+                    state.query.isNotBlank() -> stringResource(R.string.search_no_results, state.query)
+                    state.category == BrowseCategory.INSTALLED -> stringResource(R.string.installed_empty)
+                    else -> stringResource(R.string.category_empty)
+                },
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(24.dp),
@@ -453,7 +457,7 @@ private fun StatusText(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CategoryTabs(selected: BrowseCategory, onSelect: (BrowseCategory) -> Unit, modifier: Modifier = Modifier) {
+private fun CategoryTabs(selected: BrowseCategory, onSelect: (BrowseCategory) -> Unit, updateCount: Int, modifier: Modifier = Modifier) {
     PrimaryScrollableTabRow(
         selectedTabIndex = selected.ordinal,
         edgePadding = 12.dp,
@@ -464,7 +468,11 @@ private fun CategoryTabs(selected: BrowseCategory, onSelect: (BrowseCategory) ->
             Tab(
                 selected = category == selected,
                 onClick = { onSelect(category) },
-                text = { Text(stringResource(categoryTabLabel(category))) },
+                text = {
+                    val label = stringResource(categoryTabLabel(category))
+                    // "Installed · 2": how many installed apps have an update.
+                    Text(if (category == BrowseCategory.INSTALLED && updateCount > 0) "$label · $updateCount" else label)
+                },
                 modifier = Modifier.testTag("tab-${category.name}"),
             )
         }
@@ -539,6 +547,7 @@ private fun catalogStatusText(status: CatalogStatusLine): String {
 
 private fun categoryTabLabel(category: BrowseCategory): Int = when (category) {
     BrowseCategory.ALL -> R.string.category_all
+    BrowseCategory.INSTALLED -> R.string.category_installed
     BrowseCategory.GAMES -> R.string.category_games
     BrowseCategory.EMULATORS -> R.string.category_emulators
     BrowseCategory.APPS -> R.string.category_apps

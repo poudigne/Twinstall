@@ -6,21 +6,9 @@ import io.github.poudigne.twinstall.release.ReleaseInfo
 import io.github.poudigne.twinstall.release.Resolution
 import io.github.poudigne.twinstall.release.ResolutionError
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class PrimaryActionTest {
-    @Test
-    fun normalizesEveryTagFormatInTheCatalog() {
-        assertEquals("1.0.6", normalizeVersion("v1.0.6"))
-        assertEquals("1.7.0", normalizeVersion("1.7.0"))
-        assertEquals("0.1.5-beta14", normalizeVersion("android-0.1.5-beta14"))
-        assertEquals("2127.1", normalizeVersion("2127.1"))
-        assertEquals("9.0.2p2", normalizeVersion("v9.0.2P2"))
-        assertNull(normalizeVersion("latest"))
-        assertNull(normalizeVersion(null))
-    }
-
     private fun latest(version: String) = ReleaseInfo.Resolved(Resolution(version, "u"))
     private fun installed(version: String?) = InstalledApp("p", version, 1)
 
@@ -33,6 +21,9 @@ class PrimaryActionTest {
         assertEquals(PrimaryAction.OPEN, primaryAction(installed("0.1.5-beta14"), latest("android-0.1.5-beta14"), null))
         assertEquals(PrimaryAction.OPEN, primaryAction(installed("9.0.2P2"), latest("v9.0.2P2"), null))
         assertEquals(PrimaryAction.UPDATE, primaryAction(installed(null), latest("2127.1"), null))
+        // Quirky version name from another installer, and an installed version newer than the latest.
+        assertEquals(PrimaryAction.OPEN, primaryAction(installed("2127.1-vanilla"), latest("2127.1"), null))
+        assertEquals(PrimaryAction.OPEN, primaryAction(installed("2.0"), latest("v1.0.6"), null))
     }
 
     @Test

@@ -2,6 +2,8 @@ package io.github.poudigne.twinstall.apps
 
 import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.release.ReleaseInfo
+import io.github.poudigne.twinstall.tracking.TrackedInstall
+import io.github.poudigne.twinstall.tracking.updateAvailable
 
 /** An installed package, as Android reports it. */
 data class InstalledApp(val packageName: String, val versionName: String?, val versionCode: Long)
@@ -21,31 +23,26 @@ enum class PrimaryAction {
 }
 
 /**
- * A version string reduced for comparison: everything before the first digit dropped (`v1.0.6`,
- * `android-0.1.5-beta14`) and lowercased. Null when it has no digit at all.
+ * Install when not installed, Update when app-tracking finds an update (the recorded release for
+ * Twinstall's own installs, lenient version comparison otherwise), Open when installed without one,
+ * Cancel while queued or downloading.
  */
-fun normalizeVersion(version: String?): String? {
-    if (version == null) return null
-    val start = version.indexOfFirst { it.isDigit() }
-    return if (start < 0) null else version.substring(start).trim().lowercase()
-}
-
-/**
- * Install when not installed, Update when the installed version differs from the latest, Open when
- * they match, Cancel while queued or downloading. Until Milestone 6 compares versions properly,
- * "differs" is plain inequality after [normalizeVersion].
- */
-fun primaryAction(installed: InstalledApp?, release: ReleaseInfo?, download: DownloadState?): PrimaryAction {
+fun primaryAction(
+    installed: InstalledApp?,
+    release: ReleaseInfo?,
+    download: DownloadState?,
+    record: TrackedInstall? = null,
+    versionNamePattern: String? = null,
+): PrimaryAction {
     when (download) {
         DownloadState.Queued, is DownloadState.Downloading -> return PrimaryAction.CANCEL
         DownloadState.Installing -> return PrimaryAction.BUSY
         is DownloadState.Failed, null -> Unit
     }
-    val latest = (release as? ReleaseInfo.Resolved)?.resolution?.version
+    val latest = (release as? ReleaseInfo.Resolved)?.resolution
     return when {
         installed == null -> if (latest != null) PrimaryAction.INSTALL else PrimaryAction.UNAVAILABLE
-        latest == null -> PrimaryAction.OPEN
-        normalizeVersion(installed.versionName) == normalizeVersion(latest) -> PrimaryAction.OPEN
-        else -> PrimaryAction.UPDATE
+        updateAvailable(installed, record, latest, versionNamePattern) == true -> PrimaryAction.UPDATE
+        else -> PrimaryAction.OPEN
     }
 }

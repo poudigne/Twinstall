@@ -69,6 +69,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/httpsUrl" }
         },
+        "versionNamePattern": {
+          "description": "Regular expression whose group 1 is the part of the installed app's version name to compare with release tags. Only for apps whose version names differ from their tags in a way lenient comparison gets wrong.",
+          "type": "string",
+          "minLength": 1
+        },
         "tags": {
           "type": "array",
           "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },

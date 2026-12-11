@@ -65,7 +65,8 @@ class BrowseLogicTest {
 
     @Test
     fun categoriesWrapAround() {
-        assertEquals(BrowseCategory.GAMES, BrowseCategory.ALL.next())
+        assertEquals(BrowseCategory.INSTALLED, BrowseCategory.ALL.next())
+        assertEquals(BrowseCategory.GAMES, BrowseCategory.INSTALLED.next())
         assertEquals(BrowseCategory.ALL, BrowseCategory.TOOLS.next())
         assertEquals(BrowseCategory.TOOLS, BrowseCategory.ALL.previous())
         assertEquals(BrowseCategory.EMULATORS, BrowseCategory.APPS.previous())

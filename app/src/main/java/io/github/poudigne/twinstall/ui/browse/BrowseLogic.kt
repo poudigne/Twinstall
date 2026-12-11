@@ -8,6 +8,9 @@ import java.util.Locale
 /** The category tabs, in display order. [category] is null for "All". */
 enum class BrowseCategory(val category: Category?) {
     ALL(null),
+
+    /** Installed catalog apps, whatever their category (catalog-browsing spec: the Installed tab). */
+    INSTALLED(null),
     GAMES(Category.GAME),
     EMULATORS(Category.EMULATOR),
     APPS(Category.APP),
@@ -22,13 +25,23 @@ fun BrowseCategory.previous(): BrowseCategory =
 /**
  * Apps of [category] matching [query], in catalog order. Every word of the query must appear
  * in the name, description or tags, ignoring case and accents ("pokemon" finds "Pokémon").
+ * Installed keeps the apps in [installedPackages], those with an update ([hasUpdate]) first.
  */
-fun filterApps(apps: List<CatalogApp>, category: BrowseCategory, query: String): List<CatalogApp> {
+fun filterApps(
+    apps: List<CatalogApp>,
+    category: BrowseCategory,
+    query: String,
+    installedPackages: Set<String> = emptySet(),
+    hasUpdate: (CatalogApp) -> Boolean = { false },
+): List<CatalogApp> {
     val words = fold(query).split(Regex("\\s+")).filter { it.isNotEmpty() }
-    return apps.filter { app ->
+    val matching = apps.filter { app ->
         (category.category == null || app.category == category.category) &&
+            (category != BrowseCategory.INSTALLED || app.packageName in installedPackages) &&
             (words.isEmpty() || searchableText(app).let { text -> words.all { it in text } })
     }
+    // sortedBy is stable: catalog order is kept within each group.
+    return if (category == BrowseCategory.INSTALLED) matching.sortedBy { if (hasUpdate(it)) 0 else 1 } else matching
 }
 
 /** Keeps [previousId] selected while it is visible; otherwise selects the first visible app. */

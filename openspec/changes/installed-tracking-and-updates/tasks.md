@@ -2,17 +2,17 @@
 
 ## 1. Tracking store
 
-- [ ] 1.1 Add Room 2.8.5 and KSP 2.3.15 (version catalog, plugin, `room-runtime`, `room-ktx`, `room-compiler` via KSP, `room-testing`). Check that `./gradlew assembleDebug lint testDebugUnitTest` passes with AGP 9's built-in Kotlin. If KSP can't run, record why here and implement 1.2 as a JSON file store behind the same interface.
-- [ ] 1.2 `tracking/`: `TrackedInstall` entity, DAO (`observeAll`, `upsert`, `delete`), `TwinstallDatabase` and a `TrackedInstalls` repository built in `TwinstallApplication`. Verify with a Robolectric in-memory DAO test: upsert, replace, delete, and the observed flow.
-- [ ] 1.3 Record installs: `QueueItem` gains `channel` (`stable`) and `publishedAt`. `InstallManager` keeps committed items until their result arrives, and on SUCCESS upserts a record with the versionCode Android reports. Verify with unit tests that a record is written on success and not on failure or abort.
-- [ ] 1.4 Record validity: on each installed-apps refresh, delete records whose package is gone or whose versionCode differs. Verify with unit tests: uninstalled, replaced, still valid.
+- [x] 1.1 Add Room 2.8.5 and KSP 2.3.15 (version catalog, plugin, `room-runtime`, `room-ktx`, `room-compiler` via KSP, `room-testing`). Check that `./gradlew assembleDebug lint testDebugUnitTest` passes with AGP 9's built-in Kotlin. If KSP can't run, record why here and implement 1.2 as a JSON file store behind the same interface. Done: Room 2.8.5 and KSP 2.3.15 build with AGP 9.5 built-in Kotlin (kspDebugKotlin runs).
+- [x] 1.2 `tracking/`: `TrackedInstall` entity, DAO (`observeAll`, `upsert`, `delete`), `TwinstallDatabase` and a `TrackedInstalls` repository built in `TwinstallApplication`. Verify with a Robolectric in-memory DAO test: upsert, replace, delete, and the observed flow.
+- [x] 1.3 Record installs: `QueueItem` gains `channel` (`stable`) and `publishedAt`. `InstallManager` keeps committed items until their result arrives, and on SUCCESS upserts a record with the versionCode Android reports. Verify with unit tests that a record is written on success and not on failure or abort.
+- [x] 1.4 Record validity: on each installed-apps refresh, delete records whose package is gone or whose versionCode differs. Verify with unit tests: uninstalled, replaced, still valid.
 
 ## 2. Update detection
 
-- [ ] 2.1 `compareVersions` (prefix dropped, numeric parts, alpha < beta < rc < release, other suffixes ignored) and `updateAvailable(installed, record, latest, versionNamePattern)`. Verify with unit tests over the real formats: `v1.0.6`, `1.7.0`, `2127.1` vs `2127.1-vanilla`, `android-0.1.5-beta14` vs `0.1.5-beta13` and `0.1.5-rc1`, `v9.0.2P2`. Also the record cases: same release, newer release, withdrawn release, no dates, and no record.
-- [ ] 2.2 `primaryAction` uses `updateAvailable` instead of string equality, wired through `BrowseUiState` (tracked records, catalog patterns). Update the Milestone 5 tests to match. Verify that Azahar `2127.1-vanilla` gives Open.
-- [ ] 2.3 Check installed apps at launch and on resume: `BrowseViewModel` resolves every installed catalog app whenever the installed set changes. Verify with a view-model test: with 2 of 4 apps installed, the 2 installed ones are resolved without being selected, and the others are not.
-- [ ] 2.4 Catalog `versionNamePattern`: `schema.json`, `CatalogApp`, and the `check_sources.py` check (compiles, has group 1). Verify that schema and source checks pass on the catalog, and that a bad pattern fails the check.
+- [x] 2.1 `compareVersions` (prefix dropped, numeric parts, alpha < beta < rc < release, other suffixes ignored) and `updateAvailable(installed, record, latest, versionNamePattern)`. Verify with unit tests over the real formats: `v1.0.6`, `1.7.0`, `2127.1` vs `2127.1-vanilla`, `android-0.1.5-beta14` vs `0.1.5-beta13` and `0.1.5-rc1`, `v9.0.2P2`. Also the record cases: same release, newer release, withdrawn release, no dates, and no record.
+- [x] 2.2 `primaryAction` uses `updateAvailable` instead of string equality, wired through `BrowseUiState` (tracked records, catalog patterns). Update the Milestone 5 tests to match. Verify that Azahar `2127.1-vanilla` gives Open.
+- [x] 2.3 Check installed apps at launch and on resume: `BrowseViewModel` resolves every installed catalog app whenever the installed set changes. Verify with a view-model test: with 2 of 4 apps installed, the 2 installed ones are resolved without being selected, and the others are not.
+- [x] 2.4 Catalog `versionNamePattern`: `schema.json`, `CatalogApp`, and the `check_sources.py` check (compiles, has group 1). Verify that schema and source checks pass on the catalog, and that a bad pattern fails the check. Done: the check lives in `validate_catalog.py` (the offline validator CI runs), not `check_sources.py`, with a new `invalid-version-name-pattern.json` fixture.
 
 ## 3. UI
 

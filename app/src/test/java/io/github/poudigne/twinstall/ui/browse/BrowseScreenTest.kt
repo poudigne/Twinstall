@@ -52,8 +52,23 @@ class BrowseScreenTest {
         val releases = io.github.poudigne.twinstall.release.ReleaseRepository({
             io.github.poudigne.twinstall.release.ResolveResult.Success(io.github.poudigne.twinstall.release.Resolution("v1.0", "u"))
         })
-        val vm = BrowseViewModel(catalogState, releases, resolveDelayMs = 0) {}
-        val installedFlow = MutableStateFlow(installed)
+        // Installed apps come from Robolectric's package manager, as on a device.
+        val pm = compose.activity.packageManager
+        installed.values.forEach { app ->
+            org.robolectric.Shadows.shadowOf(pm).installPackage(
+                android.content.pm.PackageInfo().apply {
+                    packageName = app.packageName
+                    versionName = app.versionName
+                    longVersionCode = app.versionCode
+                },
+            )
+        }
+        val vm = BrowseViewModel(
+            catalogState,
+            releases,
+            resolveDelayMs = 0,
+            installedApps = io.github.poudigne.twinstall.apps.InstalledApps(pm),
+        ) {}
         val actions = object : BrowseActions {
             override fun selectCategory(category: BrowseCategory) = vm.selectCategory(category)
             override fun nextCategory() = vm.nextCategory()
@@ -72,8 +87,7 @@ class BrowseScreenTest {
         compose.setContent {
             TwinstallTheme {
                 val state by vm.uiState.collectAsState()
-                val installedNow by installedFlow.collectAsState()
-                BrowseScreen(state.copy(installed = installedNow), "0.1.0", actions)
+                BrowseScreen(state, "0.1.0", actions)
             }
         }
         compose.waitForIdle()
@@ -95,7 +109,13 @@ class BrowseScreenTest {
     @Test
     @Config(qualifiers = "w834dp-h468dp-land")
     fun shoulderButtonsSwitchCategoryWithWrapAround() {
+        installed = mapOf("com.example.pokedaisy" to io.github.poudigne.twinstall.apps.InstalledApp("com.example.pokedaisy", "1.0", 1))
         launch()
+        press("card-pokedaisy", Key.ButtonR1) // INSTALLED, right after All
+        compose.onNodeWithTag("tab-INSTALLED").assertIsSelected()
+        compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
+        compose.onNodeWithTag("card-melonds").assertDoesNotExist()
+
         press("card-pokedaisy", Key.ButtonR1)
         compose.onNodeWithTag("tab-GAMES").assertIsSelected()
         compose.onNodeWithTag("card-melonds").assertDoesNotExist()
@@ -104,6 +124,7 @@ class BrowseScreenTest {
         compose.onNodeWithTag("card-melonds").assertIsFocused()
 
         press("card-melonds", Key.ButtonL1)
+        press("card-pokedaisy", Key.ButtonL1) // INSTALLED
         press("card-pokedaisy", Key.ButtonL1) // ALL
         press("card-pokedaisy", Key.ButtonL1) // wraps to TOOLS
         compose.onNodeWithTag("tab-TOOLS").assertIsSelected()
