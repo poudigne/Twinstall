@@ -1,0 +1,40 @@
+# release-resolution Specification
+
+## Purpose
+
+Defines how the Twinstall app finds an app's latest version and APK from the app's catalog source, how it limits requests to the source, and what it tells the user about the release.
+
+## Requirements
+
+### Requirement: Resolve the latest release
+For a catalog app, Twinstall SHALL determine its latest version and APK URL from its source with the catalog-format rules: for `github`, the newest non-draft matching release (prereleases only if allowed), versioned by its tag; for `html`, the first page link matching `apkPattern`, versioned by `versionPattern` group 1. It SHALL also report the download size and release date when the source provides them.
+
+#### Scenario: GitHub app
+- **WHEN** the details of a GitHub-sourced app are shown and its newest matching release is `v1.0.6` with asset `gbaduo-v1.0.6.apk`
+- **THEN** the details show version `v1.0.6`, its release date and the asset's size
+
+#### Scenario: HTML app
+- **WHEN** the details of PokeDaisy are shown and its page links to `/dl/v1.7.0/PokeDaisy-1.7.0.apk`
+- **THEN** the details show version `1.7.0`, and the download URL is that link resolved against the page
+
+#### Scenario: Prerelease-only project
+- **WHEN** an app's entry allows prereleases and its only matching releases are prereleases
+- **THEN** the newest prerelease is used
+
+### Requirement: Limit requests to sources
+Twinstall SHALL resolve an app only when its release information is needed (its details are shown, or it is installed or updated). It SHALL reuse a result for at least 30 minutes, and SHALL send conditional requests (ETag) to GitHub, so browsing does not exhaust GitHub's anonymous rate limit.
+
+#### Scenario: Browse back and forth
+- **WHEN** the user moves away from an app and back within 30 minutes
+- **THEN** its release information is shown again without a new request
+
+#### Scenario: Rate limited
+- **WHEN** GitHub answers that the rate limit is exhausted
+- **THEN** the details say that the release can't be checked right now and when to retry, and the primary action is unavailable for that app
+
+### Requirement: Resolution failures are explained
+When resolution fails, the details SHALL say why in plain words (no network, source unreachable, no matching APK, page changed), and the primary action SHALL be unavailable until a later resolution succeeds.
+
+#### Scenario: No matching asset
+- **WHEN** an app's newest releases have no asset matching `assetPattern`
+- **THEN** the details say that no installable APK was found for this app

@@ -22,7 +22,7 @@ When the device has a presentation display (a secondary display that apps may dr
 - **THEN** the bottom screen shows a short message matching the top screen's state instead of details
 
 ### Requirement: Details controls
-In every layout, the shown details SHALL be driven without any mode: the right stick's vertical axis scrolls them (faster with more tilt, past a dead zone), L2 and R2 page screenshots, and X opens the homepage. These controls SHALL NOT move grid focus, and A SHALL have no details action on wide layouts (it is reserved for installing). A footer legend SHALL show them.
+In every layout, the shown details SHALL be driven without any mode: the right stick's vertical axis scrolls them (faster with more tilt, past a dead zone), L2 and R2 page screenshots, and X opens the homepage. These controls SHALL NOT move grid focus. On wide layouts A SHALL run the focused app's primary action (install, update, open or cancel). A footer legend SHALL show the details controls.
 
 #### Scenario: Scroll with the right stick
 - **WHEN** an app's details are taller than the bottom screen and the user tilts the right stick down
