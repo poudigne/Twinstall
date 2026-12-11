@@ -31,7 +31,7 @@ Roadmap milestones map one-to-one to change names (see `docs/PROJECT_PLAN.md`). 
 ## Rules
 - **Never distribute ROMs, BIOS files, or copyrighted game assets.** Catalog entries may only describe what the user must supply (`setup` field).
 - **Controller-first UX:** every screen must be fully usable with the D-pad, A/B, and the shoulder buttons. Touch is optional.
-- **Dual screen:** design for top screen = browse, bottom screen = details. Always provide a single-screen fallback.
+- **Dual screen:** design for top screen = browse, bottom screen = details. The Retroid Pocket Duo is the target: verify on the Duo. Other devices (phones, emulators) are best-effort: keep the cheap single-screen fallbacks that already exist, but phone polish and phone/emulator checks are optional, and a phone-only crash is not a release blocker.
 - Catalog changes must validate against `catalog/schema.json`.
 
 ## Commands
