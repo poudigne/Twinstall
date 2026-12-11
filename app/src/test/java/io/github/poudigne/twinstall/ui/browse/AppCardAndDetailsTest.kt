@@ -141,7 +141,7 @@ class AppCardAndDetailsTest {
 
     @Test
     fun installedCardsShowTheMarkAndKeepTheirHeight() {
-        // The placement is still undecided (task 2.3); check the one in use.
+        // The mark sits beside the dual-screen chip.
         run {
             compose.setContent {
                 TwinstallTheme {

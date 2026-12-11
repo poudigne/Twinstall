@@ -1,0 +1,77 @@
+# app-tracking Specification
+
+## Purpose
+
+Defines how Twinstall remembers what it installed and decides whether an installed catalog app has an update: per release channel for its own installs, by lenient version comparison for apps installed elsewhere, and how updates are shown without focusing each card.
+
+## Requirements
+
+### Requirement: Tracked installs
+When Twinstall installs an app, it SHALL record the app id, package name, channel, release tag, asset, publish date when known, and the version code Android reports after the install. Every app SHALL have a single channel, `stable`, until channels are exposed. A record SHALL be discarded when the app is uninstalled, or when the installed version code no longer matches the record (the app was replaced from another source).
+
+#### Scenario: Record after install
+- **WHEN** Twinstall installs GBADuo `v1.0.6` and Android reports success
+- **THEN** a record says GBADuo was installed from channel `stable`, tag `v1.0.6`, with its asset and version code
+
+#### Scenario: Replaced from another source
+- **WHEN** a recorded app is later updated by another installer and its version code changes
+- **THEN** Twinstall discards the record and treats the app as installed elsewhere
+
+### Requirement: Updates within the installed channel
+For an app with a valid record, Twinstall SHALL offer an update only when the newest release of the recorded channel is a different release (tag or asset) published later than the recorded one, or with an unknown date when the tag differs. It SHALL NOT compare version strings for such apps, and SHALL NOT offer releases from other channels.
+
+#### Scenario: New stable release
+- **WHEN** GBADuo `v1.0.6` was installed by Twinstall and the newest stable release is `v1.0.7`, published later
+- **THEN** GBADuo has an update
+
+#### Scenario: Same release despite a quirky version name
+- **WHEN** Twinstall installed a release tagged `2127.1` whose APK reports version name `2127.1-vanilla`, and `2127.1` is still the newest release
+- **THEN** the app has no update
+
+#### Scenario: Older release published
+- **WHEN** the recorded release is newer than every release in its channel (e.g. a release was withdrawn)
+- **THEN** the app has no update
+
+### Requirement: Lenient comparison for other installs
+For an installed app without a valid record, Twinstall SHALL compare its version name (after the entry's `versionNamePattern`, when present) with the latest release of the default channel: prefix before the first digit dropped, numeric parts compared in order (missing parts are 0), prerelease markers ranked alpha < beta < rc < release, other suffixes ignored. An update SHALL be offered only when the latest version is greater.
+
+#### Scenario: Quirky suffix from another installer
+- **WHEN** Azahar installed by Obtainium reports `2127.1-vanilla` and the latest tag is `2127.1`
+- **THEN** Azahar has no update
+
+#### Scenario: Older version installed elsewhere
+- **WHEN** an app installed elsewhere reports `1.0.5` and the latest tag is `v1.0.6`
+- **THEN** the app has an update
+
+#### Scenario: Prerelease ordering
+- **WHEN** an app reports `0.1.5-beta13` and the latest tag is `android-0.1.5-beta14`
+- **THEN** the app has an update, and `0.1.5-rc1` installed against `0.1.5-beta14` has none
+
+### Requirement: Skip this version
+From the More options menu, the user SHALL be able to skip an app's latest release. A skipped release SHALL not count as an update: no update mark, not in the Installed tab's count or its updates-first order, and A SHALL offer Open. A later release (any other tag) SHALL be offered again. The menu SHALL offer to undo the skip ("Offer <tag> again") while that release is the latest. Skips SHALL persist across restarts and SHALL be forgotten when the app is uninstalled.
+
+#### Scenario: Skip a release
+- **WHEN** GBADuo v1.0.5 is installed, v1.0.6 is out, and the user chooses "Skip v1.0.6"
+- **THEN** GBADuo's card shows the installed mark instead of the update mark, the Installed tab's count drops by one, and A opens GBADuo
+
+#### Scenario: Next release
+- **WHEN** v1.0.6 was skipped and v1.0.7 is published
+- **THEN** GBADuo shows the update mark again and A updates it to v1.0.7
+
+#### Scenario: Undo
+- **WHEN** v1.0.6 was skipped and the user chooses "Offer v1.0.6 again"
+- **THEN** the update mark comes back and A updates
+
+### Requirement: Installed apps are checked at launch
+At launch and whenever Twinstall returns to the foreground, Twinstall SHALL look up the latest release of every installed catalog app, within the release cache's limits, so that update marks and the Installed tab are current without focusing each card. Apps that are not installed SHALL still be looked up only when needed.
+
+#### Scenario: Update visible without focus
+- **WHEN** Twinstall launches and an installed app that is not focused has an update
+- **THEN** its card shows the update mark once its release is known
+
+### Requirement: Update mark on cards
+The card of an installed app that has an update SHALL show an update mark instead of the installed mark, in the same place and style family, visible without focus. Cards SHALL keep the same height.
+
+#### Scenario: Update mark
+- **WHEN** GBADuo `1.0.5` is installed, `v1.0.6` is the latest release, and focus is on another card
+- **THEN** GBADuo's card shows the update mark and not the installed mark

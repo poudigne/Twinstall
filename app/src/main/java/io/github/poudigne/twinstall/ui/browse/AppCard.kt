@@ -164,21 +164,14 @@ fun AppCard(
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     DualScreenBadge(app.dualScreen)
-                    if (installed && InstalledBadgePlacement == BadgePlacement.BESIDE_CHIP) StatusMark(app.id, hasUpdate)
+                    // The installed or update mark sits beside the chip (placement chosen in task 3.5).
+                    if (installed) StatusMark(app.id, hasUpdate)
                 }
             }
         }
     }
-        if (installed && InstalledBadgePlacement == BadgePlacement.CORNER) {
-            StatusMark(app.id, hasUpdate, Modifier.align(Alignment.TopEnd).padding(10.dp))
-        }
     }
 }
-
-/** Where the installed mark goes: still to be chosen (task 2.3), so both placements stay for now. */
-internal enum class BadgePlacement { BESIDE_CHIP, CORNER }
-
-internal var InstalledBadgePlacement = BadgePlacement.BESIDE_CHIP
 
 /** The installed mark, or the update mark when [hasUpdate] (app-tracking spec, "Update mark on cards"). */
 @Composable
