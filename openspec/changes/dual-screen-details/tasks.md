@@ -29,7 +29,7 @@
 
 ## 4. Second display
 
-- [ ] 4.1 Add `dualscreen/PresentationDisplays` (`Flow<Display?>` over `DisplayManager`) and the pure `detailsModeAction(key)` mapping. Verify with Robolectric tests using `ShadowDisplayManager.addDisplay` and `removeDisplay` (emits on add and remove, and ignores the default display), and with unit tests for the key mapping.
+- [x] 4.1 Add `dualscreen/PresentationDisplays` (`Flow<Display?>` over `DisplayManager`) and the pure `detailsModeAction(key)` mapping. Verify with Robolectric tests using `ShadowDisplayManager.addDisplay` and `removeDisplay` (emits on add and remove, and ignores the default display), and with unit tests for the key mapping.
 - [ ] 4.2 Add `DetailsPresentation` and `SecondScreenDetails` (details at 640×480 dp with a larger strip, and messages for loading, empty and no-catalog), and wire `MainActivity`: collect the display, then show and dismiss with the lifecycle and display changes. Verify with a Robolectric test that a presentation display shows the presentation with the focused app's name, and that removing it dismisses the presentation.
 - [ ] 4.3 Extend `BrowseScreen` with `detailsOnSecondScreen`: full-width grid, hint lines, details mode (A, D-pad up/down/left/right, A for homepage, B to leave, L1/R1/Y leave and act), and refocusing the last card on a layout switch. Verify with Robolectric tests for each details-mode key and for the switch between layouts, and that the full `./gradlew assembleDebug lint testDebugUnitTest` passes.
 
