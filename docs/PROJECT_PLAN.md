@@ -80,7 +80,7 @@ Twinstall/
 We don't yet know whether the bottom screen is a secondary `Display` that `Presentation` can use, or whether it needs `ActivityOptions.setLaunchDisplayId`. We also don't know how input focus is routed between the two screens. Milestone 4 starts with a small spike activity on the real device to settle this.
 
 ## Roadmap
-Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-change` → `openspec-archive-change`).
+Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-change` → `openspec-archive-change`), delivered in one PR. The change is archived on the branch before merging. CI's "OpenSpec archived" check and the `main` branch protection enforce this.
 
 | # | Change | Outcome | Status |
 |---|---|---|---|
