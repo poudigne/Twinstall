@@ -148,7 +148,7 @@ fun BrowseScreen(state: BrowseUiState, versionName: String?, actions: BrowseActi
             val selected = state.selectedApp
 
             Column(Modifier.fillMaxSize()) {
-                Header(state, versionName)
+                Header(state, versionName, statusBesideTitle = twoPane)
                 CategoryTabs(state.category, actions::selectCategory, Modifier.focusRequester(tabsFocus))
                 if (state.searchOpen) {
                     SearchField(
@@ -273,7 +273,8 @@ private fun AppGrid(
 }
 
 @Composable
-private fun Header(state: BrowseUiState, versionName: String?) {
+private fun Header(state: BrowseUiState, versionName: String?, statusBesideTitle: Boolean) {
+    val status = catalogStatusText(catalogStatusLine(state.catalogState))
     Row(
         Modifier
             .fillMaxWidth()
@@ -287,22 +288,31 @@ private fun Header(state: BrowseUiState, versionName: String?) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
         )
-        Spacer(Modifier.weight(1f))
-        // Plain text, never focusable (catalog-sync spec).
-        Text(
-            catalogStatusText(catalogStatusLine(state.catalogState)),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.testTag("catalog-status"),
-        )
+        if (statusBesideTitle) {
+            Spacer(Modifier.weight(1f))
+            StatusText(status, Modifier.padding(start = 16.dp))
+        }
     }
+    // Narrow screens: the status gets its own line instead of colliding with the version.
+    if (!statusBesideTitle) StatusText(status, Modifier.padding(horizontal = 20.dp))
     Text(
         stringResource(R.string.controls_hint),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
         modifier = Modifier.padding(horizontal = 20.dp),
+    )
+}
+
+/** The catalog status line: plain text, never focusable (catalog-sync spec). */
+@Composable
+private fun StatusText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier.testTag("catalog-status"),
     )
 }
 

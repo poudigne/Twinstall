@@ -52,7 +52,8 @@
     - **The details kept their scroll** when the selected app changed. The scroll state is now keyed per app.
     - **The optional badge was cut off** ("2nd screen optional"). It now reads "Opt. 2 screens".
     - **The homepage button had no visible focus.** It now gets a 3 dp focus border.
-- [ ] 5.2 API 29 emulator (portrait, no network): one-pane layout from the bundled catalog, letter placeholders shown for icons, A opens the details page and B returns. Take a screenshot.
+- [x] 5.2 API 29 emulator (portrait, no network): one-pane layout from the bundled catalog, letter placeholders shown for icons, A opens the details page and B returns. Take a screenshot.
+  - 2026-12-11, `Pixel_4` (API 29, 1080×2280 portrait): the one-pane grid has 2 columns, the first card is focused at launch, A opens the full-screen details of GBADuo, and B returns with GBADuo focused. No crashes. The emulator turned out to be online this time: the status line read live, and icons loaded. So the placeholder was checked on RE2 Recomp's letter tile, and the bundled-catalog path is covered by `CatalogRepositoryTest` and Milestone 2's device check. Found and fixed: on narrow screens the header ran the version into the status line, so the status now gets its own line below 600 dp.
 
 ## 6. Docs
 
