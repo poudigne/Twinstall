@@ -79,6 +79,15 @@ Twinstall/
 
 Focus is always visible (3 dp border). Cards are focusable even in touch mode, so a controller user sees focus from launch.
 
+**With a second display (the Duo's bottom screen)** the grid spans the top screen and the bottom screen shows the focused app's details. Keys always reach the top window, so the bottom screen is driven from there:
+
+| Button | Grid | Details mode |
+|---|---|---|
+| D-pad | Move (the bottom screen follows) | ▲▼ scroll the bottom screen, ◀▶ previous / next screenshot |
+| A | Enter details mode | Open the homepage |
+| B | Exit the app | Leave details mode (same card focused) |
+| L1 / R1 / Y | Category / search | Leave details mode, then category / search |
+
 ### App packages (`app/src/main/java/.../twinstall/`)
 | Package | Responsibility |
 |---|---|
@@ -87,11 +96,11 @@ Focus is always visible (3 dp border). Cards are focusable even in touch mode, s
 | `install/` | Download to cache with progress, then install through a `PackageInstaller` session. Needs `REQUEST_INSTALL_PACKAGES` and handles the "install unknown apps" permission flow. |
 | `tracking/` | Room DB of tracked apps. Reads installed `versionName`/`versionCode` with `PackageManager` and compares them to the release tag (lenient semver). |
 | `updates/` | Periodic WorkManager check that posts notifications (`POST_NOTIFICATIONS` permission). |
-| `dualscreen/` | Detect the second display with `DisplayManager` and render details on it through a Compose-hosted `Presentation`. On one display, fall back to a list-detail layout. |
+| `dualscreen/` | Detect the presentation display (`DisplayManager` listener), render the details on it through a non-focusable, Compose-hosted `Presentation`, and map details-mode keys. On one display, the browser uses its list-detail layouts. |
 | `ui/` | Compose screens and focus handling for D-pad, A/B, Y and shoulder buttons. `ui/browse/`: the catalog browser (grid, categories, search, `AppDetailsPane`). Installed/Updates and Settings come later. |
 
-### Key risk: how the Duo exposes its second screen
-We don't yet know whether the bottom screen is a secondary `Display` that `Presentation` can use, or whether it needs `ActivityOptions.setLaunchDisplayId`. We also don't know how input focus is routed between the two screens. Milestone 4 starts with a small spike activity on the real device to settle this.
+### Second screen: how the Duo exposes it (resolved in Milestone 4)
+The bottom screen is display 2, "Built-in Screen#2": 1280×960 at 320 dpi (640×480 dp), `FLAG_PRESENTATION`, trusted, same display group as the top screen (display 0, 1920×1080 at 369 dpi). A `Presentation` draws on it over the Cocoon launcher's `ExternalDisplayActivity`, and dismissing it in `onStop` gives the screen back. Keys go to the top-focused display, which stays 0 **only if the presentation window is `FLAG_NOT_FOCUSABLE`**: otherwise one tap on the bottom screen moves key focus there. Touch still reaches a non-focusable presentation.
 
 ## Roadmap
 Each milestone is one OpenSpec change (`openspec-propose` → `openspec-apply-change` → `openspec-archive-change`), delivered in one PR. The change is archived on the branch before merging. CI's "OpenSpec archived" check and the `main` branch protection enforce this.

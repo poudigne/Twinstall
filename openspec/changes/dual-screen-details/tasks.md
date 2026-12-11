@@ -61,7 +61,7 @@
 
 ## 6. Docs
 
-- [ ] 6.1 Update `README.md` (controls with details mode, screenshots rules for catalog entries) and `docs/PROJECT_PLAN.md` (key risk resolved with the display facts, the controller mapping with details mode, and `dualscreen/` in the package table). Verify that the documented commands run and that `openspec validate --all` passes.
+- [x] 6.1 Update `README.md` (controls with details mode, screenshots rules for catalog entries) and `docs/PROJECT_PLAN.md` (key risk resolved with the display facts, the controller mapping with details mode, and `dualscreen/` in the package table). Verify that the documented commands run and that `openspec validate --all` passes.
 
 ## Workflow follow-up
 

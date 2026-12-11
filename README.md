@@ -38,6 +38,7 @@ Rules:
 - `packageName` must be the APK's real application ID (check with `aapt2 dump badging <apk>`).
 - `setup` says what the user must supply (their own ROM, game files…) and how. Never link to ROMs, BIOS, firmware or game data.
 - Every URL is HTTPS.
+- `screenshots` (optional): 3–5 images the project itself publishes (README, `docs/` or site images; raw GitHub URLs), ideally showing the second screen. Skip animated clips. Don't host screenshots in this repo.
 - `icon`: link the project's own icon (PNG, WebP, JPEG or SVG), e.g. the raw GitHub URL of `mipmap-xxxhdpi/ic_launcher.png`, or the site's `apple-touch-icon.png`. Leave it out if the project publishes no image file: the app shows a lettered tile instead. Don't host icons in this repo.
 
 Check your entry before opening a PR (needs Python 3 and `pip install jsonschema`):
@@ -47,7 +48,7 @@ python catalog/tools/validate_catalog.py                     # what CI's "Catalo
 python catalog/tools/check_sources.py --only <id>            # resolves the live source: prints version + APK URL
 ```
 
-`check_sources.py` contacts GitHub and the apps' sites, checks that each `icon` serves an image, and warns about entries without one. Set `GITHUB_TOKEN` to avoid GitHub's anonymous rate limit.
+`check_sources.py` contacts GitHub and the apps' sites, checks that each `icon` and screenshot serves an image, and warns about entries without one. Set `GITHUB_TOKEN` to avoid GitHub's anonymous rate limit.
 
 ## Controls
 
@@ -58,6 +59,8 @@ python catalog/tools/check_sources.py --only <id>            # resolves the live
 | B | Leave the details or search; on the grid, exit |
 | L1 / R1 | Previous / next category |
 | Y | Search |
+
+**On the Retroid Pocket Duo** the grid uses the top screen and the focused app's details (with screenshots) show on the bottom screen. A turns on *details mode*, which controls the bottom screen from the controller: D-pad up/down scroll, left/right change screenshot, A opens the homepage, B leaves. You can also scroll and tap the bottom screen directly. When you leave Twinstall, the bottom screen goes back to your launcher.
 
 ## Contributing
 
