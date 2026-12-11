@@ -4,23 +4,50 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.Display
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import io.github.poudigne.twinstall.dualscreen.DetailsPresentation
+import io.github.poudigne.twinstall.dualscreen.SecondScreen
+import io.github.poudigne.twinstall.dualscreen.SecondScreenDetails
+import io.github.poudigne.twinstall.dualscreen.presentationDisplay
 import io.github.poudigne.twinstall.ui.browse.BrowseActions
 import io.github.poudigne.twinstall.ui.browse.BrowseCategory
 import io.github.poudigne.twinstall.ui.browse.BrowseScreen
 import io.github.poudigne.twinstall.ui.browse.BrowseViewModel
 import io.github.poudigne.twinstall.ui.theme.TwinstallTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: BrowseViewModel by viewModels { BrowseViewModel.Factory }
+
+    /** Non-null while details are shown on a second display (dual-screen spec). */
+    private var secondScreen by mutableStateOf<SecondScreen?>(null)
+    private var presentation: DetailsPresentation? = null
+
+    private val actions = object : BrowseActions {
+        override fun selectCategory(category: BrowseCategory) = viewModel.selectCategory(category)
+        override fun nextCategory() = viewModel.nextCategory()
+        override fun previousCategory() = viewModel.previousCategory()
+        override fun openSearch() = viewModel.openSearch()
+        override fun setQuery(query: String) = viewModel.setQuery(query)
+        override fun closeSearch() = viewModel.closeSearch()
+        override fun select(appId: String) = viewModel.select(appId)
+        override fun openUrl(url: String) = openInBrowser(url)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The app theme is always dark, so the system bars must use light icons whatever
@@ -32,22 +59,47 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             TwinstallTheme {
-                val viewModel: BrowseViewModel = viewModel(factory = BrowseViewModel.Factory)
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
-                val actions = remember(viewModel) {
-                    object : BrowseActions {
-                        override fun selectCategory(category: BrowseCategory) = viewModel.selectCategory(category)
-                        override fun nextCategory() = viewModel.nextCategory()
-                        override fun previousCategory() = viewModel.previousCategory()
-                        override fun openSearch() = viewModel.openSearch()
-                        override fun setQuery(query: String) = viewModel.setQuery(query)
-                        override fun closeSearch() = viewModel.closeSearch()
-                        override fun select(appId: String) = viewModel.select(appId)
-                        override fun openUrl(url: String) = openInBrowser(url)
-                    }
-                }
-                BrowseScreen(state = state, versionName = BuildConfig.VERSION_NAME, actions = actions)
+                BrowseScreen(state = state, versionName = BuildConfig.VERSION_NAME, actions = actions, secondScreen = secondScreen)
             }
+        }
+        // Follow the second display only while started: the presentation must not outlive the
+        // visible activity, so the bottom screen goes back to the system when we leave.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                presentationDisplay(this@MainActivity).collect(::useSecondDisplay)
+            }
+        }
+    }
+
+    override fun onStop() {
+        useSecondDisplay(null)
+        super.onStop()
+    }
+
+    private fun useSecondDisplay(display: Display?) {
+        if (display != null && presentation?.display?.displayId == display.displayId) return
+        presentation?.dismiss()
+        presentation = null
+        secondScreen = null
+        if (display == null) return
+
+        val screen = SecondScreen(display.displayId, scrollStepPx = display.mode.physicalHeight * 0.6f)
+        secondScreen = screen
+        presentation = DetailsPresentation(this, display) {
+            TwinstallTheme {
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                SecondScreenDetails(state, screen, onOpenUrl = ::openInBrowser)
+            }
+        }.also { shown ->
+            // The system dismisses a presentation whose display goes away: fall back to one screen.
+            shown.setOnDismissListener {
+                if (presentation === shown) {
+                    presentation = null
+                    secondScreen = null
+                }
+            }
+            shown.show()
         }
     }
 

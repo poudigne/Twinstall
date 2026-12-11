@@ -38,6 +38,8 @@
     <string name="search_no_results">No apps match “%1$s”.</string>
     <string name="category_empty">No apps in this category yet.</string>
     <string name="controls_hint">L1/R1 category · Y search · A details · B back</string>
+    <string name="hint_second_screen">Details on the bottom screen · A details mode · L1/R1 category · Y search · B exit</string>
+    <string name="hint_details_mode">Details mode · ▲▼ scroll · ◀▶ screenshots · A homepage · B back</string>
 
     <!-- Details -->
     <string name="details_setup">Setup</string>
