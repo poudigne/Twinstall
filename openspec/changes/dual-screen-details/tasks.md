@@ -25,7 +25,7 @@
 
 ## 3. Shared details
 
-- [ ] 3.1 Add `DetailsController` (app id, `ScrollState`, `PagerState`, reset on app change), make `AppDetailsPane` accept it (defaulting to an internal one), and add `ScreenshotStrip` (pager, page indicator, focusable in single-screen panes with D-pad left and right). Verify with Robolectric tests: the strip is absent without screenshots, D-pad right pages in the single-screen pane, and the controller resets when the app changes. The existing details tests still pass.
+- [x] 3.1 Add `DetailsController` (app id, `ScrollState`, `PagerState`, reset on app change), make `AppDetailsPane` accept it (defaulting to an internal one), and add `ScreenshotStrip` (pager, page indicator, focusable in single-screen panes with D-pad left and right). Verify with Robolectric tests: the strip is absent without screenshots, D-pad right pages in the single-screen pane, and the controller resets when the app changes. The existing details tests still pass.
 
 ## 4. Second display
 

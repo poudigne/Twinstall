@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -38,6 +37,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.m3.Markdown
 import io.github.poudigne.twinstall.R
@@ -61,9 +61,11 @@ fun sourceLabel(source: AppSource): SourceLabel = when (source) {
 }
 
 /**
- * Everything about one app. Self-contained so Milestone 4 can render it on the bottom screen.
+ * Everything about one app; rendered beside the grid, as a page, or on the second screen.
  * Text sections are focusable (with a visible outline) so the D-pad scrolls through them;
- * [firstFocus] lets the browser move focus into the pane.
+ * [firstFocus] lets the browser move focus into the pane. [controller] holds the scroll and
+ * screenshot position so another composition (the top screen's details mode) can drive them;
+ * [keyboardFocus] is false on the second screen, which never takes key focus.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -72,13 +74,17 @@ fun AppDetailsPane(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
     firstFocus: FocusRequester = remember { FocusRequester() },
+    controller: DetailsController = remember { DetailsController() },
+    screenshotHeight: Dp = 160.dp,
+    keyboardFocus: Boolean = true,
 ) {
+    // A new app starts at the top of its details, on its first screenshot.
+    val state = controller.stateFor(app)
     Column(
         modifier = modifier
             .testTag("details-${app.id}")
             .fillMaxWidth()
-            // A new app starts at the top of its details.
-            .verticalScroll(remember(app.id) { ScrollState(0) })
+            .verticalScroll(state.scroll)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -97,6 +103,14 @@ fun AppDetailsPane(
             Spacer(Modifier.height(8.dp))
             Text(app.description, style = MaterialTheme.typography.bodyLarge)
         }
+
+        ScreenshotStrip(
+            appId = app.id,
+            urls = app.screenshots,
+            pager = state.screenshots,
+            height = screenshotHeight,
+            keyboardPaging = keyboardFocus,
+        )
 
         FocusableSection {
             SectionTitle(stringResource(R.string.details_setup))
