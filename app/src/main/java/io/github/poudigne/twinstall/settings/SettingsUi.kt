@@ -107,7 +107,7 @@ fun TwinstallMenuDialog(onSettings: () -> Unit, onAbout: () -> Unit, onDismiss: 
     val first = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.app_name)) },
+        title = { Text(stringResource(R.string.app_title)) },
         text = {
             Column(Modifier.closeOnB(onDismiss)) {
                 TextButton(
@@ -221,7 +221,7 @@ fun AboutDialog(state: SelfUpdateState, actions: SettingsActions, onDismiss: () 
     val first = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.app_name)) },
+        title = { Text(stringResource(R.string.app_title)) },
         text = {
             Column(Modifier.closeOnB(onDismiss), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.about_version, state.versionName), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)

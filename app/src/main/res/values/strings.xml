@@ -53,6 +53,8 @@
     <string name="legend_screenshots">Screenshots</string>
     <string name="legend_homepage">Homepage</string>
     <string name="legend_more">More</string>
+    <!-- The title in the header and dialogs; dev builds override it (src/debug). -->
+    <string name="app_title">Twinstall</string>
     <string name="legend_menu">Menu</string>
     <string name="legend_menu_update">Menu · Twinstall update</string>
     <string name="about_title">About</string>

@@ -485,7 +485,7 @@ private fun Header(
             .padding(start = 20.dp, end = 20.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.app_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.width(10.dp))
         Text(
             versionLabel(versionName),

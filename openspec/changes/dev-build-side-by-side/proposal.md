@@ -5,7 +5,7 @@ The Duo now runs the release-signed Twinstall v1.0.0. A debug build has a differ
 ## What Changes
 
 - Debug builds use the application ID `io.github.poudigne.twinstall.dev`, so they install next to the release instead of replacing it. Each keeps its own data.
-- Their launcher name is "Twinstall Dev", and their icon has an amber background with "DEV" on the lower screen. Release builds are unchanged.
+- Their launcher name is "Twinstall Dev", and their icon has an amber background with "DEV" on the lower screen. Inside the app, the header and dialogs read "Twinstall (dev)" and the version "1.0.0-dev". Release builds are unchanged.
 - Self-update keeps targeting the release package: in a dev build, About's "Update" installs or updates the release Twinstall, never the dev build, and neither build lists the other as a catalog app.
 
 ## Capabilities

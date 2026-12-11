@@ -30,7 +30,7 @@ Install on a connected device or emulator:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug builds are **Twinstall Dev** (package `io.github.poudigne.twinstall.dev`, amber icon marked DEV). They install next to the release Twinstall instead of replacing it, each with its own settings. In a dev build, About's Update installs or updates the release app.
+Debug builds are **Twinstall Dev** (package `io.github.poudigne.twinstall.dev`, amber icon marked DEV, "Twinstall (dev)" and version `X.Y.Z-dev` in the app). They install next to the release Twinstall instead of replacing it, each with its own settings. In a dev build, About's Update installs or updates the release app.
 
 The app fetches the catalog from `main`. To try catalog changes from another branch, build with
 `./gradlew assembleDebug -Ptwinstall.catalogUrl=https://raw.githubusercontent.com/poudigne/Twinstall/<branch>/catalog/catalog.json`.

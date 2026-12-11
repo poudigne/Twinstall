@@ -112,7 +112,7 @@ class BrowseScreenTest {
     fun firstCardFocusedAtLaunchWithHeader() {
         launch()
         compose.onNodeWithTag("card-pokedaisy").assertIsFocused()
-        compose.onNodeWithText("Twinstall").assertIsDisplayed()
+        compose.onNodeWithText("Twinstall (dev)").assertIsDisplayed() // tests run on the debug build
         compose.onNodeWithText("Version 0.1.0").assertIsDisplayed()
         compose.onNodeWithTag("catalog-status").assertIsDisplayed()
     }
