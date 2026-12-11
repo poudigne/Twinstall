@@ -1,0 +1,41 @@
+# Tasks
+
+## 1. On-device spike
+
+- [ ] 1.1 On a throwaway branch, build a debug-only spike: a `Presentation` on display 2 hosting a `ComposeView` (with the activity's view-tree owners) that shows a counter, which D-pad presses on the top screen change. On the Duo, answer the four questions in design.md: draws over Cocoon, keys stay on top, touch reaches the presentation, and dismissing it in `onStop` restores Cocoon's screen. Record the answers with screenshots of both displays under this task. If any answer is "no", stop and revise the design before group 2. The spike code is not merged.
+
+## 2. Screenshots in the catalog
+
+- [ ] 2.1 Extend `check_sources.py` to check every `screenshots` URL (2xx, `image/*`) with the icon helper. Verify on a one-entry catalog that a broken screenshot URL fails and names the screenshot.
+- [ ] 2.2 Add `screenshots` to entries whose projects publish images (README, `docs/` or release images, raw GitHub URLs, about 3 to 5 each, preferring ones that show the second screen). Record which entries have none and why. Verify that `validate_catalog.py` passes and `check_sources.py` resolves all entries.
+
+## 3. Shared details
+
+- [ ] 3.1 Add `DetailsController` (app id, `ScrollState`, `PagerState`, reset on app change), make `AppDetailsPane` accept it (defaulting to an internal one), and add `ScreenshotStrip` (pager, page indicator, focusable in single-screen panes with D-pad left and right). Verify with Robolectric tests: the strip is absent without screenshots, D-pad right pages in the single-screen pane, and the controller resets when the app changes. The existing details tests still pass.
+
+## 4. Second display
+
+- [ ] 4.1 Add `dualscreen/PresentationDisplays` (`Flow<Display?>` over `DisplayManager`) and the pure `detailsModeAction(key)` mapping. Verify with Robolectric tests using `ShadowDisplayManager.addDisplay` and `removeDisplay` (emits on add and remove, and ignores the default display), and with unit tests for the key mapping.
+- [ ] 4.2 Add `DetailsPresentation` and `SecondScreenDetails` (details at 640×480 dp with a larger strip, and messages for loading, empty and no-catalog), and wire `MainActivity`: collect the display, then show and dismiss with the lifecycle and display changes. Verify with a Robolectric test that a presentation display shows the presentation with the focused app's name, and that removing it dismisses the presentation.
+- [ ] 4.3 Extend `BrowseScreen` with `detailsOnSecondScreen`: full-width grid, hint lines, details mode (A, D-pad up/down/left/right, A for homepage, B to leave, L1/R1/Y leave and act), and refocusing the last card on a layout switch. Verify with Robolectric tests for each details-mode key and for the switch between layouts, and that the full `./gradlew assembleDebug lint testDebugUnitTest` passes.
+
+## 5. Devices
+
+- [ ] 5.1 Duo, Wi-Fi on. Take screenshots of both displays (`screencap -d`) at each step:
+  - Launch: full-width grid on top, the first app's details on the bottom.
+  - The D-pad updates the bottom screen.
+  - A then D-pad down scrolls the bottom screen. Left and right page through FF7Recomp's screenshots.
+  - A opens the homepage.
+  - B leaves details mode; B again exits and the bottom screen returns to Cocoon.
+  - Home and back: Twinstall's bottom screen comes back.
+  - Touch on the bottom screen scrolls and swipes.
+  Ask the user to confirm the physical buttons. Record and fix issues before ticking.
+- [ ] 5.2 API 29 emulator: single-screen layouts with the screenshot strip. Then add a secondary display (Extended controls → Displays, or `adb emu` display commands) while Twinstall runs, and confirm the live switch both ways keeps the focused app. Take screenshots.
+
+## 6. Docs
+
+- [ ] 6.1 Update `README.md` (controls with details mode, screenshots rules for catalog entries) and `docs/PROJECT_PLAN.md` (key risk resolved with the display facts, the controller mapping with details mode, and `dualscreen/` in the package table). Verify that the documented commands run and that `openspec validate --all` passes.
+
+## Workflow follow-up
+
+- Archive this change on the branch (`openspec-archive-change`) before merging, mark Milestone 4 done in `docs/PROJECT_PLAN.md`, push, and mark the PR ready.
