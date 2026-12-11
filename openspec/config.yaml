@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  Twinstall is an Android app (Kotlin + Jetpack Compose) that browses a curated catalog of
+  games/apps recompiled for the Retroid Pocket Duo and downloads, installs and updates their APKs.
+  - Target device: Retroid Pocket Duo, Android 15 (API 35), two screens. minSdk 29, targetSdk 35.
+  - Dual screen: top screen = browse, bottom screen = details. Always include a single-screen fallback.
+  - Controller-first: every flow must work with D-pad, A/B and shoulder buttons alone; touch is optional.
+  - The catalog is catalog/catalog.json in this repo (validated by catalog/schema.json), fetched
+    by the app via raw.githubusercontent.com. App sources are GitHub releases for now.
+  - Never distribute ROMs, BIOS or copyrighted game assets; only describe what the user must supply.
+  - Roadmap and architecture: docs/PROJECT_PLAN.md.
+
+rules:
+  proposal:
+    - Always state what is out of scope
+    - Name the roadmap milestone this change belongs to
+  design:
+    - Call out behavior on single-screen devices and controller-only input when UI is involved
+  tasks:
+    - Keep each task to 2 hours or less
+    - End each task group with a verification step (test, build, or on-device/emulator check)

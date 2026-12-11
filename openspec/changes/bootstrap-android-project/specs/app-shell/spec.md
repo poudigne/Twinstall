@@ -1,0 +1,54 @@
+# Spec Delta
+
+## Purpose
+
+Defines what the Twinstall app is when installed (its identity and the Android versions it supports) and what it shows and accepts when launched, before any catalog features exist.
+
+## ADDED Requirements
+
+### Requirement: App identity
+The app SHALL be installable with application ID `io.github.poudigne.twinstall` and SHALL appear in the launcher with the name "Twinstall".
+
+#### Scenario: Install and find in launcher
+- **WHEN** the debug APK is installed on a device
+- **THEN** the launcher lists an app named "Twinstall" with package `io.github.poudigne.twinstall`
+
+### Requirement: Supported Android versions
+The app SHALL install and launch on Android 10 (API 29) through Android 15 (API 35), and SHALL target API 35.
+
+#### Scenario: Launch on Android 15
+- **WHEN** the app is launched on an Android 15 (API 35) device or emulator, such as the Retroid Pocket Duo
+- **THEN** the home screen is displayed without a crash
+
+#### Scenario: Install on older Android
+- **WHEN** the APK is installed on an Android 10 (API 29) device or emulator
+- **THEN** installation succeeds and the app launches
+
+#### Scenario: Install on unsupported Android
+- **WHEN** installation is attempted on Android 9 (API 28) or older
+- **THEN** the system rejects the install as incompatible
+
+### Requirement: Home screen shows app name and version
+On launch, the app SHALL show a home screen that displays the name "Twinstall" and the installed version name.
+
+#### Scenario: Version visible
+- **WHEN** the user opens the app
+- **THEN** the screen shows "Twinstall" and a version string matching the APK's version name
+
+### Requirement: Controller input works from launch
+The home screen SHALL have an element that receives focus at launch with no touch input, and it SHALL show a visible focus indicator.
+
+#### Scenario: Controller-only launch
+- **WHEN** the app is launched and the user presses only D-pad buttons
+- **THEN** a focusable element on the home screen is highlighted and the app does not require touch to proceed
+
+#### Scenario: Back button exits
+- **WHEN** the user presses the controller B button (KEYCODE_BUTTON_B) or system Back on the home screen
+- **THEN** the app closes and returns to the launcher
+
+### Requirement: Single-screen operation
+The app SHALL be fully usable on its primary display alone, whether or not a second display is present.
+
+#### Scenario: Device with one display
+- **WHEN** the app is launched on a device with a single display
+- **THEN** the home screen renders completely on that display
