@@ -51,6 +51,7 @@ fun SecondScreenDetails(state: BrowseUiState, secondScreen: SecondScreen, onOpen
                     app = app,
                     onOpenUrl = onOpenUrl,
                     controller = secondScreen.details,
+                    release = state.releases[app.id],
                     screenshotHeight = 220.dp,
                     modifier = Modifier.fillMaxSize(),
                 )

@@ -8,6 +8,10 @@ import io.github.poudigne.twinstall.catalog.CatalogState
 import io.github.poudigne.twinstall.catalog.CatalogSync
 import io.github.poudigne.twinstall.catalog.Category
 import io.github.poudigne.twinstall.catalog.DualScreen
+import io.github.poudigne.twinstall.release.ReleaseInfo
+import io.github.poudigne.twinstall.release.ReleaseRepository
+import io.github.poudigne.twinstall.release.Resolution
+import io.github.poudigne.twinstall.release.ResolveResult
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -118,5 +122,22 @@ class BrowseViewModelTest {
         assertFalse(vm.uiState.value.searchOpen)
         assertEquals("", vm.uiState.value.query)
         assertEquals(4, vm.visibleIds().size)
+    }
+
+    @Test
+    fun selectedAppIsResolvedAndExposed() {
+        val resolved = mutableListOf<String>()
+        val releases = ReleaseRepository({ src ->
+            resolved += (src as AppSource.GitHub).repo
+            ResolveResult.Success(Resolution("v1", "u"))
+        })
+        val vm = BrowseViewModel(source, releases, resolveDelayMs = 0) {}
+        source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+        assertEquals("pokedaisy", vm.uiState.value.selectedApp?.id)
+        assertEquals(ReleaseInfo.Resolved(Resolution("v1", "u")), vm.uiState.value.selectedRelease)
+
+        vm.select("melonds")
+        assertEquals(2, resolved.size)
+        assertEquals(ReleaseInfo.Resolved(Resolution("v1", "u")), vm.uiState.value.releases["melonds"])
     }
 }

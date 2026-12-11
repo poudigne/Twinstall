@@ -8,6 +8,9 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import io.github.poudigne.twinstall.catalog.CatalogRepository
+import io.github.poudigne.twinstall.release.GitHubResolver
+import io.github.poudigne.twinstall.release.HtmlResolver
+import io.github.poudigne.twinstall.release.ReleaseRepository
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -34,6 +37,16 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
                     null
                 }
             },
+        )
+    }
+
+    /** Latest releases of catalog apps; GitHub ETags and bodies are kept in filesDir/releases. */
+    val releaseRepository: ReleaseRepository by lazy {
+        ReleaseRepository(
+            ReleaseRepository.router(
+                GitHubResolver(httpClient, File(filesDir, "releases")),
+                HtmlResolver(httpClient),
+            ),
         )
     }
 

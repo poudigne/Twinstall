@@ -45,6 +45,7 @@ import io.github.poudigne.twinstall.catalog.AppSource
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.catalog.Category
 import io.github.poudigne.twinstall.catalog.DualScreen
+import io.github.poudigne.twinstall.release.ReleaseInfo
 import java.net.URI
 
 /** Where an app is installed from, for the details' "Installed from" line. */
@@ -77,6 +78,7 @@ fun AppDetailsPane(
     onOpenUrl: (String) -> Unit,
     controller: DetailsController,
     modifier: Modifier = Modifier,
+    release: ReleaseInfo? = null,
     pageMode: Boolean = false,
     firstFocus: FocusRequester = remember { FocusRequester() },
     screenshotHeight: Dp = 160.dp,
@@ -102,6 +104,7 @@ fun AppDetailsPane(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.secondary,
                         )
+                        ReleaseRow(app, release, Modifier.padding(top = 4.dp))
                     }
                 }
                 Spacer(Modifier.height(8.dp))

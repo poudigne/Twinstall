@@ -2,10 +2,10 @@
 
 ## 1. Release resolution
 
-- [ ] 1.1 Implement `release/GitHubResolver` (releases list, draft/prerelease rules, `assetPattern`, size, digest, published date, ETag with stored body, rate-limit detection). Verify with MockWebServer unit tests using a trimmed real GBADuo releases response: newest match, prerelease handling (KH Days style), 304 reuse, rate limit with reset time, and no matching asset.
-- [ ] 1.2 Implement `release/HtmlResolver` (href collection, resolution against the final URL, `apkPattern`/`versionPattern`, HEAD for size). Verify with MockWebServer tests using a PokeDaisy-like page: a relative link resolves to an absolute URL and the version is read, and a page without a match gives `PageChanged`.
-- [ ] 1.3 Implement `ReleaseRepository` (30-minute cache, ETag files in `filesDir/releases/`, typed errors) and wire it into `BrowseViewModel` (resolve the selected app on demand). Verify with unit tests: cache hits within 30 minutes, a refetch after, and errors mapped.
-- [ ] 1.4 Show the release row in `AppDetailsPane` ("v1.0.6 · Dec 6 · 45 MB", or the error in plain words). Verify with Robolectric tests for a resolved app and for each error message.
+- [x] 1.1 Implement `release/GitHubResolver` (releases list, draft/prerelease rules, `assetPattern`, size, digest, published date, ETag with stored body, rate-limit detection). Verify with MockWebServer unit tests using a trimmed real GBADuo releases response: newest match, prerelease handling (KH Days style), 304 reuse, rate limit with reset time, and no matching asset.
+- [x] 1.2 Implement `release/HtmlResolver` (href collection, resolution against the final URL, `apkPattern`/`versionPattern`, HEAD for size). Verify with MockWebServer tests using a PokeDaisy-like page: a relative link resolves to an absolute URL and the version is read, and a page without a match gives `PageChanged`.
+- [x] 1.3 Implement `ReleaseRepository` (30-minute cache, ETag files in `filesDir/releases/`, typed errors) and wire it into `BrowseViewModel` (resolve the selected app on demand). Verify with unit tests: cache hits within 30 minutes, a refetch after, and errors mapped.
+- [x] 1.4 Show the release row in `AppDetailsPane` ("v1.0.6 · Dec 6 · 45 MB", or the error in plain words). Verify with Robolectric tests for a resolved app and for each error message.
 
 ## 2. Installed state and primary action
 

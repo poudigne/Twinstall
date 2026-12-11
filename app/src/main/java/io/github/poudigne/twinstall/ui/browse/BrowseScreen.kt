@@ -229,6 +229,7 @@ fun BrowseScreen(
                             onOpenUrl = actions::openUrl,
                             controller = localDetails,
                             modifier = Modifier.fillMaxSize(),
+                            release = state.releases[selected.id],
                             pageMode = true,
                             firstFocus = detailsFocus,
                         )
@@ -254,7 +255,7 @@ fun BrowseScreen(
                                 VerticalDivider()
                                 Box(Modifier.weight(0.42f).fillMaxHeight()) {
                                     if (selected != null) {
-                                        AppDetailsPane(selected, actions::openUrl, localDetails, Modifier.fillMaxSize())
+                                        AppDetailsPane(selected, actions::openUrl, localDetails, Modifier.fillMaxSize(), release = state.releases[selected.id])
                                     }
                                 }
                             }

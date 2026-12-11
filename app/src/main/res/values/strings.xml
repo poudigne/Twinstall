@@ -55,4 +55,14 @@
     <string name="details_source_website">Website · %1$s</string>
     <string name="details_open_homepage">Open homepage</string>
     <string name="details_no_browser">No browser available to open %1$s</string>
+
+    <!-- Latest release (release-resolution spec) -->
+    <string name="release_checking">Checking the latest version…</string>
+    <string name="release_latest">Latest: %1$s</string>
+    <string name="release_error_offline">No internet connection. Connect to check the latest version.</string>
+    <string name="release_error_unreachable">Couldn’t reach %1$s. Try again later.</string>
+    <string name="release_error_rate_limited">GitHub limits how often Twinstall can check. Try again in a few minutes.</string>
+    <string name="release_error_rate_limited_until">GitHub limits how often Twinstall can check. Try again after %1$s.</string>
+    <string name="release_error_no_apk">No installable APK was found in this app’s releases.</string>
+    <string name="release_error_page_changed">The download page changed and no longer links to an APK. The catalog entry needs an update.</string>
 </resources>
