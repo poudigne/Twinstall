@@ -14,16 +14,16 @@
 
 ## 3. Downloads
 
-- [ ] 3.1 Add WorkManager (`work-runtime-ktx`, and `work-testing` for tests). Add the manifest permissions (`REQUEST_INSTALL_PACKAGES`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION`) and `SystemForegroundService` with type `dataSync`. Verify that `./gradlew assembleDebug lint` passes.
-- [ ] 3.2 Implement `install/InstallQueue` (JSON file, `StateFlow`, add, cancel, head). Verify with unit tests: order, cancelling a queued item, and surviving a new instance (persistence).
-- [ ] 3.3 Implement the download engine (OkHttp stream to `cacheDir/downloads`, progress callback, cancellation between chunks, size and SHA-256 checks). Verify with MockWebServer tests: progress values, a size mismatch, a digest mismatch, and a cancel that deletes the partial file.
-- [ ] 3.4 Implement `DownloadWorker` (unique `downloads` work with KEEP, foreground progress notification, loop over the queue, re-enqueued on start when the queue isn't empty) and the per-app `DownloadState`. Verify with a `work-testing` test that two queued items are processed in order, and with Robolectric that the card shows Queued and a percentage.
+- [x] 3.1 Add WorkManager (`work-runtime-ktx`, and `work-testing` for tests). Add the manifest permissions (`REQUEST_INSTALL_PACKAGES`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION`) and `SystemForegroundService` with type `dataSync`. Verify that `./gradlew assembleDebug lint` passes.
+- [x] 3.2 Implement `install/InstallQueue` (JSON file, `StateFlow`, add, cancel, head). Verify with unit tests: order, cancelling a queued item, and surviving a new instance (persistence).
+- [x] 3.3 Implement the download engine (OkHttp stream to `cacheDir/downloads`, progress callback, cancellation between chunks, size and SHA-256 checks). Verify with MockWebServer tests: progress values, a size mismatch, a digest mismatch, and a cancel that deletes the partial file.
+- [x] 3.4 Implement `DownloadWorker` (unique `downloads` work with APPEND_OR_REPLACE, see design, foreground progress notification, loop over the queue, re-enqueued on start when the queue isn't empty) and the per-app `DownloadState`. Verify with a `work-testing` test that two queued items are processed in order, and with Robolectric that the card shows Queued and a percentage.
 - [ ] 3.5 Request `POST_NOTIFICATIONS` on the first download (Android 13+), and continue without it if denied. Verify on the Duo in 5.1.
 
 ## 4. Install
 
-- [ ] 4.1 Unknown-apps permission gate: a dialog (A opens the setting, B cancels), `ACTION_MANAGE_UNKNOWN_APP_SOURCES`, and the pending request enqueued on resume once allowed. Verify with a Robolectric test that the dialog shows when not allowed and the request is enqueued after allowing.
-- [ ] 4.2 `PackageInstaller` session in the worker (package-name check through `getPackageArchiveInfo`, `setRequireUserAction` for our own updates on API 31+), `InstallResultReceiver`, and `InstallEvents` (the confirmation launched by `MainActivity` when started, otherwise a notification). Map the failure codes to messages and delete the APK afterwards. Verify with unit tests for the failure mapping and the package-name check (a fixture APK built in the test setup or a stubbed `PackageInfo`).
+- [x] 4.1 Unknown-apps permission gate: a dialog (A opens the setting, B cancels), `ACTION_MANAGE_UNKNOWN_APP_SOURCES`, and the pending request enqueued on resume once allowed. Verify with a Robolectric test that the dialog shows when not allowed and the request is enqueued after allowing.
+- [x] 4.2 `PackageInstaller` session in the worker (package-name check through `getPackageArchiveInfo`, `setRequireUserAction` for our own updates on API 31+), `InstallResultReceiver`, and `InstallEvents` (the confirmation launched by `MainActivity` when started, otherwise a notification). Map the failure codes to messages and delete the APK afterwards. Verify with unit tests for the failure mapping and the package-name check (a fixture APK built in the test setup or a stubbed `PackageInfo`).
 
 ## 5. Devices (Duo)
 

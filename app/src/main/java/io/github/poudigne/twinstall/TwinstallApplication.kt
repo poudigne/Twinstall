@@ -9,6 +9,16 @@ import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import io.github.poudigne.twinstall.apps.InstalledApps
 import io.github.poudigne.twinstall.catalog.CatalogRepository
+import io.github.poudigne.twinstall.install.ApkDownloader
+import io.github.poudigne.twinstall.install.DownloadWorker
+import io.github.poudigne.twinstall.install.InstallManager
+import io.github.poudigne.twinstall.install.InstallNotifications
+import io.github.poudigne.twinstall.install.InstallQueue
+import io.github.poudigne.twinstall.install.PackageInstallerApkInstaller
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import io.github.poudigne.twinstall.release.GitHubResolver
 import io.github.poudigne.twinstall.release.HtmlResolver
 import io.github.poudigne.twinstall.release.ReleaseRepository
@@ -52,6 +62,22 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
     }
 
     val installedApps: InstalledApps by lazy { InstalledApps(packageManager) }
+
+    private val appScope = MainScope()
+
+    /** Downloads and installs (app-install spec): queue in filesDir, APKs in cacheDir/downloads. */
+    val installManager: InstallManager by lazy {
+        val notifications = InstallNotifications(this).also { it.createChannels() }
+        InstallManager(
+            queue = InstallQueue(File(filesDir, "install-queue.json")),
+            downloader = ApkDownloader(httpClient, File(cacheDir, "downloads")),
+            installer = PackageInstallerApkInstaller(this),
+            scheduleWorker = { DownloadWorker.schedule(this) },
+            onInstalled = { appScope.launch { installedApps.refresh() } },
+            notifyConfirmation = notifications::confirmation,
+            uiStarted = { ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) },
+        )
+    }
 
     /** Icons: Coil shares our OkHttp client, decodes SVG icons, and caches on disk (works offline once loaded). */
     override fun newImageLoader(context: PlatformContext): ImageLoader =

@@ -374,6 +374,7 @@ private fun AppGrid(
                 onFocused = { onCardFocused(app.id) },
                 onClick = { onCardClick(app.id) },
                 modifier = Modifier.focusRequester(cardRequester(app.id)),
+                download = state.downloads[app.id],
             )
         }
     }

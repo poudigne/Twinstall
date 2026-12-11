@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.poudigne.twinstall.R
+import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.catalog.DualScreen
 
@@ -93,7 +95,13 @@ fun AppIcon(app: CatalogApp, size: Dp, modifier: Modifier = Modifier) {
  * all trigger [onClick]. [onFocused] lets the details follow focus.
  */
 @Composable
-fun AppCard(app: CatalogApp, onFocused: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AppCard(
+    app: CatalogApp,
+    onFocused: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    download: DownloadState? = null,
+) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(16.dp)
     Column(
@@ -135,9 +143,34 @@ fun AppCard(app: CatalogApp, onFocused: () -> Unit, onClick: () -> Unit, modifie
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(),
         )
-        // Fixed slot for the badge, present or not, so every card has the same height.
+        // Fixed slot for the badge, present or not, so every card has the same height. While an
+        // install job runs, its progress takes the badge's place.
         Box(Modifier.height(BadgeSlotHeight), contentAlignment = Alignment.Center) {
-            DualScreenBadge(app.dualScreen)
+            if (download != null && download !is DownloadState.Failed) {
+                CardProgress(app.id, download)
+            } else {
+                DualScreenBadge(app.dualScreen)
+            }
+        }
+    }
+}
+
+/** "Queued", "42 %" or "Installing…" over a thin progress bar (app-install spec). */
+@Composable
+private fun CardProgress(appId: String, download: DownloadState) {
+    Column(
+        Modifier.fillMaxWidth().testTag("card-progress-$appId"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(downloadStateText(download), style = MaterialTheme.typography.labelSmall, maxLines = 1, color = MaterialTheme.colorScheme.secondary)
+        val barModifier = Modifier.fillMaxWidth().height(3.dp)
+        when (download) {
+            is DownloadState.Downloading -> download.percent?.let { percent ->
+                LinearProgressIndicator(progress = { percent / 100f }, modifier = barModifier)
+            } ?: LinearProgressIndicator(barModifier)
+            DownloadState.Installing -> LinearProgressIndicator(barModifier)
+            else -> LinearProgressIndicator(progress = { 0f }, modifier = barModifier)
         }
     }
 }

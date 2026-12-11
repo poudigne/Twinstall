@@ -83,4 +83,16 @@
     <string name="install_failed_aborted">Install cancelled.</string>
     <string name="install_failed_other">The install failed.</string>
     <string name="open_failed">%1$s can’t be opened from here.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_downloads">Downloads</string>
+    <string name="notification_channel_installs">Ready to install</string>
+    <string name="notification_downloading">Downloading %1$s %2$s</string>
+    <string name="notification_tap_to_install">Tap to install %1$s</string>
+
+    <!-- "Install unknown apps" permission (app-install spec) -->
+    <string name="install_permission_title">Allow Twinstall to install apps</string>
+    <string name="install_permission_text">To install %1$s, Android needs your permission for Twinstall to install apps. The next screen opens that setting: turn on “Allow from this source”, then press Back to return. The install continues.</string>
+    <string name="install_permission_open">Open setting</string>
+    <string name="install_permission_cancel">Cancel</string>
 </resources>

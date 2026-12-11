@@ -10,6 +10,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -102,5 +104,38 @@ class AppCardAndDetailsTest {
             sourceLabel(AppSource.Html("https://www.pokedaisy.com/releases/latest", "a", "(a)")),
         )
         assertEquals(SourceLabel(SourceLabel.Kind.WEBSITE, "dl.example.org"), sourceLabel(AppSource.Html("https://dl.example.org/x", "a", "(a)")))
+    }
+
+    @Test
+    fun cardShowsQueuedThenPercentageInPlaceOfTheBadge() {
+        var download by androidx.compose.runtime.mutableStateOf<io.github.poudigne.twinstall.install.DownloadState?>(
+            io.github.poudigne.twinstall.install.DownloadState.Queued,
+        )
+        compose.setContent { TwinstallTheme { AppCard(melonds, onFocused = {}, onClick = {}, download = download) } }
+        compose.onNodeWithText("Queued", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Opt. 2 screens", useUnmergedTree = true).assertDoesNotExist()
+
+        compose.runOnIdle { download = io.github.poudigne.twinstall.install.DownloadState.Downloading(42) }
+        compose.onNodeWithText("42 %", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("card-progress-melonds", useUnmergedTree = true).assertExists()
+
+        compose.runOnIdle { download = null }
+        compose.onNodeWithText("Opt. 2 screens", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun detailsShowProgressAndCancel() {
+        compose.setContent {
+            TwinstallTheme {
+                AppDetailsPane(
+                    melonds, onOpenUrl = {}, controller = DetailsController(),
+                    action = io.github.poudigne.twinstall.apps.PrimaryAction.CANCEL,
+                    download = io.github.poudigne.twinstall.install.DownloadState.Downloading(42),
+                )
+            }
+        }
+        compose.onNodeWithText("Cancel", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("42 %", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("progress-melonds", useUnmergedTree = true).assertExists()
     }
 }

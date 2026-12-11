@@ -14,6 +14,8 @@ import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.catalog.CatalogState
 import io.github.poudigne.twinstall.catalog.CatalogSync
 import io.github.poudigne.twinstall.install.DownloadState
+import io.github.poudigne.twinstall.install.InstallManager
+import io.github.poudigne.twinstall.release.ResolveResult
 import io.github.poudigne.twinstall.release.ReleaseInfo
 import io.github.poudigne.twinstall.release.ReleaseRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,9 +74,8 @@ class BrowseViewModel(
     private val releaseRepository: ReleaseRepository? = null,
     resolveDelayMs: Long = 300,
     private val installedApps: InstalledApps? = null,
-    downloads: StateFlow<Map<String, DownloadState>>? = null,
-    private val installRequests: ((CatalogApp) -> Unit)? = null,
-    private val cancelRequests: ((CatalogApp) -> Unit)? = null,
+    private val installManager: InstallManager? = null,
+    downloads: StateFlow<Map<String, DownloadState>>? = installManager?.states,
     refresh: suspend () -> Unit,
 ) : ViewModel() {
     private val category = MutableStateFlow(BrowseCategory.ALL)
@@ -140,12 +141,17 @@ class BrowseViewModel(
 
     /** Queues [app]'s latest release for download and install (app-install spec). */
     fun install(app: CatalogApp) {
-        installRequests?.invoke(app)
+        val manager = installManager ?: return
+        viewModelScope.launch {
+            // Usually cached; resolves again if the result expired since the details showed it.
+            val result = releaseRepository?.resolve(app) as? ResolveResult.Success ?: return@launch
+            manager.request(app, result.resolution)
+        }
     }
 
     /** Cancels [app]'s queued or running download. */
     fun cancel(app: CatalogApp) {
-        cancelRequests?.invoke(app)
+        installManager?.cancel(app.id)
     }
 
     /** Re-reads installed versions, e.g. when Twinstall returns to the foreground. */
@@ -162,6 +168,7 @@ class BrowseViewModel(
                     repository.state,
                     application.releaseRepository,
                     installedApps = application.installedApps,
+                    installManager = application.installManager,
                     refresh = repository::refresh,
                 )
             }
