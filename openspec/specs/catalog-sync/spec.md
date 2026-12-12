@@ -33,7 +33,7 @@ The app SHALL keep the last successfully parsed catalog on the device, and SHALL
 - **THEN** the app keeps its previous copy and reports that the update failed
 
 ### Requirement: Tolerant parsing
-The app SHALL ignore fields it does not know. It SHALL skip individual entries that are invalid (missing required fields, unknown category or source type) while keeping the rest of the catalog.
+The app SHALL ignore fields it does not know. It SHALL skip individual entries that are invalid (missing required fields, unknown category or source type) while keeping the rest of the catalog. Within an entry, it SHALL ignore `platforms` values it does not know, and SHALL treat a missing `compatibility` or an unknown `status` as untested, keeping the entry.
 
 #### Scenario: Entry with an unknown source type
 - **WHEN** the catalog contains an entry whose source `type` this app version does not support
@@ -42,6 +42,14 @@ The app SHALL ignore fields it does not know. It SHALL skip individual entries t
 #### Scenario: Unknown field
 - **WHEN** an entry contains a field this app version does not know
 - **THEN** the entry is parsed normally
+
+#### Scenario: Unknown platform value
+- **WHEN** an entry lists `"platforms": ["n64", "virtualboy"]` and this app version doesn't know `virtualboy`
+- **THEN** the entry is kept with Nintendo 64 as its only platform
+
+#### Scenario: Unknown compatibility status
+- **WHEN** an entry's `compatibility.status` is a value this app version doesn't know, or `compatibility` is missing
+- **THEN** the entry is kept and shown as untested
 
 ### Requirement: Schema version compatibility
 The app SHALL accept catalogs whose `schemaVersion` is less than or equal to the version it supports. For a newer `schemaVersion`, it SHALL keep its current copy and tell the user to update Twinstall.
