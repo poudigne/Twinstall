@@ -2,12 +2,14 @@
 
 ## 1. Catalog format
 
-- [ ] 1.1 `schema.json`: `$defs/platform` (the 25 values), optional `platforms`, required `compatibility` (status, testedVersion, note, the untested rule). Fixtures: valid entries with platforms and each status; invalid for an unknown platform, an unknown status, a missing `compatibility`, and an untested entry with a note. Verify: `validate_catalog.py` passes on valid fixtures and fails with a named entry on each invalid one.
+- [x] 1.1 `schema.json`: `$defs/platform` (the 25 values), optional `platforms`, required `compatibility` (status, testedVersion, note, the untested rule). Fixtures: valid entries with platforms and each status; invalid for an unknown platform, an unknown status, a missing `compatibility`, and an untested entry with a note. Verify: `validate_catalog.py` passes on valid fixtures and fails with a named entry on each invalid one. Done: four new invalid fixtures (unknown platform, unknown status, missing compatibility, untested with a note), `valid.json` covers playable, working and broken; every fixture gives the expected result and the problems name the entry.
 
 ## 2. Catalog data
 
-- [ ] 2.1 Add `platforms` to the 11 entries (the design's table) and `compatibility` with `untested` for all. Verify: `validate_catalog.py` passes.
-- [ ] 2.2 Ask the user for the status (and tested version, note) of each entry they've tested on the Duo; update those entries. Verify: `validate_catalog.py` passes.
+- [x] 2.1 Add `platforms` to the 11 entries (the design's table) and `compatibility` with `untested` for all. Verify: `validate_catalog.py` passes. Done.
+- [x] 2.2 Ask the user for the status (and tested version, note) of each entry they've tested on the Duo; update those entries. Verify: `validate_catalog.py` passes. Done: the user reported PokeDaisy and GBADuo as playable (no tested version given); the rest stay untested.
+
+- [x] 2.3 (Added at the user's request) Re-add Brawl Recompiled from PR #12 with `platforms: [wii]` and `compatibility: broken` (tested `builder-v0.5.9`, crashed building on 8 GB; `builder-v0.5.10` claims 8 GB support, to be retested). Verify: `validate_catalog.py` passes and `check_sources.py --only brawl-recompiled` resolves. Done (resolves `builder-v0.5.10`).
 
 ## 3. App
 

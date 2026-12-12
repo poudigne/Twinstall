@@ -1,7 +1,9 @@
 package io.github.poudigne.twinstall.ui.browse
 
 import io.github.poudigne.twinstall.catalog.CatalogApp
+import io.github.poudigne.twinstall.catalog.CatalogState
 import io.github.poudigne.twinstall.catalog.Category
+import io.github.poudigne.twinstall.catalog.CompatibilityStatus
 import java.text.Normalizer
 import java.util.Locale
 
@@ -56,3 +58,14 @@ internal fun fold(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")
         .lowercase(Locale.ROOT)
+
+/** Whether [app] is shown: everything except broken entries that aren't installed. */
+fun isShown(app: CatalogApp, installedPackages: Set<String>): Boolean =
+    app.compatibility.status != CompatibilityStatus.BROKEN || app.packageName in installedPackages
+
+/** [this] catalog state without broken entries that aren't installed. */
+fun CatalogState.withoutHiddenBroken(installedPackages: Set<String>): CatalogState {
+    val catalog = catalog ?: return this
+    if (catalog.apps.all { isShown(it, installedPackages) }) return this
+    return copy(catalog = catalog.copy(apps = catalog.apps.filter { isShown(it, installedPackages) }))
+}

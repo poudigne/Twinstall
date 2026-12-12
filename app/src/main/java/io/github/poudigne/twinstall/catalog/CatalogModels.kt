@@ -31,6 +31,11 @@ data class CatalogApp(
     val tags: List<String> = emptyList(),
     /** Group 1 is the part of the installed version name to compare with release tags (catalog-format spec). */
     val versionNamePattern: String? = null,
+    /** Games: where the playable version comes from. Emulators: the systems they play (catalog-format spec). */
+    @Serializable(with = PlatformListSerializer::class)
+    val platforms: List<Platform> = emptyList(),
+    /** Status on the Retroid Pocket Duo; untested when missing (catalog-format spec). */
+    val compatibility: Compatibility = Compatibility(),
 )
 
 @Serializable

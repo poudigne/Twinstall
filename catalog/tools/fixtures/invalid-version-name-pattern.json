@@ -19,7 +19,10 @@
         "assetPattern": "^app-.*\\.apk$",
         "includePrerelease": false
       },
-      "versionNamePattern": "^build-\\d+"
+      "versionNamePattern": "^build-\\d+",
+      "compatibility": {
+        "status": "untested"
+      }
     },
     {
       "id": "example-html",
@@ -37,6 +40,9 @@
         "url": "https://example.com/latest",
         "apkPattern": "App-[0-9.]+\\.apk",
         "versionPattern": "App-([0-9.]+)\\.apk"
+      },
+      "compatibility": {
+        "status": "untested"
       }
     }
   ]

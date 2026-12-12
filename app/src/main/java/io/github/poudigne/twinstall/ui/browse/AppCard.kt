@@ -170,6 +170,8 @@ fun AppCard(
             }
         }
     }
+        // Compatibility on the Duo, in the top-left corner (the badge row has no room for a third chip).
+        CompatibilityBadge(app.id, app.compatibility.status, Modifier.align(Alignment.TopStart).padding(8.dp))
     }
 }
 
