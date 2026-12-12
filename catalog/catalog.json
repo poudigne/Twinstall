@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T18:00:00Z",
+  "updatedAt": "2026-12-11T22:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -276,6 +276,34 @@
         "type": "github",
         "repo": "Waterdish/2ship2harkinian-Android",
         "assetPattern": "^2s2h\\.apk$",
+        "includePrerelease": false
+      }
+    },
+    {
+      "id": "brawl-recompiled",
+      "name": "Brawl Recompiled",
+      "packageName": "local.brawlrecompiled",
+      "category": "game",
+      "description": "Super Smash Bros. Brawl statically recompiled to native ARM64 code (unofficial Android build of JosiahG's Brawl Recompiled). This APK is the on-device builder: it compiles the game from your disc on the device, in about 50 minutes. On dual-screen handhelds the bottom screen shows a live match HUD and every fighter's moves. Supports mods such as REX and Project+.",
+      "dualScreen": "optional",
+      "setup": "No game code or data is included. Supply your own USA Super Smash Bros. Brawl disc (RSBE01) as a .wbfs, .iso or a Dolphin extract, then build the game in the app. The build needs about 6 GB of RAM and 12 GB of free space; see the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/RenaeTheRaven/BrawlRecompiled-Android",
+      "icon": "https://raw.githubusercontent.com/RenaeTheRaven/BrawlRecompiled-Android/android-thor/launcher/smash_ball.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RenaeTheRaven/BrawlRecompiled-Android/android-thor/screenshots/03_character_select.jpg",
+        "https://raw.githubusercontent.com/RenaeTheRaven/BrawlRecompiled-Android/android-thor/screenshots/11_rex_match.jpg",
+        "https://raw.githubusercontent.com/RenaeTheRaven/BrawlRecompiled-Android/android-thor/screenshots/09_subspace_battle.jpg",
+        "https://raw.githubusercontent.com/RenaeTheRaven/BrawlRecompiled-Android/android-thor/screenshots/12_options_menu.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "smash-bros"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "RenaeTheRaven/BrawlRecompiled-Android",
+        "assetPattern": "^BrawlRecompiled-builder\\.apk$",
         "includePrerelease": false
       }
     }
