@@ -47,6 +47,8 @@ Rules:
 - `setup` says what the user must supply (their own ROM, game files…) and how. Never link to ROMs, BIOS, firmware or game data.
 - Every URL is HTTPS.
 - `screenshots` (optional): 3–5 images the project itself publishes (README, `docs/` or site images; raw GitHub URLs), ideally showing the second screen. Skip animated clips. Don't host screenshots in this repo.
+- `platforms` (optional): for a game, the platform its playable version comes from (e.g. `["wii"]`, `["pc"]` for a PC version); for an emulator, the systems it plays (e.g. `["gba", "gbc", "gb"]`). Use only the canonical values listed in the `catalog-format` spec (`openspec/specs/catalog-format/spec.md`, "Canonical … platform values"); the schema rejects others. Leave it out for other apps and tools.
+- `compatibility` (required): `status` on the Retroid Pocket Duo, `playable` (plays through), `working` (runs, with issues: say which in `note`), `untested` (not tried yet) or `broken` (doesn't start or isn't usable: say why in `note`), plus `testedVersion` (the release tag tested) and `note` once tested. New entries start as `{ "status": "untested" }`. Broken entries are hidden in the app unless installed.
 - `icon`: link the project's own icon (PNG, WebP, JPEG or SVG), e.g. the raw GitHub URL of `mipmap-xxxhdpi/ic_launcher.png`, or the site's `apple-touch-icon.png`. Leave it out if the project publishes no image file: the app shows a lettered tile instead. Don't host icons in this repo.
 
 Check your entry before opening a PR (needs Python 3 and `pip install jsonschema`):

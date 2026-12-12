@@ -64,7 +64,7 @@ private val Amber = Color(0xFFFFC857)
 
 /**
  * The card's compatibility pill (catalog-browsing spec, "Platform and compatibility shown"):
- * filled for tested results, outlined for untested.
+ * filled, so it reads over the card's icon; untested is neutral with an outline.
  */
 @Composable
 fun CompatibilityBadge(appId: String, status: CompatibilityStatus, modifier: Modifier = Modifier) {
@@ -73,7 +73,8 @@ fun CompatibilityBadge(appId: String, status: CompatibilityStatus, modifier: Mod
         CompatibilityStatus.PLAYABLE -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
         CompatibilityStatus.WORKING -> Amber to Color(0xFF2A1F00)
         CompatibilityStatus.BROKEN -> MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
-        CompatibilityStatus.UNTESTED -> Color.Transparent to MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+        // Solid, so it stays readable where it overlaps the icon.
+        CompatibilityStatus.UNTESTED -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Text(
         text = stringResource(compatibilityLabel(status)),

@@ -33,6 +33,8 @@ Roadmap milestones map one-to-one to change names (see `docs/PROJECT_PLAN.md`). 
 - **Controller-first UX:** every screen must be fully usable with the D-pad, A/B, and the shoulder buttons. Touch is optional.
 - **Dual screen:** design for top screen = browse, bottom screen = details. The Retroid Pocket Duo is the target: verify on the Duo. Other devices (phones, emulators) are best-effort: keep the cheap single-screen fallbacks that already exist, but phone polish and phone/emulator checks are optional, and a phone-only crash is not a release blocker.
 - Catalog changes must validate against `catalog/schema.json`.
+- **Catalog `platforms`:** use only the canonical values in `openspec/specs/catalog-format/spec.md` ("Canonical Nintendo platform values" and "Canonical other platform values"). Games: the platform the playable version comes from (`pc` for PC versions). Emulators: the systems they play. Omit for other apps. A new platform needs the spec, `schema.json` and the app's `Platform` enum updated together.
+- **Catalog `compatibility`:** the status on the Duo (`playable`, `working`, `untested`, `broken`). New entries are `untested` until the user tests them; record `testedVersion` and a short `note` when a status comes from a test.
 
 ## Commands
 Shells started before the toolchain was installed may lack the env vars. In that case, prefix commands with
