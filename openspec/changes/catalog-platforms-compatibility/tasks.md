@@ -9,7 +9,7 @@
 - [x] 2.1 Add `platforms` to the 11 entries (the design's table) and `compatibility` with `untested` for all. Verify: `validate_catalog.py` passes. Done.
 - [x] 2.2 Ask the user for the status (and tested version, note) of each entry they've tested on the Duo; update those entries. Verify: `validate_catalog.py` passes. Done: the user reported PokeDaisy and GBADuo as playable (no tested version given); the rest stay untested.
 
-- [x] 2.3 (Added at the user's request) Re-add Brawl Recompiled from PR #12 with `platforms: [wii]` and `compatibility: broken` (tested `builder-v0.5.9`, crashed building on 8 GB; `builder-v0.5.10` claims 8 GB support, to be retested). Verify: `validate_catalog.py` passes and `check_sources.py --only brawl-recompiled` resolves. Done (resolves `builder-v0.5.10`).
+- [x] 2.3 (Added at the user's request) Re-add Brawl Recompiled from PR #12 with `platforms: [wii]` and `compatibility: broken` (tested `builder-v0.5.9`, crashed building on 8 GB; `builder-v0.5.10` claims 8 GB support, to be retested). Verify: `validate_catalog.py` passes and `check_sources.py --only brawl-recompiled` resolves. Done (resolves `builder-v0.5.10`). Then, at the user's request, set to `untested` (v0.5.10 is untested on the Duo, and a hidden broken entry couldn't be installed to retest it); the 8 GB history moved into `setup`, since untested entries take no note.
 
 ## 3. App
 
