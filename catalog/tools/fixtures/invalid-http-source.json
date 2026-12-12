@@ -18,6 +18,9 @@
         "repo": "example/app",
         "assetPattern": "^app-.*\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -36,6 +39,9 @@
         "url": "http://example.com/latest",
         "apkPattern": "App-[0-9.]+\\.apk",
         "versionPattern": "App-([0-9.]+)\\.apk"
+      },
+      "compatibility": {
+        "status": "untested"
       }
     }
   ]

@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T22:00:00Z",
+  "updatedAt": "2026-12-11T23:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -27,11 +27,20 @@
         "gba",
         "nds"
       ],
+      "platforms": [
+        "gb",
+        "gbc",
+        "gba",
+        "nds"
+      ],
       "source": {
         "type": "html",
         "url": "https://pokedaisy.com/releases/latest",
         "apkPattern": "PokeDaisy-[0-9.]+\\.apk$",
         "versionPattern": "PokeDaisy-([0-9.]+)\\.apk$"
+      },
+      "compatibility": {
+        "status": "playable"
       }
     },
     {
@@ -54,11 +63,19 @@
         "game-boy",
         "gba"
       ],
+      "platforms": [
+        "gba",
+        "gbc",
+        "gb"
+      ],
       "source": {
         "type": "github",
         "repo": "khumam/gba-duo",
         "assetPattern": "^gbaduo-v[0-9.]+\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "playable"
       }
     },
     {
@@ -82,11 +99,18 @@
         "snes",
         "ps1"
       ],
+      "platforms": [
+        "snes",
+        "ps1"
+      ],
       "source": {
         "type": "github",
         "repo": "iosue-iulianus/retro-ds",
         "assetPattern": "^retrods-v[0-9.]+-android\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -114,6 +138,9 @@
         "repo": "GenKnot/DuoLauncher",
         "assetPattern": "^DuoLauncher(-[0-9.]+)?\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -137,11 +164,17 @@
         "recomp",
         "final-fantasy"
       ],
+      "platforms": [
+        "pc"
+      ],
       "source": {
         "type": "github",
         "repo": "bhuiyah/ff7-recomp-android",
         "assetPattern": "^FF7Recomp-[0-9.]+\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -158,11 +191,17 @@
         "recomp",
         "resident-evil"
       ],
+      "platforms": [
+        "pc"
+      ],
       "source": {
         "type": "github",
         "repo": "RetroWave64/re2-recomp",
         "assetPattern": "^re2-recomp-v[0-9.]+\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -181,11 +220,17 @@
         "kingdom-hearts",
         "beta"
       ],
+      "platforms": [
+        "nds"
+      ],
       "source": {
         "type": "github",
         "repo": "sonofskywalker3/khdays-358-android",
         "assetPattern": "^khdays-358-android-.*\\.apk$",
         "includePrerelease": true
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -207,11 +252,17 @@
       "tags": [
         "nds"
       ],
+      "platforms": [
+        "nds"
+      ],
       "source": {
         "type": "github",
         "repo": "rafaelvcaetano/melonDS-android",
         "assetPattern": "^app-gitHub-prod-release\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -228,11 +279,17 @@
       "tags": [
         "3ds"
       ],
+      "platforms": [
+        "3ds"
+      ],
       "source": {
         "type": "github",
         "repo": "azahar-emu/azahar",
         "assetPattern": "^azahar-android-vanilla-[0-9.]+\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -250,11 +307,17 @@
         "port",
         "zelda"
       ],
+      "platforms": [
+        "n64"
+      ],
       "source": {
         "type": "github",
         "repo": "Waterdish/Shipwright-Android",
         "assetPattern": "^soh\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -272,11 +335,17 @@
         "port",
         "zelda"
       ],
+      "platforms": [
+        "n64"
+      ],
       "source": {
         "type": "github",
         "repo": "Waterdish/2ship2harkinian-Android",
         "assetPattern": "^2s2h\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
@@ -286,7 +355,7 @@
       "category": "game",
       "description": "Super Smash Bros. Brawl statically recompiled to native ARM64 code (unofficial Android build of JosiahG's Brawl Recompiled). This APK is the on-device builder: it compiles the game from your disc on the device, in about 50 minutes. On dual-screen handhelds the bottom screen shows a live match HUD and every fighter's moves. Supports mods such as REX and Project+.",
       "dualScreen": "optional",
-      "setup": "No game code or data is included. Supply your own USA Super Smash Bros. Brawl disc (RSBE01) as a .wbfs, .iso or a Dolphin extract, then build the game in the app. The build needs about 6 GB of RAM and 12 GB of free space; see the project README.",
+      "setup": "No game code or data is included. Supply your own USA Super Smash Bros. Brawl disc (RSBE01) as a .wbfs, .iso or a Dolphin extract, then build the game in the app. The build needs a lot of RAM and about 12 GB of free space: builder v0.5.9 crashed while building on the Duo's 8 GB, and v0.5.10 says it now builds on 8 GB devices. See the project README.",
       "minSdk": 30,
       "homepage": "https://github.com/RenaeTheRaven/BrawlRecompiled-Android",
       "icon": "https://raw.githubusercontent.com/RenaeTheRaven/BrawlRecompiled-Android/android-thor/launcher/smash_ball.png",
@@ -300,11 +369,17 @@
         "recomp",
         "smash-bros"
       ],
+      "platforms": [
+        "wii"
+      ],
       "source": {
         "type": "github",
         "repo": "RenaeTheRaven/BrawlRecompiled-Android",
         "assetPattern": "^BrawlRecompiled-builder\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     }
   ]

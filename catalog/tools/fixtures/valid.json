@@ -19,7 +19,17 @@
         "assetPattern": "^app-.*\\.apk$",
         "includePrerelease": false
       },
-      "versionNamePattern": "^(\\d+(\\.\\d+)*)"
+      "versionNamePattern": "^(\\d+(\\.\\d+)*)",
+      "compatibility": {
+        "status": "playable",
+        "testedVersion": "v1.0.6",
+        "note": "Bottom-screen companion works."
+      },
+      "platforms": [
+        "gba",
+        "gbc",
+        "gb"
+      ]
     },
     {
       "id": "example-html",
@@ -37,7 +47,63 @@
         "url": "https://example.com/latest",
         "apkPattern": "App-[0-9.]+\\.apk",
         "versionPattern": "App-([0-9.]+)\\.apk"
+      },
+      "compatibility": {
+        "status": "untested"
       }
+    },
+    {
+      "id": "example-working",
+      "name": "Example GitHub",
+      "packageName": "com.example.working",
+      "category": "emulator",
+      "description": "Fixture entry with a GitHub source.",
+      "dualScreen": "optional",
+      "setup": "Nothing to supply.",
+      "minSdk": 29,
+      "homepage": "https://example.com",
+      "icon": "https://example.com/example-github.png",
+      "source": {
+        "type": "github",
+        "repo": "example/app",
+        "assetPattern": "^app-.*\\.apk$",
+        "includePrerelease": false
+      },
+      "versionNamePattern": "^(\\d+(\\.\\d+)*)",
+      "compatibility": {
+        "status": "working",
+        "note": "Runs at 30 fps."
+      },
+      "platforms": [
+        "pc"
+      ]
+    },
+    {
+      "id": "example-broken",
+      "name": "Example GitHub",
+      "packageName": "com.example.broken",
+      "category": "emulator",
+      "description": "Fixture entry with a GitHub source.",
+      "dualScreen": "optional",
+      "setup": "Nothing to supply.",
+      "minSdk": 29,
+      "homepage": "https://example.com",
+      "icon": "https://example.com/example-github.png",
+      "source": {
+        "type": "github",
+        "repo": "example/app",
+        "assetPattern": "^app-.*\\.apk$",
+        "includePrerelease": false
+      },
+      "versionNamePattern": "^(\\d+(\\.\\d+)*)",
+      "compatibility": {
+        "status": "broken",
+        "testedVersion": "v0.5.9",
+        "note": "Crashes on 8 GB."
+      },
+      "platforms": [
+        "wii"
+      ]
     }
   ]
 }

@@ -202,4 +202,31 @@ class BrowseViewModelTest {
         assertEquals(2, resolved.size) // melonds and launcher (both use source a/b here), and no others
         assertEquals(setOf("melonds", "launcher", "twinstall-self"), vm.uiState.value.releases.keys)
     }
+
+    @Test
+    fun brokenEntriesAreHiddenUnlessInstalled() {
+        val broken = io.github.poudigne.twinstall.catalog.Compatibility(io.github.poudigne.twinstall.catalog.CompatibilityStatus.BROKEN, "v1", "Crashes.")
+        val withBroken = catalog.copy(
+            apps = catalog.apps.map { if (it.id == "melonds" || it.id == "azahar") it.copy(compatibility = broken) else it },
+        )
+        val pm = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().packageManager
+        org.robolectric.Shadows.shadowOf(pm).installPackage(android.content.pm.PackageInfo().apply { packageName = "com.example.azahar"; versionName = "1"; longVersionCode = 1 })
+        val vm = BrowseViewModel(source, installedApps = io.github.poudigne.twinstall.apps.InstalledApps(pm)) {}
+        source.value = CatalogState(withBroken, CatalogOrigin.SAVED, CatalogSync.LIVE)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        Thread.sleep(200) // the installed list is read on Dispatchers.IO
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+        // melonDS (broken, not installed) is gone everywhere; Azahar (broken, installed) stays.
+        assertEquals(listOf("pokedaisy", "azahar", "launcher"), vm.visibleIds())
+        assertEquals(3, vm.uiState.value.catalogState.catalog!!.apps.size) // the header count
+        vm.selectCategory(BrowseCategory.EMULATORS)
+        assertEquals(listOf("azahar"), vm.visibleIds())
+        vm.selectCategory(BrowseCategory.INSTALLED)
+        assertEquals(listOf("azahar"), vm.visibleIds())
+        vm.selectCategory(BrowseCategory.ALL)
+        vm.openSearch()
+        vm.setQuery("melonds")
+        assertEquals(emptyList<String>(), vm.visibleIds())
+    }
 }

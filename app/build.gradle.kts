@@ -84,6 +84,9 @@ android {
             // CatalogFileTest parses the real feed with the app's parser.
             it.systemProperty("twinstall.catalogFile", rootProject.file("catalog/catalog.json").absolutePath)
             it.inputs.file(rootProject.file("catalog/catalog.json"))
+            // PlatformTest checks the app's platform list against the schema's.
+            it.systemProperty("twinstall.schemaFile", rootProject.file("catalog/schema.json").absolutePath)
+            it.inputs.file(rootProject.file("catalog/schema.json"))
         }
     }
 

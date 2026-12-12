@@ -157,7 +157,10 @@ class BrowseViewModel(
         combine(catalogState, category, query, searchOpen, selectedId) { catalog, category, query, searchOpen, selectedId ->
             BrowseUiState(catalogState = catalog.withoutSelf(), category = category, query = query, searchOpen = searchOpen, selectedApp = null)
                 .copy(visibleApps = emptyList()) to selectedId
-        }.combine(status) { (base, selectedId), status ->
+        }.combine(status) { (shownBase, selectedId), status ->
+            // Broken entries are hidden unless installed (catalog-browsing spec, "Broken entries hidden"),
+            // before anything else, so tabs, search, counts and selection agree.
+            val base = shownBase.copy(catalogState = shownBase.catalogState.withoutHiddenBroken(status.installed.keys))
             val withStatus = base.copy(
                 releases = status.releases,
                 installed = status.installed,

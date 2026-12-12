@@ -104,6 +104,14 @@ fun AppDetailsPane(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.secondary,
                         )
+                        platformsLine(app)?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                                modifier = Modifier.testTag("platforms-${app.id}"),
+                            )
+                        }
                         ReleaseRow(app, release, Modifier.padding(top = 4.dp))
                     }
                 }
@@ -121,6 +129,11 @@ fun AppDetailsPane(
                 pager = state.screenshots,
                 height = screenshotHeight,
             )
+
+            FocusableSection(pageMode) {
+                SectionTitle(stringResource(R.string.details_compatibility))
+                CompatibilityDetails(app.id, app.compatibility)
+            }
 
             FocusableSection(pageMode) {
                 SectionTitle(stringResource(R.string.details_setup))

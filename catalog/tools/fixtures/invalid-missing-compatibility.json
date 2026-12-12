@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11T00:00:00Z",
+  "apps": [
+    {
+      "id": "example-github",
+      "name": "Example GitHub",
+      "packageName": "com.example.gh",
+      "category": "emulator",
+      "description": "Fixture entry with a GitHub source.",
+      "dualScreen": "optional",
+      "setup": "Nothing to supply.",
+      "minSdk": 29,
+      "homepage": "https://example.com",
+      "icon": "https://example.com/example-github.png",
+      "source": {
+        "type": "github",
+        "repo": "example/app",
+        "assetPattern": "^app-.*\\.apk$",
+        "includePrerelease": false
+      },
+      "versionNamePattern": "^(\\d+(\\.\\d+)*)",
+      "platforms": [
+        "gba",
+        "gbc",
+        "gb"
+      ]
+    }
+  ]
+}
