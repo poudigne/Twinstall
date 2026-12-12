@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T23:00:00Z",
+  "updatedAt": "2026-12-12T01:30:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -355,7 +355,7 @@
       "category": "game",
       "description": "Super Smash Bros. Brawl statically recompiled to native ARM64 code (unofficial Android build of JosiahG's Brawl Recompiled). This APK is the on-device builder: it compiles the game from your disc on the device, in about 50 minutes. On dual-screen handhelds the bottom screen shows a live match HUD and every fighter's moves. Supports mods such as REX and Project+.",
       "dualScreen": "optional",
-      "setup": "No game code or data is included. Supply your own USA Super Smash Bros. Brawl disc (RSBE01) as a .wbfs, .iso or a Dolphin extract, then build the game in the app. The build needs a lot of RAM and about 12 GB of free space: builder v0.5.9 crashed while building on the Duo's 8 GB, and v0.5.10 says it now builds on 8 GB devices. See the project README.",
+      "setup": "No game code or data is included. Supply your own USA Super Smash Bros. Brawl disc (RSBE01) as a .wbfs, .iso or a Dolphin extract, then build the game in the app. The build needs a lot of RAM and about 12 GB of free space. See the project README.",
       "minSdk": 30,
       "homepage": "https://github.com/RenaeTheRaven/BrawlRecompiled-Android",
       "icon": "https://raw.githubusercontent.com/RenaeTheRaven/BrawlRecompiled-Android/android-thor/launcher/smash_ball.png",
@@ -379,7 +379,9 @@
         "includePrerelease": false
       },
       "compatibility": {
-        "status": "untested"
+        "status": "broken",
+        "testedVersion": "builder-v0.5.10",
+        "note": "Not usable on the Duo (8 GB RAM) yet: builder v0.5.9 crashed while building, and v0.5.10, which claims 8 GB support, still doesn't work."
       }
     }
   ]
