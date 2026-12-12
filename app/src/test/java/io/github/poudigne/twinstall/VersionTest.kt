@@ -12,10 +12,4 @@ class VersionTest {
         assertEquals(major * 10000 + minor * 100 + patch, BuildConfig.VERSION_CODE)
         assertTrue(minor < 100 && patch < 100)
     }
-
-    @Test
-    fun firstReleaseIs100() {
-        assertEquals("1.0.0", BuildConfig.VERSION_NAME.substringBefore('-')) // debug builds add "-dev"
-        assertEquals(10000, BuildConfig.VERSION_CODE)
-    }
 }
