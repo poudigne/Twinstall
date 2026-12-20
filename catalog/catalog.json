@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12T01:30:00Z",
+  "updatedAt": "2026-12-20T22:18:28Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -197,7 +197,7 @@
       "source": {
         "type": "github",
         "repo": "RetroWave64/re2-recomp",
-        "assetPattern": "^re2-recomp-v[0-9.]+\\.apk$",
+        "assetPattern": "^re2-recomp-v[0-9.]+(-android-arm64)?\\.apk$",
         "includePrerelease": false
       },
       "compatibility": {
@@ -382,6 +382,1810 @@
         "status": "broken",
         "testedVersion": "builder-v0.5.10",
         "note": "Not usable on the Duo (8 GB RAM) yet: builder v0.5.9 crashed while building, and v0.5.10, which claims 8 GB support, still doesn't work."
+      }
+    },
+    {
+      "id": "atmarecomp",
+      "name": "AtmaRecomp",
+      "packageName": "com.ff6recomp.atmatest",
+      "category": "game",
+      "description": "FINAL FANTASY VI (2015 Steam release) statically recompiled to native ARM64 Android, with an Atma Weapon-style mod launcher. On a dual-screen device the second screen is a live companion with party HP/MP, status and quick buttons (menu, save, load, speed, battles, auto battle).",
+      "dualScreen": "optional",
+      "setup": "No game files are included. Copy your whole 2015 Steam Final Fantasy 6 folder (FF6.exe, main.obb, msvcp120.dll, ftgl.dll and the obb/font files) to the device; only the current Steam FF6.exe is supported. On first launch pick the folder and a mod preset, then press Play: the game is built on the device, which takes several minutes the first time. The in-app Steam download is experimental. See the project README.",
+      "minSdk": 29,
+      "homepage": "https://github.com/GeigeeTech/AtmaRecomp",
+      "icon": "https://raw.githubusercontent.com/GeigeeTech/AtmaRecomp/main/docs/images/icon.svg",
+      "screenshots": [
+        "https://raw.githubusercontent.com/GeigeeTech/AtmaRecomp/main/docs/images/dual-screen-stacked.png",
+        "https://raw.githubusercontent.com/GeigeeTech/AtmaRecomp/main/docs/images/companion-party.png",
+        "https://raw.githubusercontent.com/GeigeeTech/AtmaRecomp/main/docs/images/companion-battle.png",
+        "https://raw.githubusercontent.com/GeigeeTech/AtmaRecomp/main/docs/images/launcher.png"
+      ],
+      "tags": [
+        "recomp",
+        "final-fantasy",
+        "jrpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "GeigeeTech/AtmaRecomp",
+        "assetPattern": "^AtmaRecomp-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "balatro-dual-screen",
+      "name": "Balatro Dual Screen",
+      "packageName": "com.balatro.dualscreen",
+      "category": "game",
+      "description": "A dual-screen mod of Balatro (PC) that builds the game on the device from your own copy. Your hand, its Play/Sort/Discard buttons, the shop, booster packs and menus move to the bottom screen; the table, jokers and score stay on top. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply Balatro.exe from your own Steam (Windows) copy of Balatro, a ZIP of Balatro.app from the Steam macOS copy, or a Balatro.love archive (tested with Steam 1.0.1o; mobile, App Store and console builds don't work). On first launch, pick the file and the app builds the game in a few seconds. See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/rosbean/balatro-dualscreen",
+      "icon": "https://raw.githubusercontent.com/rosbean/balatro-dualscreen/main/android/app/src/main/res/mipmap-nodpi/ds_icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/rosbean/balatro-dualscreen/main/screenshots/hand.png",
+        "https://raw.githubusercontent.com/rosbean/balatro-dualscreen/main/screenshots/shop.png",
+        "https://raw.githubusercontent.com/rosbean/balatro-dualscreen/main/screenshots/buffoon-pack.png",
+        "https://raw.githubusercontent.com/rosbean/balatro-dualscreen/main/screenshots/menu.png"
+      ],
+      "tags": [
+        "mod",
+        "balatro",
+        "card-game",
+        "roguelike"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "rosbean/balatro-dualscreen",
+        "assetPattern": "^BalatroDualScreen-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "banjo-recompiled",
+      "name": "Banjo: Recompiled for Android",
+      "packageName": "com.aure.banjorecomp",
+      "category": "game",
+      "description": "Banjo-Kazooie (N64) statically recompiled for Android, a port of Banjo: Recompiled with its high frame rate, widescreen and mod support. On dual-screen devices the second screen shows a live companion with health, notes, Jiggies and other collectibles. Tested on the AYN Thor.",
+      "dualScreen": "optional",
+      "setup": "No game data is included. Supply your own US 1.0 Banjo-Kazooie ROM (.z64; other formats of the same ROM are converted) and select it in the main menu. Texture packs and mods can be imported in the app. See the project README.",
+      "minSdk": 24,
+      "homepage": "https://github.com/AurelioB/BanjoRecomp-Android",
+      "icon": "https://raw.githubusercontent.com/AurelioB/BanjoRecomp-Android/android/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/AurelioB/BanjoRecomp-Android/android/docs/assets/android-dual-screen/mumbos-mountain-primary.png",
+        "https://raw.githubusercontent.com/AurelioB/BanjoRecomp-Android/android/docs/assets/android-dual-screen/mumbos-mountain-secondary.png",
+        "https://raw.githubusercontent.com/AurelioB/BanjoRecomp-Android/android/docs/assets/android-dual-screen/gruntildas-lair-primary.png",
+        "https://raw.githubusercontent.com/AurelioB/BanjoRecomp-Android/android/docs/assets/android-dual-screen/slot-select-secondary.png"
+      ],
+      "tags": [
+        "recomp",
+        "banjo-kazooie",
+        "platformer"
+      ],
+      "platforms": [
+        "n64"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "AurelioB/BanjoRecomp-Android",
+        "assetPattern": "^BanjoRecompiled-v[0-9.]+-Android-ARM64\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "bloodborne-thor-companion",
+      "name": "Bloodborne · Thor Companion",
+      "packageName": "com.emerytech.bloodbornethor",
+      "category": "game",
+      "description": "Bloodborne (PS4) on Android: an unofficial fork of ducvd89's Bloodborne Android port, which compiles the game's code to native code on the device, with a Hunter's Companion built in. Built for the AYN Thor: the game runs on the top screen, and the bottom touchscreen shows the in-game menu, live player stats and inventory, trophies, a performance readout and graphics presets.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own Bloodborne 1.09 files extracted from a disc you own: a folder that directly contains `eboot.bin`, `sce_module/` and `sce_sys/`. Copy it to the device (for example `Download/Bloodborne`), open the app, grant storage access and pick that folder. On the first run the app compiles the game's code on the device, which takes a while and several GB of free space. It does not import saves from other Bloodborne apps. See the project README.",
+      "minSdk": 28,
+      "homepage": "https://github.com/emerytech/Bloodborne-Android",
+      "icon": "https://raw.githubusercontent.com/emerytech/Bloodborne-Android/master/tools/android/frontend/res/mipmap-xxxhdpi/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/emerytech/Bloodborne-Android/master/docs/showcase/07-dual-screen-gameplay-plus-kit-hud.png",
+        "https://raw.githubusercontent.com/emerytech/Bloodborne-Android/master/docs/readme/gameplay.png",
+        "https://raw.githubusercontent.com/emerytech/Bloodborne-Android/master/docs/readme/kit.png",
+        "https://raw.githubusercontent.com/emerytech/Bloodborne-Android/master/docs/readme/status.png"
+      ],
+      "versionNamePattern": "thor\\.([0-9.]+)",
+      "tags": [
+        "port",
+        "bloodborne",
+        "action-rpg"
+      ],
+      "platforms": [
+        "ps4"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "emerytech/Bloodborne-Android",
+        "assetPattern": "^Bloodborne-Thor-Companion-[0-9.]+-preview\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "caesar-iii-thor",
+      "name": "Caesar III Thor",
+      "packageName": "io.github.simonbrtrnd.augustusthor",
+      "category": "game",
+      "description": "Caesar III (1998) on two screens, built on Augustus, an open-source engine that runs the original game from your own copy. The city fills the top screen; the bottom screen holds the date, money, ratings, minimap, build buttons, menus, messages and building info. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Supply your own Caesar III folder, patched to version 1.0.1.0 (CD, GOG or Steam), copy it to the device (for example the SD card), then open the app and pick that folder. Saves go in the same folder. See the project README.",
+      "minSdk": 23,
+      "homepage": "https://github.com/simonbrtrnd/augustus-thor",
+      "icon": "https://raw.githubusercontent.com/simonbrtrnd/augustus-thor/thor/res/android/mipmap-xxxhdpi/augustus.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/simonbrtrnd/augustus-thor/thor/doc/thor/top-screen.png",
+        "https://raw.githubusercontent.com/simonbrtrnd/augustus-thor/thor/doc/thor/bottom-screen.png",
+        "https://raw.githubusercontent.com/simonbrtrnd/augustus-thor/thor/doc/thor/one-screen.png"
+      ],
+      "tags": [
+        "port",
+        "city-builder",
+        "strategy"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "simonbrtrnd/augustus-thor",
+        "assetPattern": "^caesar3-thor-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "chronoduo",
+      "name": "ChronoDuo",
+      "packageName": "com.kalenjohnson.chronoduo",
+      "category": "game",
+      "description": "A dual-screen host for the official Chrono Trigger (Upgrade Ver.) Android app: the game runs widescreen on the top screen while the bottom screen shows a DS-style companion with a live world map, party status and the battle command menu. Adds a mod manager, save import, fast-forward and original pixel art.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Install the official CHRONO TRIGGER (Upgrade Ver.) from Google Play (version 2.1.5 or newer) and launch it once, then launch ChronoDuo instead of the game. ChronoDuo keeps its own saves. Optional: import your own Chrono Trigger DS ROM (.nds or .zip) in the settings to enable indoor area maps. See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/kalenjohnson/chrono-duo",
+      "screenshots": [
+        "https://raw.githubusercontent.com/kalenjohnson/chrono-duo/main/docs/screenshots/overworld.webp",
+        "https://raw.githubusercontent.com/kalenjohnson/chrono-duo/main/docs/screenshots/battle.webp",
+        "https://raw.githubusercontent.com/kalenjohnson/chrono-duo/main/docs/screenshots/forest.webp"
+      ],
+      "tags": [
+        "companion",
+        "chrono-trigger",
+        "jrpg"
+      ],
+      "platforms": [
+        "android"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "kalenjohnson/chrono-duo",
+        "assetPattern": "^ChronoDuo-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "ctr-ds",
+      "name": "CTR-DS",
+      "packageName": "com.ctrnative",
+      "category": "game",
+      "description": "Fork of CTR Native, a native port of Crash Team Racing (PS1) built on the CTR-ModSDK decompilation, adding a 64-bit build, frame caps up to 120 fps, higher internal resolution and widescreen. On a dual-screen handheld the HUD, a live map with driver portraits and a settings panel move to the bottom screen.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own NTSC-U Crash Team Racing disc image as a single-track raw .bin (MODE2/2352, not a 2048-byte .iso) or a .chd, and pick it in the app's launcher on first start. See the project README.",
+      "minSdk": 21,
+      "homepage": "https://github.com/igawa6/ctr-native-android",
+      "tags": [
+        "decomp",
+        "port",
+        "crash-bandicoot",
+        "racing"
+      ],
+      "platforms": [
+        "ps1"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "igawa6/ctr-native-android",
+        "assetPattern": "^ctrds-[0-9.]+-release\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "ds2-sotfs-recomp",
+      "name": "Dark Souls II: Scholar of the First Sin",
+      "packageName": "com.ds2recomp.android",
+      "category": "game",
+      "description": "Dark Souls II: Scholar of the First Sin (Xbox 360) statically recompiled to native ARM64 Android. On dual-screen handhelds the HUD (HP, stamina, equipment, effects, souls) can move to the bottom screen.",
+      "dualScreen": "optional",
+      "setup": "No game data is included. Supply your own Xbox 360 Dark Souls II: Scholar of the First Sin disc 1 and disc 2 as .iso images (disc 2 holds the DLC the game needs to start), then import each disc in the app. It needs about 8 GB free for the game, plus room for one 7.8 GB disc image while importing. The first start takes a minute or two to install the DLC and load shaders. See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/Lazaer-YZY/ds2-sotfs-recomp",
+      "icon": "https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/main/app/resources/icon.jpg",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/main/docs/media/screens/dual_combat.jpg",
+        "https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/main/docs/media/screens/dual_majula.jpg",
+        "https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/main/docs/media/screens/first_scene.jpg",
+        "https://raw.githubusercontent.com/Lazaer-YZY/ds2-sotfs-recomp/main/docs/media/screens/03.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "dark-souls",
+        "action-rpg"
+      ],
+      "platforms": [
+        "xbox360"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "Lazaer-YZY/ds2-sotfs-recomp",
+        "assetPattern": "^ds2-sotfs-android-arm64-snapdragon\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "dk64-recompiled",
+      "name": "Donkey Kong 64: Recompiled",
+      "packageName": "io.github.bownz.dk64recomp",
+      "category": "game",
+      "description": "Unofficial Android port of Donkey Kong 64: Recompiled, a static recompilation of the N64 game. Built for dual-screen handhelds such as the AYN Thor: the game runs on the top screen and the bottom screen is a companion with health, the current Kong's collectibles, touch buttons for moves, and every Kong's progress while paused.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own NTSC-U 1.0 Donkey Kong 64 ROM and pick it when the app asks. Needs an arm64 device with Vulkan 1.1. See the project README.",
+      "minSdk": 28,
+      "homepage": "https://github.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS",
+      "icon": "https://raw.githubusercontent.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS/main/icons/app.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS/main/docs/screenshots/thor-gameplay.png",
+        "https://raw.githubusercontent.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS/main/docs/screenshots/thor-pause.png",
+        "https://raw.githubusercontent.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS/main/docs/screenshots/thor-diddy.png",
+        "https://raw.githubusercontent.com/Bownz/Donkey-Kong-64-Recompiled-Android-DS/main/docs/screenshots/thor-launcher.png"
+      ],
+      "tags": [
+        "recomp",
+        "donkey-kong",
+        "platformer"
+      ],
+      "platforms": [
+        "n64"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "Bownz/Donkey-Kong-64-Recompiled-Android-DS",
+        "assetPattern": "^DK64Recompiled-Android-v[0-9][0-9A-Za-z.-]*\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "dragon-age-origins-recomp",
+      "name": "Dragon Age: Origins Recomp Android Duo",
+      "packageName": "prod.daorecompandroid.duo",
+      "category": "game",
+      "description": "Dragon Age: Origins (Xbox 360) statically recompiled to native ARM64 Android, built on DAORecomp and drawn through Xenia's Vulkan backend, with Awakening and the DLC. The second screen shows a companion deck with the party, quickbar, quests, area map, codex and items. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own Xbox 360 disc image (.iso) of Dragon Age: Origins, media ID 186A1115 (other presses won't work), and disc 2 of the Ultimate Edition; Title Update 7 is optional but recommended. Pick the files in the app, which extracts them (about 7 GB, plus about 4 GB for Awakening and the DLC), then choose Build to make the game's program on the device (about 8 minutes on the Thor). Needs Android 13 and a Vulkan GPU of the Snapdragon 8 Gen 2 class. See the project README.",
+      "minSdk": 33,
+      "homepage": "https://github.com/mabencs/Dragon-Age-Origins-Recomp-Android-Duo",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mabencs/Dragon-Age-Origins-Recomp-Android-Duo/main/docs/images/thor-both-screens.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "dragon-age",
+        "rpg"
+      ],
+      "platforms": [
+        "xbox360"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "mabencs/Dragon-Age-Origins-Recomp-Android-Duo",
+        "assetPattern": "^dao-recomp-android-[0-9.]+(-alpha)?\\.apk$",
+        "includePrerelease": true
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "buus-fury-thor",
+      "name": "Dragon Ball Z: Buu's Fury Dual-Screen",
+      "packageName": "org.novapowers.buusfury.thor",
+      "category": "game",
+      "description": "Dragon Ball Z: Buu's Fury (GBA) statically recompiled to native ARM64 Android with adaptive widescreen, built on GBARecomp and NovaPowers' Buu's Fury Recomp. Built for the AYN Thor: the bottom screen is a touch companion with character status, inventory, equipment, skills, a quest journal and a map.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own Dragon Ball Z: Buu's Fury (USA) ROM (or the reviewed Spanish translation) and a GBA BIOS, and import both in the app; it checks their exact hashes and rejects other versions. See the project README.",
+      "minSdk": 28,
+      "homepage": "https://github.com/erpiopio/BuusFury-Thor",
+      "screenshots": [
+        "https://raw.githubusercontent.com/erpiopio/BuusFury-Thor/main/docs/screenshots/dual-screen-showcase.png",
+        "https://raw.githubusercontent.com/erpiopio/BuusFury-Thor/main/docs/screenshots/gameplay-widescreen.png",
+        "https://raw.githubusercontent.com/erpiopio/BuusFury-Thor/main/docs/screenshots/menu-status.png",
+        "https://raw.githubusercontent.com/erpiopio/BuusFury-Thor/main/docs/screenshots/menu-map.png"
+      ],
+      "tags": [
+        "recomp",
+        "dragon-ball",
+        "action-rpg"
+      ],
+      "platforms": [
+        "gba"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "erpiopio/BuusFury-Thor",
+        "assetPattern": "^BuusFury-Thor-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "drillpod",
+      "name": "DrillPod",
+      "packageName": "com.drillpod.launcher",
+      "category": "game",
+      "description": "Unofficial Android launcher for Motherload, the 2004 Flash mining game by XGen Studios. It runs the game with the Ruffle Flash emulator and adds gamepad navigation in the game's menus, local saves and, on dual-screen devices like the AYN Thor, a live dashboard on the bottom screen (cash, depth, fuel, hull and cargo gauges, cargo value and alerts).",
+      "dualScreen": "optional",
+      "setup": "No game files are included. You need Motherload (`8khsgfbehb.swf`); only the exact version the app checks by MD5 is accepted. On first start, let the app download it or import a copy that's already on the device. See the project README.",
+      "minSdk": 24,
+      "homepage": "https://github.com/AliasGprime/drillpod",
+      "icon": "https://raw.githubusercontent.com/AliasGprime/drillpod/main/app/res/drawable-xxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/AliasGprime/drillpod/main/docs/screenshots/gameplay-dashboard.webp",
+        "https://raw.githubusercontent.com/AliasGprime/drillpod/main/docs/screenshots/title-screen.webp",
+        "https://raw.githubusercontent.com/AliasGprime/drillpod/main/docs/screenshots/launcher.webp"
+      ],
+      "tags": [
+        "flash",
+        "launcher",
+        "mining"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "AliasGprime/drillpod",
+        "assetPattern": "^DrillPod\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "dusklight-dual-screen",
+      "name": "Dusklight Dual Screen",
+      "packageName": "dev.twilitrealm.dusk",
+      "category": "game",
+      "description": "Android fork of Dusklight, the reverse-engineered reimplementation of The Legend of Zelda: Twilight Princess, with a second-screen mod. The bottom screen holds the HUD, interactive maps, inventory, collection screen, quest tracking and an offline walkthrough, in a Wii U or 3DS-style layout.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own dump of Twilight Princess (any commercial GameCube or Wii disc except the Korean Wii release) as an .iso or .rvz and point the app at it on first launch. Upstream Dusklight uses the same package name with a different signing key: move its data folder to shared storage before uninstalling it, or its saves are lost. See the project README.",
+      "minSdk": 28,
+      "homepage": "https://github.com/igawa6/dusklight",
+      "icon": "https://raw.githubusercontent.com/igawa6/dusklight/dual-screen-v2/platforms/android/app/src/main/res/mipmap/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/igawa6/dusklight/dual-screen-v2/res/preview.png"
+      ],
+      "tags": [
+        "port",
+        "zelda",
+        "action-adventure"
+      ],
+      "platforms": [
+        "gamecube"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "igawa6/dusklight",
+        "assetPattern": "^dusklight-v[0-9.]+-ds-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "dw2003-dual-screen",
+      "name": "DW2003 Dual Screen",
+      "packageName": "com.digitaladventure.dw2003",
+      "category": "game",
+      "description": "Digimon World 2003 (PS1) running through a bundled PCSX-ReARMed core, with a live companion on the second screen: area, walkthrough hints and radar while exploring, party HP/MP/EXP in battle, and stats, skills and equipment. Supports Flawe's Mod 2.0 and the Harmony patch. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own Digimon World 2003 disc image (.bin): the PAL release (SLES-03936), or a copy patched with Flawe's Mod 2.0 or Harmony, is recommended; the USA Digimon World 3 (SLUS-01436) runs but without fast travel or the Flawe guide. Pick the .bin in the app with Select BIN. To save in-game, import your own European PS1 BIOS (the built-in HLE BIOS can hang at the memory card check). See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/rsigristc/DW3-DS-Android",
+      "icon": "https://raw.githubusercontent.com/rsigristc/DW3-DS-Android/main/dw2003-dual-screen/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "companion",
+        "digimon",
+        "rpg"
+      ],
+      "platforms": [
+        "ps1"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "rsigristc/DW3-DS-Android",
+        "assetPattern": "^DW2003-Dual-Screen-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "earthbound-ds",
+      "name": "Earthbound DS",
+      "packageName": "com.ebthor.app",
+      "category": "game",
+      "description": "A dual-screen way to play EarthBound (SNES) built for the AYN Thor: the game runs on a bundled SNES core with in-memory patches for 16:9 widescreen and smooth scrolling on the top screen. The bottom screen is a touch companion with party, goods, an automatic map, spoiler-free missions, stats and touch battles and menus.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own unmodified EarthBound (USA) SNES ROM (.sfc or .smc, a copier header is fine); the app checks it and refuses Mother 2 (Japan), other copies, hacks and translations. Pick it when the app asks on first start.",
+      "minSdk": 26,
+      "homepage": "https://github.com/dylosama/EarthboundDS",
+      "icon": "https://raw.githubusercontent.com/dylosama/EarthboundDS/main/android/app/src/main/assets/launcher/icon.png",
+      "tags": [
+        "earthbound",
+        "rpg",
+        "enhanced"
+      ],
+      "platforms": [
+        "snes"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "dylosama/EarthboundDS",
+        "assetPattern": "^EarthboundDS-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "emergence-native",
+      "name": "Emergence Native",
+      "packageName": "org.emergencenative.frontend",
+      "category": "game",
+      "description": "The four Xbox 360 Gears of War campaigns (Gears of War, 2, 3 with RAAM's Shadow, and Judgment) statically recompiled to native ARM64 in one launcher app. On a dual-screen device the game fills the top screen while the bottom screen holds the library, settings and session controls. Built for the AYN Thor.",
+      "dualScreen": "optional",
+      "setup": "No game data is included. Supply your own Xbox 360 disc images (.iso) or extracted game folders, with the matching title updates (Gears of War TU5, Gears of War 2 and 3 TU6, Judgment TU4); RAAM's Shadow is optional. The app finds them on the device or microSD card and installs each game, about 8 GB each. Needs a Snapdragon/Adreno device with about 8 GB of RAM and a controller. The first launch prepares shaders for a few minutes. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/Oxide-Shift/EmergenceNative",
+      "icon": "https://raw.githubusercontent.com/Oxide-Shift/EmergenceNative/main/frontend/brand/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Oxide-Shift/EmergenceNative/main/docs/screenshots/thor-two-screens-library.jpg",
+        "https://raw.githubusercontent.com/Oxide-Shift/EmergenceNative/main/docs/screenshots/walkthrough-files-found.jpg",
+        "https://raw.githubusercontent.com/Oxide-Shift/EmergenceNative/main/docs/screenshots/install-board.jpg",
+        "https://raw.githubusercontent.com/Oxide-Shift/EmergenceNative/main/docs/screenshots/interface-settings.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "gears-of-war",
+        "shooter"
+      ],
+      "platforms": [
+        "xbox360"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "Oxide-Shift/EmergenceNative",
+        "assetPattern": "^EmergenceNative-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "fallout2-dualscreen",
+      "name": "Fallout 2 Dualscreen",
+      "packageName": "io.github.sirbilliams.fallout2ce.dualscreen.debug",
+      "category": "game",
+      "description": "Fallout 2 on Android, an unofficial fork of Fallout 2 Community Edition rebuilt for touch, controllers and dual-screen handhelds. The world stays on the top screen while the bottom screen shows the HUD, a live map, inventory, character, Pip-Boy, dialogue choices and barter. Includes a Mod Organizer.",
+      "dualScreen": "optional",
+      "setup": "No game files are included. Copy the Fallout 2 folder from your own PC copy to the device (as a folder or an archive such as .zip or .7z) and choose it in the app. The documented setup is the Restoration Project (RPU) 2.4.34, installed into the game folder on the PC first. See the project README.",
+      "minSdk": 24,
+      "homepage": "https://github.com/sirbilliams/Fallout2Ce-Dualscreen-Android",
+      "icon": "https://raw.githubusercontent.com/sirbilliams/Fallout2Ce-Dualscreen-Android/main/os/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/sirbilliams/Fallout2Ce-Dualscreen-Android/main/docs/screenshots/v2-exploring-klamath.jpg",
+        "https://raw.githubusercontent.com/sirbilliams/Fallout2Ce-Dualscreen-Android/main/docs/screenshots/v2-inventory.jpg",
+        "https://raw.githubusercontent.com/sirbilliams/Fallout2Ce-Dualscreen-Android/main/docs/screenshots/v2-pipboy-quests.jpg",
+        "https://raw.githubusercontent.com/sirbilliams/Fallout2Ce-Dualscreen-Android/main/docs/screenshots/v2-world-map.jpg"
+      ],
+      "tags": [
+        "port",
+        "fallout",
+        "rpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "sirbilliams/Fallout2Ce-Dualscreen-Android",
+        "assetPattern": "^Fallout2-Dualscreen\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "ff8-recomp",
+      "name": "FF8Recomp",
+      "packageName": "com.ff8recomp",
+      "category": "game",
+      "description": "FINAL FANTASY VIII (PC: the 2013 Steam release or the Remastered) statically recompiled to native ARM64 Android, rendered by FFNx on Vulkan or OpenGL ES, with a mod launcher. The bottom screen shows the party, junctions, magic, items and Triple Triad cards, and enemy HP and weaknesses in battle. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Supply your own Steam copy of FINAL FANTASY VIII (2013 release or Remastered): sign in to Steam in the app to download it, or pick your existing game folder. The game is then built on the device once (about 15 minutes on the Thor; the Remastered is about 2.8 GB, the 2013 release about 1.7 GB). See the project README.",
+      "minSdk": 29,
+      "homepage": "https://github.com/bhuiyah/ff8-recomp-android",
+      "icon": "https://raw.githubusercontent.com/bhuiyah/ff8-recomp-android/main/docs/images/icon.svg",
+      "screenshots": [
+        "https://raw.githubusercontent.com/bhuiyah/ff8-recomp-android/main/docs/images/dual-screen-field.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff8-recomp-android/main/docs/images/dual-screen-battle.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff8-recomp-android/main/docs/images/dual-screen-world-map.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff8-recomp-android/main/docs/images/launcher-mods.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "final-fantasy",
+        "jrpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "bhuiyah/ff8-recomp-android",
+        "assetPattern": "^FF8Recomp-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "ff9-recomp",
+      "name": "FF9Recomp",
+      "packageName": "com.ff9recomp",
+      "category": "game",
+      "description": "FINAL FANTASY IX (PC) running natively on ARM64 Android without Unity: the game's own .NET assemblies run on Mono over a new engine, with Memoria, Moguri Mod and a mod launcher. The bottom screen shows the party, maps, enemy info and a touch deck. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Import the folder of your own PC copy of FINAL FANTASY IX (Steam or GOG, with Memoria installed on the PC first), or sign in to Steam by QR code in the app and download the copy your account owns. PC saves can be imported. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/bhuiyah/ff9-recomp-android",
+      "icon": "https://raw.githubusercontent.com/bhuiyah/ff9-recomp-android/main/docs/images/icon.svg",
+      "screenshots": [
+        "https://raw.githubusercontent.com/bhuiyah/ff9-recomp-android/main/docs/images/dual-screen-field.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff9-recomp-android/main/docs/images/dual-screen-battle.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff9-recomp-android/main/docs/images/dual-screen-world-map.jpg",
+        "https://raw.githubusercontent.com/bhuiyah/ff9-recomp-android/main/docs/images/launcher-mods.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "final-fantasy",
+        "jrpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "bhuiyah/ff9-recomp-android",
+        "assetPattern": "^FF9Recomp-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "fightnight3ogx",
+      "name": "FightNight3OGX",
+      "packageName": "org.oxideshift.corner",
+      "category": "game",
+      "description": "The original Xbox Fight Night Round 3, recompiled on the device to run natively on ARM64 Android, with 60 FPS, widescreen and up to 1080p. Built around the AYN Thor's second screen: the broadcast stays on top while the bottom screen is your corner (clock, health and stamina, punch stats, a damage map, scorecards and a touch cutman pad between rounds).",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own North American original Xbox Fight Night Round 3 disc image (full-size ISO or XISO, or a ZIP/7z holding one; European discs are experimental). In Fight Setup, choose a backup folder, then Choose Xbox ISO; the game is extracted and compiled on the device. Allow about 11 GB free if your file provider streams the ISO. A controller is required. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/Oxide-Shift/FightNight3OGX",
+      "icon": "https://raw.githubusercontent.com/Oxide-Shift/FightNight3OGX/main/android/res/mipmap-xxxhdpi/fight_night.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Oxide-Shift/FightNight3OGX/main/docs/screenshots/fight-hud.jpg",
+        "https://raw.githubusercontent.com/Oxide-Shift/FightNight3OGX/main/docs/screenshots/fighter-health-81.jpg",
+        "https://raw.githubusercontent.com/Oxide-Shift/FightNight3OGX/main/docs/screenshots/cutman-sweep-81.jpg",
+        "https://raw.githubusercontent.com/Oxide-Shift/FightNight3OGX/main/docs/screenshots/fight-record-82.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "fight-night",
+        "boxing",
+        "sports"
+      ],
+      "platforms": [
+        "xbox"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "Oxide-Shift/FightNight3OGX",
+        "assetPattern": "^FightNight3OGX-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "ftlds",
+      "name": "FTLDS",
+      "packageName": "com.pocketwormhole.thordeck13",
+      "category": "game",
+      "description": "Unofficial dual-screen Android port of FTL: Faster Than Light, built on the Project Wormhole engine reimplementation, that also plays FTL: Multiverse 5.5.1 and its add-ons. Optimised for the AYN Thor: your ship stays on the top screen; the bottom screen shows the beacon map, shops, equipment and power between fights, and the enemy ship with touch targeting in combat.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Supply `ftl.dat` from your own PC copy of FTL (in the game's install folder), copy it to the device and pick it on first launch; the app copies it to private storage (about 280 MB). Choose Vanilla, or Multiverse 5.5.1 to open mod setup, where the app can download the mod packs (the assets alone are about 712 MB). See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/mrmushrooms11/FTLDS",
+      "tags": [
+        "port",
+        "ftl",
+        "strategy",
+        "roguelike"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "mrmushrooms11/FTLDS",
+        "assetPattern": "^FTL_Thor_[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "gr2port",
+      "name": "GR2port Android",
+      "packageName": "org.gr2port.android",
+      "category": "game",
+      "description": "Gravity Rush 2 (PS4) on Android, an unofficial ARM64 port of Junmin Lee's GR2port with its native Vulkan renderer. On the AYN Thor a Second Screen Companion on the lower display shows the interactive map, mission tracker, gear and camera.",
+      "dualScreen": "optional",
+      "setup": "No game data is included. Supply your own Gravity Rush 2 PS4 base game and the matching v1.11 update as FPKGs (official encrypted packages are unsupported), select both in the launcher and press Install game. Needs about 28 GB of free storage and a Vulkan 1.3 driver. See the project README.",
+      "minSdk": 33,
+      "homepage": "https://github.com/gabew100/GR2port-android",
+      "icon": "https://raw.githubusercontent.com/gabew100/GR2port-android/main/android/res/drawable-nodpi/ic_launcher_art.png",
+      "tags": [
+        "port",
+        "gravity-rush",
+        "action"
+      ],
+      "platforms": [
+        "ps4"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "gabew100/GR2port-android",
+        "assetPattern": "^gr2port-android-[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z]+\\.[0-9]+)?\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "hm64-recompiled",
+      "name": "Harvest Moon 64: Recompiled",
+      "packageName": "io.github.hm64recomp",
+      "category": "game",
+      "description": "Android port of Harvest Moon 64: Recompiled, a static recompilation of the N64 game, with touch controls and a launcher. On a device with a second display, such as the AYN Thor, that screen becomes a live dashboard drawn with the game's own sprites: clock and calendar, money, stamina, a farm summary, and your tools and rucksack (tap to equip).",
+      "dualScreen": "optional",
+      "setup": "No game data is included. Supply your own NTSC-U Harvest Moon 64 ROM (`.z64`, `.v64` or `.n64`): tap Start Game and pick it; the app copies it into its private storage. Needs an arm64 device with Vulkan 1.1. See the project README.",
+      "minSdk": 28,
+      "homepage": "https://github.com/igawa6/HarvestMoon64Recomp",
+      "icon": "https://raw.githubusercontent.com/igawa6/HarvestMoon64Recomp/main/icons/app.png",
+      "tags": [
+        "recomp",
+        "harvest-moon",
+        "farming"
+      ],
+      "platforms": [
+        "n64"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "igawa6/HarvestMoon64Recomp",
+        "assetPattern": "^hm64recomp-android-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "hunters-recomp",
+      "name": "Hunters Recomp",
+      "packageName": "com.thor.mph",
+      "category": "game",
+      "description": "Metroid Prime Hunters (DS) statically recompiled to native ARM64 Android, with HD rendering and twin-stick Prime-style controls. The DS bottom screen runs on the second display with working touch input. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own dump of Metroid Prime Hunters, USA revision 0 (AMHE, 64 MiB, SHA-1 90164d1ac127ee5f9815ea4ae7de798c7b5fc629). In the app, tap LOCATE ROM and pick it; other revisions and regions are rejected. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/aabrole/HuntersRecomp",
+      "icon": "https://raw.githubusercontent.com/aabrole/HuntersRecomp/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/aabrole/HuntersRecomp/main/docs/media/hero-thor.png"
+      ],
+      "tags": [
+        "recomp",
+        "metroid",
+        "fps"
+      ],
+      "platforms": [
+        "nds"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "aabrole/HuntersRecomp",
+        "assetPattern": "^HuntersRecomp-v[0-9.]+-thor-arm64\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "kknd2-thor",
+      "name": "KKND2 Thor",
+      "packageName": "de.harmssi.thorkknd2",
+      "category": "game",
+      "description": "Krush Kill 'N Destroy 2: Krossfire as a native arm64 Android app built on OpenRA and OpenKrush. The battlefield fills the top screen; the bottom screen is a deck with the build menus, research, oil, minimap, control groups and commands. Skirmish only for now. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Copy the KKND 2 Krossfire folder from your own Steam copy (at least levels, music and fmv) to the device, then on first start tap Choose Steam folder and pick it. About 560 MB are imported and the 15 maps are built. See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/harmssi/thor-kknd2",
+      "icon": "https://raw.githubusercontent.com/harmssi/thor-kknd2/main/thor/android/Resources/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/harmssi/thor-kknd2/main/docs/images/01-base-and-build-menu.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-kknd2/main/docs/images/02-attack.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-kknd2/main/docs/images/04-evolved.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-kknd2/main/docs/images/05-series9.jpg"
+      ],
+      "tags": [
+        "port",
+        "kknd",
+        "rts"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "harmssi/thor-kknd2",
+        "assetPattern": "^KKND2-Thor-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "knight-of-lodis-recomp",
+      "name": "Knight of Lodis Recomp",
+      "packageName": "com.totkol.game",
+      "category": "game",
+      "description": "Tactics Ogre: The Knight of Lodis (GBA, USA or Japan) statically recompiled to C++ with gbarecomp, with optional widescreen, a 3D-feeling battlefield, HD audio and quality-of-life options. On dual-screen handhelds like the AYN Thor the second screen shows unit sheets, the army list, help text and the options menu.",
+      "dualScreen": "optional",
+      "setup": "No game data is included. Supply your own Tactics Ogre: The Knight of Lodis (USA) or Tactics Ogre Gaiden (Japan) ROM, and optionally a GBA BIOS (a built-in HLE BIOS is used otherwise). The setup screen asks for them on first start, then press Play. See the project README.",
+      "minSdk": 24,
+      "homepage": "https://github.com/lucdubois/KnightOfLodisRecomp",
+      "icon": "https://raw.githubusercontent.com/lucdubois/KnightOfLodisRecomp/main/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/lucdubois/KnightOfLodisRecomp/main/docs/screenshots/ruins-enhanced.png",
+        "https://raw.githubusercontent.com/lucdubois/KnightOfLodisRecomp/main/docs/screenshots/rain-town-enhanced.png",
+        "https://raw.githubusercontent.com/lucdubois/KnightOfLodisRecomp/main/docs/screenshots/castle-enhanced.png",
+        "https://raw.githubusercontent.com/lucdubois/KnightOfLodisRecomp/main/docs/screenshots/ice-enhanced.png"
+      ],
+      "tags": [
+        "recomp",
+        "tactics-ogre",
+        "strategy-rpg"
+      ],
+      "platforms": [
+        "gba"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "lucdubois/KnightOfLodisRecomp",
+        "assetPattern": "^KnightOfLodisRecomp\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "might-and-magic-7-duo",
+      "name": "Might and Magic 7D",
+      "packageName": "org.openenroth.handheld",
+      "category": "game",
+      "description": "Might and Magic VII: For Blood and Honor (PC) on dual-screen Android handhelds, an unofficial fork of the OpenEnroth engine reimplementation. The top screen shows 16:9 gameplay; the bottom screen has a live map, party portraits, combat panel, conversations, books, spellbook and an in-game quest guide. Tested on the Retroid Pocket Duo; the AYN Thor is a target device.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Copy the Anims, DATA, Music and SOUNDS folders from your own installed PC copy of Might and Magic VII into one folder on the device, then tap Locate game folder and select it. Copy the Saves folder beside them to import PC saves. See the project README.",
+      "minSdk": 24,
+      "homepage": "https://github.com/yakalmighty/Might-and-Magic-7-Duo",
+      "icon": "https://raw.githubusercontent.com/yakalmighty/Might-and-Magic-7-Duo/master/android/openenroth/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/yakalmighty/Might-and-Magic-7-Duo/master/docs/gameplay/live-map.jpg",
+        "https://raw.githubusercontent.com/yakalmighty/Might-and-Magic-7-Duo/master/docs/gameplay/combat-history.jpg",
+        "https://raw.githubusercontent.com/yakalmighty/Might-and-Magic-7-Duo/master/docs/gameplay/npc-dialogue.jpg",
+        "https://raw.githubusercontent.com/yakalmighty/Might-and-Magic-7-Duo/master/docs/gameplay/quest-guide.jpg"
+      ],
+      "tags": [
+        "port",
+        "might-and-magic",
+        "rpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "yakalmighty/Might-and-Magic-7-Duo",
+        "assetPattern": "^Might-and-Magic-7D-[0-9.]+-arm64\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "minish-cap-dual-screen",
+      "name": "Minish Cap — Dual Screen",
+      "packageName": "dev.picori.tmc",
+      "category": "game",
+      "description": "The Legend of Zelda: The Minish Cap (GBA) as a native Android port built on the zeldaret decompilation (Project Picori). The bottom screen becomes a live map, dungeon automap, quest status and touch inventory. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own USA Minish Cap ROM (SHA-1 b4bd50e4131b027c334547b4524e2dbbd4227130), named baserom.gba, in Android/data/dev.picori.tmc/files/ on internal storage. EU ROMs load but show no UI text with this USA build. See the project README.",
+      "minSdk": 21,
+      "homepage": "https://github.com/samyost1/tmc-android",
+      "icon": "https://raw.githubusercontent.com/samyost1/tmc-android/dual-screen-native/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "decomp",
+        "zelda",
+        "port"
+      ],
+      "platforms": [
+        "gba"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "samyost1/tmc-android",
+        "assetPattern": "^tmc-dual-screen-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "omorids",
+      "name": "OmoriDS",
+      "packageName": "com.omorids",
+      "category": "game",
+      "description": "OMORI running natively on Android, built for the AYN Thor's two screens. The game plays on the top screen in 16:9; the bottom screen is a live menu with party stats, a room map, the bag, skills and the battle commands.",
+      "dualScreen": "native",
+      "setup": "No game files are included. You need to own OMORI on Steam. Copy your OMORI folder (with OMORI.exe and www) from the PC and pick it in the app, or sign in to Steam in the app and download it (about 1.75 GB; needs about 2.5 GB free and an internet connection once). See the project README.",
+      "minSdk": 29,
+      "homepage": "https://github.com/Plus-Cloud/OmoriDS",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Plus-Cloud/OmoriDS/main/docs/screenshots/title.jpg",
+        "https://raw.githubusercontent.com/Plus-Cloud/OmoriDS/main/docs/screenshots/overworld-map.jpg",
+        "https://raw.githubusercontent.com/Plus-Cloud/OmoriDS/main/docs/screenshots/menu-snacks.jpg",
+        "https://raw.githubusercontent.com/Plus-Cloud/OmoriDS/main/docs/screenshots/battle.jpg"
+      ],
+      "tags": [
+        "port",
+        "omori",
+        "rpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "Plus-Cloud/OmoriDS",
+        "assetPattern": "^OmoriDS-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "openff3-enhanced",
+      "name": "OpenFF3 Enhanced",
+      "packageName": "com.openff.ff3enhanced",
+      "category": "game",
+      "description": "An enhanced Final Fantasy III (3D remake, PC) built on zerratar's OpenFF decompilation, with optional FFX-style turn-based battles, a dungeon minimap, HD textures and encounter rate options. On a device with two screens it puts battle menus, a minimap or the party status and a row of quick buttons on the bottom screen.",
+      "dualScreen": "optional",
+      "setup": "No game files are included. Supply your own Final Fantasy III (3D remake) from Steam or GOG: allow All files access, then pick the game folder in the app (or copy it to /sdcard/OpenFF3/FF3). The app then offers an optional HD texture pack (about 0.8 GB download, 1.4 GB on the device). A controller is recommended. See the project README.",
+      "minSdk": 24,
+      "homepage": "https://github.com/ausnick2001/OpenFF3-Enhanced",
+      "icon": "https://media.githubusercontent.com/media/ausnick2001/OpenFF3-Enhanced/ff3-merge-main/Art/Icons/icon-opff3e-512.png",
+      "screenshots": [
+        "https://media.githubusercontent.com/media/ausnick2001/OpenFF3-Enhanced/ff3-merge-main/Docs/Images/shot-full-battle.jpg",
+        "https://media.githubusercontent.com/media/ausnick2001/OpenFF3-Enhanced/ff3-merge-main/Docs/Images/shot-battle-menu-1.jpg",
+        "https://media.githubusercontent.com/media/ausnick2001/OpenFF3-Enhanced/ff3-merge-main/Docs/Images/shot-status-screen.jpg",
+        "https://media.githubusercontent.com/media/ausnick2001/OpenFF3-Enhanced/ff3-merge-main/Docs/Images/shot-quality-of-life.jpg"
+      ],
+      "tags": [
+        "decomp",
+        "final-fantasy",
+        "jrpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "ausnick2001/OpenFF3-Enhanced",
+        "assetPattern": "^OpenFF3-Enhanced-[0-9.]+-android\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "openmw-ds",
+      "name": "OpenMW-DS",
+      "packageName": "org.openmw.ds",
+      "category": "game",
+      "description": "A second-screen companion for OpenMW, the open-source Morrowind engine (a fork of the Alpha3 launcher). The game plays on the top screen while the bottom screen shows a live minimap, inventory, spells, stats and journal, and can take over the game's menus. Built for the AYN Thor, with an experimental Retroid dual-screen mode.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Supply your own copy of The Elder Scrolls III: Morrowind (Steam or GOG) and copy the entire Morrowind folder (not just Data Files) to the device. Allow all-files access, then select the Morrowind folder when prompted. On the Duo, choose Settings > Device > Retroid Dual Screen (Experimental). See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/Josh-Daniels/OpenMW-DS",
+      "icon": "https://raw.githubusercontent.com/Josh-Daniels/OpenMW-DS/main/app/src/main/ic_launcher-playstore.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/Josh-Daniels/OpenMW-DS/main/outputs/OpenMW-DS%20Thumnail.jpg",
+        "https://raw.githubusercontent.com/Josh-Daniels/OpenMW-DS/main/outputs/hud.jpeg",
+        "https://raw.githubusercontent.com/Josh-Daniels/OpenMW-DS/main/outputs/inventory.jpeg",
+        "https://raw.githubusercontent.com/Josh-Daniels/OpenMW-DS/main/outputs/journal.jpeg"
+      ],
+      "tags": [
+        "port",
+        "elder-scrolls",
+        "rpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "Josh-Daniels/OpenMW-DS",
+        "assetPattern": "^OpenMW-DS\\.?v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "pt-android",
+      "name": "P.T. for Android",
+      "packageName": "com.ptport.app",
+      "category": "game",
+      "description": "An experimental Android build of LoreanXavier's native PC port (a C++ rebuild) of P.T., not an emulator, reading everything from your own copy. On dual-screen devices the bottom screen shows the hallway clock, the loop you're on, and the radio and subtitle lines.",
+      "dualScreen": "optional",
+      "setup": "No game data is included. Supply your own dump of P.T. (CUSA01127, the US release; European and Japanese releases should work), either as a fake PKG made from your dump or as the three files chunk1.psarc, texture.qar and pathid_list_ps4.bin. A PlayStation Store PKG will not work. In the app choose 'Choose your P.T. .pkg' (about 1.4 GB free needed), or 'I already have the extracted files' after copying them to Download. Needs a Snapdragon (Adreno) GPU. See the project README.",
+      "minSdk": 29,
+      "homepage": "https://github.com/StoneColdOS/pt-pc",
+      "icon": "https://raw.githubusercontent.com/StoneColdOS/pt-pc/android-port/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "port",
+        "silent-hill",
+        "horror"
+      ],
+      "platforms": [
+        "ps4"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "StoneColdOS/pt-pc",
+        "assetPattern": "^PT-Android-v[0-9.]+\\.apk$",
+        "includePrerelease": true
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "paint-splash",
+      "name": "Paint Splash",
+      "packageName": "io.github.somecomputerguy.paintsplash",
+      "category": "game",
+      "description": "Paper Mario: Color Splash (Wii U) as a native Android port by static recompilation: the PowerPC code is recompiled to ARM on the device, the Wii U libraries are reimplemented and graphics run on Vulkan. The TV picture is on the top screen and the GamePad picture, with touch, on the bottom screen. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own dump of the game (USA, Europe or Japan) as a decrypted Cemu archive (.wua); setup checks the executable and refuses unknown versions. Pick the .wua (or its folder) in the app, then wait while it extracts the game and compiles its code on the device (once, and again after app updates that change the recompiler). Frame generation needs Lossless.dll from your own copy of Lossless Scaling. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/SomeComputerGuy/paintsplash",
+      "tags": [
+        "recomp",
+        "paper-mario",
+        "rpg"
+      ],
+      "platforms": [
+        "wiiu"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "SomeComputerGuy/paintsplash",
+        "assetPattern": "^paintsplash-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "pokeplatinum-thor",
+      "name": "Pokémon Platinum for the AYN Thor",
+      "packageName": "org.pokeplatinum.port",
+      "category": "game",
+      "description": "Native port of Pokémon Platinum built from the pret decompilation (via cybervisi0n's PC port), no emulator. Built for the AYN Thor: the DS bottom screen goes on the lower panel, and the rest of it shows the Gear, a companion with the battle menu, damage and turn order, party, wild Pokémon, Pokédex, a map with items, the PC and the bosses' teams. Also supports Renegade Platinum and randomized games.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own dump of Pokémon Platinum (USA, game code CPUE) as an `.nds` file; on first launch the app asks for it and extracts what it needs. For Renegade Platinum, the app applies Drayano's patch, which you get yourself, to your own ROM. See the project README.",
+      "minSdk": 29,
+      "homepage": "https://github.com/SilasMayes/pokeplatinum-thor",
+      "screenshots": [
+        "https://raw.githubusercontent.com/SilasMayes/pokeplatinum-thor/platinum-thor/docs/thor/images/gear-battle.png",
+        "https://raw.githubusercontent.com/SilasMayes/pokeplatinum-thor/platinum-thor/docs/thor/images/gear-map.png",
+        "https://raw.githubusercontent.com/SilasMayes/pokeplatinum-thor/platinum-thor/docs/thor/images/gear-encounters.png",
+        "https://raw.githubusercontent.com/SilasMayes/pokeplatinum-thor/platinum-thor/docs/thor/images/game-picker.png"
+      ],
+      "tags": [
+        "decomp",
+        "pokemon",
+        "rpg"
+      ],
+      "platforms": [
+        "nds"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "SilasMayes/pokeplatinum-thor",
+        "assetPattern": "^pokeplatinum-thor-build[0-9]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "re3-recomp",
+      "name": "RE3 Recomp",
+      "packageName": "com.re3thor.game.ondevice",
+      "category": "game",
+      "description": "Resident Evil 3 (1999 PC release) statically recompiled to native ARM64 Android, with The Mercenaries. The bottom screen is a live tracker with the area map, items left per room, Jill's condition and ammo, and a touch Items page. This build recompiles the game on the device. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Copy the folder of your own GOG copy of Resident Evil 3 (with ResidentEvil3.exe, RE3_MERCE.exe, Rofs1-15.dat and zmovie) to the device and choose it in the app; the Steam release can't be used. The app recompiles the game on the device once (about 3 minutes on the Thor). Leave about 2 GB free for setup; afterwards it takes about 850 MB. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/RetroWave64/re3-recomp",
+      "screenshots": [
+        "https://raw.githubusercontent.com/RetroWave64/re3-recomp/main/docs/images/dual-screen-main-hall.jpg",
+        "https://raw.githubusercontent.com/RetroWave64/re3-recomp/main/docs/images/dual-screen-backyard.jpg",
+        "https://raw.githubusercontent.com/RetroWave64/re3-recomp/main/docs/images/dual-screen-cable-car.jpg",
+        "https://raw.githubusercontent.com/RetroWave64/re3-recomp/main/docs/images/dual-screen-items.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "resident-evil",
+        "survival-horror"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "RetroWave64/re3-recomp",
+        "assetPattern": "^re3-recomp-v[0-9.]+-android-arm64\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "selaco",
+      "name": "Selaco",
+      "packageName": "com.selaco.game",
+      "category": "game",
+      "description": "Unofficial Android port of the PC shooter Selaco, built on its GZDoom-based engine. On the AYN Thor the bottom screen becomes the game's codex: datalogs, objectives, milestones, statistics and the manual.",
+      "dualScreen": "optional",
+      "setup": "No game files are included. Copy Selaco.ipk3 (about 3.3 GB) from your Steam install to Internal storage/Selaco/, allow access to manage all files, then pick your device in the first-run dialog. A gamepad and Vulkan 1.1+ are required. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/danillogical/GZSelaco-android",
+      "icon": "https://raw.githubusercontent.com/danillogical/GZSelaco-android/android-macos-ports/android/app/src/main/ic_launcher-playstore.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/danillogical/GZSelaco-android/android-macos-ports/docs/images/thor-dual-screen.jpg"
+      ],
+      "tags": [
+        "port",
+        "fps",
+        "shooter"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "danillogical/GZSelaco-android",
+        "assetPattern": "^Selaco-android-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "shulkds",
+      "name": "ShulkDS",
+      "packageName": "dev.shulkds.client",
+      "category": "game",
+      "description": "A dual-screen Minecraft: Java Edition 26.3 client for Android, forked from Horizon and Starling (a Rust rewrite of the game), built for the Retroid Pocket Duo and (somewhat) the AYN Thor and inspired by the 3DS and Wii U editions. Gameplay runs on the top screen while the bottom touchscreen shows a minimap, a touch inventory and quick settings.",
+      "dualScreen": "native",
+      "setup": "No game data is included. On first launch, allow storage access and sign in with a Microsoft account that owns Minecraft: Java Edition; the app then downloads and sets up the game files. Worlds and settings live in `/sdcard/ShulkDS`. See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/NaiSenshin/ShulkDS",
+      "icon": "https://raw.githubusercontent.com/NaiSenshin/ShulkDS/main/packaging/icons/shulkds/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/NaiSenshin/ShulkDS/main/packaging/screenshots/dual_screen.png"
+      ],
+      "tags": [
+        "minecraft",
+        "sandbox",
+        "reimplementation"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "NaiSenshin/ShulkDS",
+        "assetPattern": "^shulkds-[0-9.]+-arm64-v8a\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "silksong-android",
+      "name": "Silksong Android",
+      "packageName": "com.jakobkhansen.silksong",
+      "category": "game",
+      "description": "Hollow Knight: Silksong ported to native ARM64 Android (IL2CPP, Vulkan), built on the device from your own game files. The bottom screen shows an interactive map, inventory, crests, tasks and journal.",
+      "dualScreen": "optional",
+      "setup": "No game files are included. Sign in to Steam or GOG in the app to download your copy, or copy the Linux version's game folder (or GOG's Linux installer) from your own copy onto the device and pick it with Supply manually. The app then builds the game: 20–30 minutes on a Snapdragon 8 Gen 2, with about 8 GB free for the copied files plus about 1.4 GB of build tools it downloads. See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/jakobkhansen/SilksongAndroid",
+      "icon": "https://raw.githubusercontent.com/jakobkhansen/SilksongAndroid/master/docs/icon.png",
+      "tags": [
+        "port",
+        "hollow-knight",
+        "metroidvania"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "jakobkhansen/SilksongAndroid",
+        "assetPattern": "^SilksongAndroid-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "smz3-universe",
+      "name": "SMZ3 Universe",
+      "packageName": "com.utsugi.smz3",
+      "category": "game",
+      "description": "Super Metroid, A Link to the Past and SMZ3 combo randomizer runs, with seeds made on the device from your ROMs (a C port of SMZ3Randomizer). The game plays on the top screen and the bottom screen is a live tracker: map with checks in logic, items, dungeon maps with keys, hints and tap shortcuts. Also rewind, Map Rando, daily challenges, ladders and online races. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own Super Metroid (JU) ROM and/or A Link to the Past (Japan v1.0) ROM as .sfc, .smc or .zip; SMZ3 runs need both. Put them in the device's Download folder (or Download/roms, Roms, roms, ROMs), or pick them when asked on the first run. See the project README.",
+      "minSdk": 23,
+      "homepage": "https://github.com/doctor-utsugi/smz3-universe",
+      "icon": "https://raw.githubusercontent.com/doctor-utsugi/smz3-universe/main/docs/shots/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/doctor-utsugi/smz3-universe/main/docs/shots/thor-stacked-metroid.png",
+        "https://raw.githubusercontent.com/doctor-utsugi/smz3-universe/main/docs/shots/thor-stacked-zelda.png",
+        "https://raw.githubusercontent.com/doctor-utsugi/smz3-universe/main/docs/shots/thor-stacked-runs.png",
+        "https://raw.githubusercontent.com/doctor-utsugi/smz3-universe/main/docs/shots/feature-map-thor.png"
+      ],
+      "tags": [
+        "randomizer",
+        "zelda",
+        "metroid"
+      ],
+      "platforms": [
+        "snes"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "doctor-utsugi/smz3-universe",
+        "assetPattern": "^SMZ3-android-arm64\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-aok",
+      "name": "Thor AoK",
+      "packageName": "de.harmssi.thoraok",
+      "category": "game",
+      "description": "Native Android port of Age of Empires II (Age of Kings rules), built on the open-source OpenAoK engine. Built for the AYN Thor: the top screen shows only the map, and the bottom screen is a touch command deck with resources, the mini-map, the selection and its commands.",
+      "dualScreen": "native",
+      "setup": "No game files are included. You need your own Age of Empires II HD (Steam). Convert its files on a PC or Mac with the repository's script (Python 3, CMake and a C++ compiler; about 300 MB output), copy the OpenAoK-data folder to the device, then tap Choose data folder in the app. See the project README.",
+      "minSdk": 29,
+      "homepage": "https://github.com/harmssi/thor-aok",
+      "icon": "https://raw.githubusercontent.com/harmssi/thor-aok/main/switch/icon.jpg",
+      "screenshots": [
+        "https://raw.githubusercontent.com/harmssi/thor-aok/main/thor/screenshots/ingame-towncenter.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-aok/main/thor/screenshots/deck-build-menu.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-aok/main/thor/screenshots/deck-0.3.0.jpg"
+      ],
+      "tags": [
+        "port",
+        "age-of-empires",
+        "rts",
+        "strategy"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "harmssi/thor-aok",
+        "assetPattern": "^ThorAoK-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-conquer",
+      "name": "Thor Conquer",
+      "packageName": "de.harmssi.thorconquer",
+      "category": "game",
+      "description": "Command & Conquer: Tiberian Dawn and Red Alert (Vanilla Conquer source port) on native ARM64 Android. The top screen shows only the battlefield; the bottom screen is a touch command deck with radar, build strips, control groups and orders. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Supply the legacy game files from Data/CNCDATA of your own Steam Command & Conquer Remastered Collection and copy them to Android/data/de.harmssi.thorconquer/files/ in the redalert/ and tiberiandawn/ layout from the README (Android only allows this from a PC over USB). The launcher shows what is missing. Uninstalling the app deletes these files. See the project README.",
+      "minSdk": 33,
+      "homepage": "https://github.com/harmssi/thor-conquer",
+      "screenshots": [
+        "https://raw.githubusercontent.com/harmssi/thor-conquer/main/thor/docs/deck-0.5.0.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-conquer/main/thor/docs/dual-screen.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-conquer/main/thor/docs/launcher.png"
+      ],
+      "tags": [
+        "port",
+        "command-and-conquer",
+        "rts"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "harmssi/thor-conquer",
+        "assetPattern": "^ThorConquer-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-d2",
+      "name": "Thor D2",
+      "packageName": "de.harmssi.thord2",
+      "category": "game",
+      "description": "Diablo II: Lord of Destruction 1.13d on Android, a fork of D2Android (Wine and Box64 based) that puts the game on the top screen and a live deck on the bottom screen: character stats, resistances, inventory, stash, cube, skills, mercenary and quests, with items moved by touch. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Either enter the two CD keys from your own Diablo II and Lord of Destruction purchase (Battle.net account) and let the app run Blizzard's official installers and patch to 1.13d (about 2 GB download, use Wi-Fi), or copy an existing Diablo II 1.13d folder (Game.exe, d2data.mpq, d2exp.mpq…) to the device and use Choose game folder. Allow storage, notifications and background running. See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/harmssi/thor-d2",
+      "icon": "https://raw.githubusercontent.com/harmssi/thor-d2/main/winlator/app/src/main/res/mipmap-xxxhdpi/d2_launcher.webp",
+      "screenshots": [
+        "https://raw.githubusercontent.com/harmssi/thor-d2/main/docs/screenshots/ingame-camp.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-d2/main/docs/screenshots/deck-shop.jpg"
+      ],
+      "tags": [
+        "wine",
+        "diablo",
+        "action-rpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "harmssi/thor-d2",
+        "assetPattern": "^ThorD2-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-edition-for-d3",
+      "name": "Thor Edition for D3",
+      "packageName": "org.diablo3.port",
+      "category": "game",
+      "description": "Diablo III on the AYN Thor: a fork of Desm0nt's Diablo III Mobile, a native ARM64 Android port of the Nintendo Switch version (Switch system services emulated at a high level, graphics replayed on Vulkan). The game fills the top screen and the bottom screen is a touch control deck with a life bar and resource globe, skill and potion buttons, and shortcuts to inventory, skills, quests, map and town portal.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Requires your own legally purchased Diablo III: Eternal Collection for Nintendo Switch (update 2.7.7). Prepare the `Diablo3Mobile` game folder with the upstream Diablo III Mobile project's install guide, then copy it to the SD card root or `Download/`. Offline, single player only. See the project README.",
+      "minSdk": 31,
+      "homepage": "https://github.com/harmssi/thor-d3",
+      "icon": "https://raw.githubusercontent.com/harmssi/thor-d3/main/dm/android/d3/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/harmssi/thor-d3/main/docs/thor/deck.png"
+      ],
+      "tags": [
+        "port",
+        "diablo",
+        "action-rpg"
+      ],
+      "platforms": [
+        "switch"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "harmssi/thor-d3",
+        "assetPattern": "^Thor-Edition-for-D3-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-heroes3",
+      "name": "Thor Edition for VCMI",
+      "packageName": "de.harmssi.thorheroes",
+      "category": "game",
+      "description": "Heroes of Might and Magic III on two screens: an unofficial dual-screen build of VCMI, the open-source engine for the game. The adventure map fills the top screen; the bottom screen is a touch deck with the minimap, heroes, towns, army, commands and spells, and a battle layout in combat. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Supply your own Heroes of Might and Magic III: the Steam HD Edition (converted on the device; Restoration of Erathia content only) or a complete edition such as GOG Complete. Copy the whole game folder to the device (only the .exe and the data folder are needed), then on first start choose Heroes III data > Copy existing data and pick that folder (about 330 MB is copied). See the project README.",
+      "minSdk": 21,
+      "homepage": "https://github.com/harmssi/thor-heroes3",
+      "icon": "https://raw.githubusercontent.com/harmssi/thor-heroes3/main/android/vcmi-app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/harmssi/thor-heroes3/main/docs/thor/06-deck-adventure.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-heroes3/main/docs/thor/07-deck-battle.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-heroes3/main/docs/thor/02-town.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-heroes3/main/docs/thor/04-siege.jpg"
+      ],
+      "tags": [
+        "port",
+        "heroes-of-might-and-magic",
+        "strategy"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "harmssi/thor-heroes3",
+        "assetPattern": "^Heroes3-Thor-Edition-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-half-life",
+      "name": "Thor Half-Life",
+      "packageName": "de.harmssi.thorhalflife",
+      "category": "game",
+      "description": "A native arm64 Android port of Half-Life based on Xash3D FWGS and the Half-Life SDK, with no emulator. The game runs on the top screen while the bottom touch screen is an HEV deck with health, armor, the full arsenal and save games. Supports Opposing Force and Blue Shift. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Supply your own Steam copy of Half-Life: copy steamapps/common/Half-Life/valve to /sdcard/xash/valve (for Opposing Force or Blue Shift, put gearbox or bshift next to it). Start the app and tap Allow file access. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/harmssi/thor-halflife",
+      "screenshots": [
+        "https://raw.githubusercontent.com/harmssi/thor-halflife/main/thor/screenshots/ingame-arsenal.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-halflife/main/thor/screenshots/deck-saves.jpg"
+      ],
+      "tags": [
+        "port",
+        "half-life",
+        "fps"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "harmssi/thor-halflife",
+        "assetPattern": "^ThorHalfLife-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-ra2",
+      "name": "Thor RA2",
+      "packageName": "de.harmssi.thorra2",
+      "category": "game",
+      "description": "Red Alert 2 / Yuri's Revenge running natively on Android, built on the open-source RA2 Engine. The top screen shows only the map; the bottom screen is a touch command deck in your side's sidebar look with radar, build tabs, superweapons and control groups. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Copy every .mix and .csf file (about 1 GB; ra2.mix, ra2md.mix, language.mix and multimd.mix are required) from your own Red Alert 2 with Yuri's Revenge install to a Download/RA2 folder, then in the app tap Game files → Import or update game files and pick that folder. See the project README.",
+      "minSdk": 26,
+      "homepage": "https://github.com/harmssi/thor-ra2",
+      "screenshots": [
+        "https://raw.githubusercontent.com/harmssi/thor-ra2/main/docs/screenshots/launcher.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-ra2/main/docs/screenshots/ingame-yuri.jpg",
+        "https://raw.githubusercontent.com/harmssi/thor-ra2/main/docs/screenshots/deck-0.4.0.jpg"
+      ],
+      "tags": [
+        "port",
+        "command-and-conquer",
+        "rts"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "harmssi/thor-ra2",
+        "assetPattern": "^ThorRA2-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-raider",
+      "name": "Thor Raider",
+      "packageName": "dev.thorraider.tr123",
+      "category": "game",
+      "description": "Native Android port of Tomb Raider I-III Remastered (PC): the game's x86-64 binaries are translated to ARM64 on the device and cached. Built for the AYN Thor: the bottom screen is a live companion with status, inventory, an automap, saves, stats and a photo mode.",
+      "dualScreen": "native",
+      "setup": "No game files are included. You need your own Tomb Raider I-III Remastered on Steam, exact build 25209630 (about 6.2 GB): sign in to Steam in the app and download it, or copy the game folder (with tomb123.exe) from a PC. Set the game folder in Options, then press Prepare (about 1.5 minutes the first time) and Play. See the project README.",
+      "minSdk": 29,
+      "homepage": "https://github.com/NiceKaleido/Thor-Raider-1-3",
+      "tags": [
+        "recomp",
+        "tomb-raider",
+        "action-adventure"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "NiceKaleido/Thor-Raider-1-3",
+        "assetPattern": "^ThorRaider-v[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "thor-rts",
+      "name": "Thor RTS",
+      "packageName": "com.generalsthor.zerohour",
+      "category": "game",
+      "description": "Command & Conquer: Generals Zero Hour source port running natively on Android, with full controller support. The top screen shows the battlefield; the bottom screen holds the minimap, selected units, build commands, production queues and General's Powers. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game files are included. Supply the whole game folder of your own PC copy of Command & Conquer: Generals Zero Hour (Steam edition tested, about 2.7 GB, including ZH_Generals). The project's desktop installer (Windows, macOS or Linux) copies the files to the handheld over USB with USB debugging on. See the project README.",
+      "minSdk": 28,
+      "homepage": "https://github.com/ROM-HackZ/generals-zero-hour-ayn-thor",
+      "screenshots": [
+        "https://raw.githubusercontent.com/ROM-HackZ/generals-zero-hour-ayn-thor/main/docs/images/thor-deck.png",
+        "https://raw.githubusercontent.com/ROM-HackZ/generals-zero-hour-ayn-thor/main/docs/images/thor-command-wheel.png",
+        "https://raw.githubusercontent.com/ROM-HackZ/generals-zero-hour-ayn-thor/main/docs/images/thor-powers.png",
+        "https://raw.githubusercontent.com/ROM-HackZ/generals-zero-hour-ayn-thor/main/docs/images/thor-radar.png"
+      ],
+      "tags": [
+        "port",
+        "command-and-conquer",
+        "rts"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "ROM-HackZ/generals-zero-hour-ayn-thor",
+        "assetPattern": "^Thor-RTS-[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z]+\\.[0-9]+)?\\.apk$",
+        "includePrerelease": true
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "wind-waker-hd-recompiled",
+      "name": "TLoZ: TWW HD Recompiled",
+      "packageName": "org.wwhdrecomp.app",
+      "category": "game",
+      "description": "The Legend of Zelda: The Wind Waker HD (Wii U) as a native Android app, a port of ZeldaWWHDRecomp: the PowerPC code is recompiled to ARM on the device with LLVM, the Wii U libraries are reimplemented and graphics run on Vulkan. On dual-screen devices the GamePad picture goes to the second screen with touch and the main screen shows the TV picture. Includes save states, mods and a built-in randomizer.",
+      "dualScreen": "optional",
+      "setup": "No game data is included. Supply your own dump of The Wind Waker HD (USA, Europe or Japan): a .wud or .wux disc image with its disc key (.key) and the Wii U common key (common.key), or a decrypted Cemu archive (.wua). Put them in one folder, choose Extract from your disc image or .wua… and select it. The app then compiles the game code on the device once (several minutes; about 2 GB of free storage and 2 GB of free memory). Frame generation needs Lossless.dll from your own copy of Lossless Scaling. See the project README.",
+      "minSdk": 30,
+      "homepage": "https://github.com/GreenNaugahyde/ZeldaWWHDRecompAndroid",
+      "screenshots": [
+        "https://raw.githubusercontent.com/GreenNaugahyde/ZeldaWWHDRecompAndroid/android/docs/screenshots/touch-controls.jpg",
+        "https://raw.githubusercontent.com/GreenNaugahyde/ZeldaWWHDRecompAndroid/android/docs/screenshots/item-ring.jpg",
+        "https://raw.githubusercontent.com/GreenNaugahyde/ZeldaWWHDRecompAndroid/android/docs/screenshots/options-controls.jpg",
+        "https://raw.githubusercontent.com/GreenNaugahyde/ZeldaWWHDRecompAndroid/android/docs/screenshots/picto-view.jpg"
+      ],
+      "tags": [
+        "recomp",
+        "zelda",
+        "adventure"
+      ],
+      "platforms": [
+        "wiiu"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "GreenNaugahyde/ZeldaWWHDRecompAndroid",
+        "assetPattern": "^tloz_tww_hd_recomp-[0-9.]+[a-z]?\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "tomba-2-recompiled-ds",
+      "name": "Tomba! 2 Recompiled Dual Screen",
+      "packageName": "io.github.tomba2recomp",
+      "category": "game",
+      "description": "Tomba! 2: The Evil Swine Return (PS1) statically recompiled to run natively on Android, a fork of mstan's Tomba2Recomp. The second screen shows a live companion with items (tap to use or equip), events, status and a walkthrough reader. Adds optional widescreen, 60 fps interpolation and a CRT filter. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own Tomba! 2 USA disc image (SCUS-94454) as .chd or .cue + .bin, choose Add your disc in the app and pick it; it is copied into the app's storage once. No PlayStation BIOS is needed. The first launch takes longer while the native code cache unpacks. See the project README.",
+      "minSdk": 28,
+      "homepage": "https://github.com/igawa6/Tomba2RecompDS",
+      "icon": "https://raw.githubusercontent.com/igawa6/Tomba2RecompDS/master/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "recomp",
+        "tomba",
+        "platformer"
+      ],
+      "platforms": [
+        "ps1"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "igawa6/Tomba2RecompDS",
+        "assetPattern": "^Tomba2RecompDS-v[0-9.]+-arm64-v8a\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "torchlight-rekindled",
+      "name": "Torchlight Rekindled",
+      "packageName": "io.github.greenswampdweller.rekindled",
+      "category": "game",
+      "description": "An engine reimplementation that runs Torchlight (Runic Games, 2009) on Android, Switch and desktop, with game logic following Runic's Xbox 360 port. On a two-screen Android handheld the second display shows the minimap and, with the inventory open, the item under the cursor next to the items it compares against.",
+      "dualScreen": "optional",
+      "setup": "No game files are included. Supply the game archive (`pak.zip` or `Pak.zip`) from your own copy of Torchlight, a purchased PC release or the Xbox 360 release, plus its `music/` folder (optional; without it the game is silent). On first start, grant All files access and pick a folder holding those files (and optionally `console_ui/` and `mods/`). Needs Android 12 or newer on arm64. See the project README.",
+      "minSdk": 31,
+      "homepage": "https://github.com/GreenSwampDweller/torchlight-rekindled",
+      "icon": "https://raw.githubusercontent.com/GreenSwampDweller/torchlight-rekindled/main/src/platform/ios/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/GreenSwampDweller/torchlight-rekindled/main/android.jpg"
+      ],
+      "tags": [
+        "reimplementation",
+        "torchlight",
+        "action-rpg"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "GreenSwampDweller/torchlight-rekindled",
+        "assetPattern": "^TorchlightRekindled-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "totk-native",
+      "name": "TotK Native",
+      "packageName": "com.aure.totk",
+      "category": "game",
+      "description": "The Legend of Zelda: Tears of the Kingdom 1.4.3 running natively on Adreno-GPU Android handhelds, not emulated: the game's code is prepared once on the device and drawn with a bundled Turnip Vulkan driver. On the AYN Thor and Retroid Pocket Duo the second screen shows Link's status, the map and the inventory, with item actions.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own dump of the game, version 1.4.3: either a decrypted RomFS + ExeFS dump, or the base XCI/NSP, the 1.4.3 update and your own keys. Copy it to the device, open the app, press Begin setup and pick your files; the game is built on the device (about 3 minutes on the Duo). Needs about 40 GB free during setup and about 20 GB afterwards. Export saves before uninstalling. See the project README.",
+      "minSdk": 33,
+      "homepage": "https://github.com/AurelioB/totk-android",
+      "icon": "https://raw.githubusercontent.com/AurelioB/totk-android/main/docs/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/AurelioB/totk-android/main/docs/images/home.webp",
+        "https://raw.githubusercontent.com/AurelioB/totk-android/main/docs/images/graphics-performance.webp",
+        "https://raw.githubusercontent.com/AurelioB/totk-android/main/docs/images/setup-install.webp",
+        "https://raw.githubusercontent.com/AurelioB/totk-android/main/docs/images/set-second-screen.webp"
+      ],
+      "tags": [
+        "port",
+        "zelda",
+        "open-world"
+      ],
+      "platforms": [
+        "switch"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "AurelioB/totk-android",
+        "assetPattern": "^TotK-Native-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "twicebaked",
+      "name": "TwiceBaked",
+      "packageName": "com.twicebaked.launcher",
+      "category": "game",
+      "description": "Brotato on Android: runs your Steam copy's own Brotato.pck on a Godot 3 runtime rebuilt for ARM64, with Steam Workshop mods. On dual-screen devices the bottom screen shows a live stats panel with HP, wave, timer, weapons and stats.",
+      "dualScreen": "optional",
+      "setup": "No game files are included. You need to own Brotato on Steam. Sign in to Steam in the app by scanning a QR code with the Steam mobile app, then download the game from the Play tab. See the project README.",
+      "minSdk": 29,
+      "homepage": "https://github.com/minic00pers/TwiceBaked",
+      "icon": "https://raw.githubusercontent.com/minic00pers/TwiceBaked/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/minic00pers/TwiceBaked/main/docs/screenshots/game2.jpg",
+        "https://raw.githubusercontent.com/minic00pers/TwiceBaked/main/docs/screenshots/panel2.jpg",
+        "https://raw.githubusercontent.com/minic00pers/TwiceBaked/main/docs/screenshots/game.jpg",
+        "https://raw.githubusercontent.com/minic00pers/TwiceBaked/main/docs/screenshots/panel.jpg"
+      ],
+      "tags": [
+        "port",
+        "brotato",
+        "roguelike"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "minic00pers/TwiceBaked",
+        "assetPattern": "^TwiceBaked-[0-9.]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "uzdoom-dualscreen",
+      "name": "UZDoom Dual Screen",
+      "packageName": "com.mobilerpgpack.phone.dualscreen",
+      "category": "game",
+      "description": "A fork of sandstranger's Android port pack that keeps only the UZDoom engine (a GZDoom-based Doom source port) and adds second-screen support: the engine's automap and status bar render on the second display while the game runs full screen. Built for the AYN Thor.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own Doom .WAD files and point the app to them. If the game reports it failed to create the uzdoom config folder, create it manually or set another path under 'Paths to user folder'. See the project README.",
+      "minSdk": 24,
+      "homepage": "https://github.com/andreyvelsk/com.mobilerpgpack.phone",
+      "icon": "https://raw.githubusercontent.com/andreyvelsk/com.mobilerpgpack.phone/feature/second_screen/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "port",
+        "doom",
+        "fps"
+      ],
+      "platforms": [
+        "pc"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "andreyvelsk/com.mobilerpgpack.phone",
+        "assetPattern": "^Classic\\.Core\\.Dualscreen_fdroid_release_v[0-9.]+-ds\\.[0-9.]+_b[0-9]+_[0-9_]+\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "zelda3-dual-screen",
+      "name": "Zelda3 Dual Screen",
+      "packageName": "com.dishii.zelda3",
+      "category": "game",
+      "description": "Android port of zelda3, the reimplementation of The Legend of Zelda: A Link to the Past (SNES), with a second-screen mod for dual-screen devices like the AYN Thor. The bottom screen shows a live world map, a dungeon map of visited rooms, a touch inventory and save states.",
+      "dualScreen": "native",
+      "setup": "No game data is included. Supply your own Legend of Zelda, The - A Link to the Past (USA) ROM and pick it when the app asks on first run; it builds zelda3_assets.dat once, then boots straight into the game. A controller is required to play. See the project README.",
+      "minSdk": 21,
+      "homepage": "https://github.com/samyost1/zelda3-android",
+      "icon": "https://raw.githubusercontent.com/samyost1/zelda3-android/dual-screen/app/src/main/ic_launcher-playstore.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/samyost1/zelda3-android/dual-screen/showcase.png"
+      ],
+      "tags": [
+        "port",
+        "zelda",
+        "action-adventure"
+      ],
+      "platforms": [
+        "snes"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "samyost1/zelda3-android",
+        "assetPattern": "^zelda3-dualscreen\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     }
   ]
