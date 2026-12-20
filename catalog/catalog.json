@@ -299,7 +299,7 @@
       "category": "game",
       "description": "Android port of Ship of Harkinian, the PC port of The Legend of Zelda: Ocarina of Time.",
       "dualScreen": "none",
-      "setup": "No game data is included. Supply your own legally dumped Ocarina of Time ROM. The app converts it to an .otr file on first launch; see the project README for supported ROM versions.",
+      "setup": "No game data is included. Supply your own legally dumped Ocarina of Time ROM and copy it anywhere on the device (e.g. Download). On first launch, allow all file permissions, let the app set up its files, then answer Yes to generate an OTR and pick the ROM in the file picker. The generated .otr files go in the SOH folder at the root of the device storage; delete them to get the ROM picker back. Mods also go in that SOH folder.",
       "minSdk": 24,
       "homepage": "https://github.com/Waterdish/Shipwright-Android",
       "icon": "https://raw.githubusercontent.com/Waterdish/Shipwright-Android/main/Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
