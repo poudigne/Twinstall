@@ -791,7 +791,8 @@
         "includePrerelease": false
       },
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "v2.0.3-ds-3.0.3"
       }
     },
     {
