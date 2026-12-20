@@ -287,7 +287,8 @@
         "includePrerelease": false
       },
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "v9.0.2P2"
       }
     },
     {
