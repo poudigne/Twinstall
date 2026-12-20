@@ -298,7 +298,7 @@
       "category": "game",
       "description": "Android port of 2 Ship 2 Harkinian, the PC port of The Legend of Zelda: Majora's Mask.",
       "dualScreen": "none",
-      "setup": "No game data is included. Supply your own legally dumped Majora's Mask ROM. The app converts it to an .otr file on first launch; see the project README for supported ROM versions.",
+      "setup": "No game data is included. Supply your own legally dumped Majora's Mask ROM (.z64) and copy it anywhere on the device (e.g. Download). On first launch, allow all file permissions, then close and reopen the app. Answer Yes to generate an O2R and pick the ROM in the file picker. The generated mm.o2r goes in the 2S2H folder at the root of the device storage; delete it to get the ROM picker back. Mods also go in that 2S2H folder.",
       "minSdk": 24,
       "homepage": "https://github.com/Waterdish/2ship2harkinian-Android",
       "icon": "https://raw.githubusercontent.com/Waterdish/2ship2harkinian-Android/android/Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
@@ -316,7 +316,8 @@
         "includePrerelease": false
       },
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "v1.1.2P1"
       }
     },
     {
