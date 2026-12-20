@@ -114,36 +114,6 @@
       }
     },
     {
-      "id": "duolauncher",
-      "name": "Duo Launcher",
-      "packageName": "com.duo.launcher",
-      "category": "app",
-      "description": "Dual-screen, 3DS-style game launcher for the Retroid Pocket Duo.",
-      "dualScreen": "native",
-      "setup": "Nothing to supply. Set it as your home app if you want it to replace the default launcher.",
-      "minSdk": 29,
-      "homepage": "https://github.com/GenKnot/DuoLauncher",
-      "icon": "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/res/mipmap-xxxhdpi/ic_launcher.png",
-      "screenshots": [
-        "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/docs/screenshots/en_home.png",
-        "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/docs/screenshots/en_game.png",
-        "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/docs/screenshots/en_list.png",
-        "https://raw.githubusercontent.com/GenKnot/DuoLauncher/main/docs/screenshots/en_d3ds.png"
-      ],
-      "tags": [
-        "launcher"
-      ],
-      "source": {
-        "type": "github",
-        "repo": "GenKnot/DuoLauncher",
-        "assetPattern": "^DuoLauncher(-[0-9.]+)?\\.apk$",
-        "includePrerelease": false
-      },
-      "compatibility": {
-        "status": "untested"
-      }
-    },
-    {
       "id": "ff7-recomp",
       "name": "FF7Recomp",
       "packageName": "com.ff7recomp",
