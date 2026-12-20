@@ -82,6 +82,9 @@ private fun Message(text: String) {
  * Hosts Compose on the second display with the activity's lifecycle, view-model and saved-state
  * owners. The window is never focusable: the device spike showed that otherwise one tap on the
  * bottom screen moves key focus there and the controller stops driving the grid. Touch still works.
+ * FLAG_ALT_FOCUSABLE_IM (with NOT_FOCUSABLE) lets the window be the input method's layering target
+ * without taking focus: the Duo shows the keyboard on the bottom screen, and without this flag
+ * the keyboard is stacked under this window and the search field looks like it has no keyboard.
  */
 class DetailsPresentation(
     private val activity: ComponentActivity,
@@ -90,7 +93,9 @@ class DetailsPresentation(
 ) : Presentation(activity, display) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window?.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        window?.addFlags(
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM,
+        )
         setContentView(
             ComposeView(context).apply {
                 setViewTreeLifecycleOwner(activity)
