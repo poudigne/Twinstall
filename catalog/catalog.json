@@ -1094,7 +1094,7 @@
       "name": "Harvest Moon 64: Recompiled",
       "packageName": "io.github.hm64recomp",
       "category": "game",
-      "description": "Android port of Harvest Moon 64: Recompiled, a static recompilation of the N64 game, with touch controls and a launcher. On a device with a second display, such as the AYN Thor, that screen becomes a live dashboard drawn with the game's own sprites: clock and calendar, money, stamina, a farm summary, and your tools and rucksack (tap to equip).",
+      "description": "Android port of Harvest Moon 64: Recompiled, a static recompilation of the N64 game, with touch controls and a launcher. On a device with a second display, such as the Retroid Pocket Duo, that screen becomes a live dashboard drawn with the game's own sprites: clock and calendar, money, stamina, a farm summary, and your tools and rucksack (tap to equip).",
       "dualScreen": "optional",
       "setup": "No game data is included. Supply your own NTSC-U Harvest Moon 64 ROM (`.z64`, `.v64` or `.n64`): tap Start Game and pick it; the app copies it into its private storage. Needs an arm64 device with Vulkan 1.1. See the project README.",
       "minSdk": 28,
