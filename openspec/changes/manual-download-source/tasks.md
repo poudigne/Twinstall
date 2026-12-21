@@ -23,8 +23,8 @@
 ## 4. Stardual Valley entry and Duo check
 
 - [x] 4.1 Add the Stardual Valley entry: category `mod`, `page` source to the Nexus page, no `packageName`, description from the mod page, setup (Stardew Valley 1.6 from Google Play, SMAPI 4.0+, copy the `StardualValley` folder into SMAPI's `Mods` folder), `dualScreen: native`, `compatibility: untested` (verify: `validate_catalog.py` passes and `check_sources.py --only stardual-valley` prints the manual line)
-- [ ] 4.2 On the Duo, with a dev build pointed at this branch's catalog: Stardual Valley shows in All and Mods, the details show "Download from nexusmods.com", A opens the Nexus page in the browser, no installed marker even with Stardew installed, Select opens nothing, and the D-pad still drives the grid after returning (verify: screenshots of both screens)
-- [ ] 4.3 Installed `page` app with a package name, using a scratch catalog entry pointing at an installed app: installed marker, A opens it, Select lists "Open download page" and "Uninstall", not in the update count (verify: screenshots of both screens)
+- [x] 4.2 On the Duo, with a dev build pointed at this branch's catalog: Stardual Valley shows in All and Mods, the details show "Download from nexusmods.com", A opens the Nexus page in the browser, no installed marker even with Stardew installed, Select opens nothing, and the D-pad still drives the grid after returning (verify: screenshots of both screens)
+- [x] 4.3 Installed `page` app with a package name, using a scratch catalog entry pointing at an installed app: installed marker, A opens it, Select lists "Open download page" and "Uninstall", not in the update count (verify: screenshots of both screens)
 
 ## Workflow follow-up
 
