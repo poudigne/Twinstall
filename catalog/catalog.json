@@ -1968,7 +1968,8 @@
         "includePrerelease": false
       },
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "v0.9.9f"
       }
     },
     {
