@@ -2183,7 +2183,8 @@
         "url": "https://www.nexusmods.com/stardewvalley/mods/55498"
       },
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "1.4.12"
       }
     }
   ]
