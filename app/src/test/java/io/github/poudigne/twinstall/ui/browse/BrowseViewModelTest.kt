@@ -229,4 +229,31 @@ class BrowseViewModelTest {
         vm.setQuery("melonds")
         assertEquals(emptyList<String>(), vm.visibleIds())
     }
+
+    @Test
+    fun downloadPageAppsAreNotLookedUpAndLinkOnlyNeverInstalled() {
+        val resolved = mutableListOf<AppSource>()
+        val releases = ReleaseRepository({ src ->
+            if (src !is AppSource.GitHub || src.repo != "poudigne/Twinstall") resolved += src
+            ResolveResult.Success(Resolution("v1", "u"))
+        })
+        val pageApp = TestApps.app("pageapp", io.github.poudigne.twinstall.catalog.Category.GAME, source = AppSource.Page("https://example.com/dl"))
+        val mod = TestApps.app("stardual", io.github.poudigne.twinstall.catalog.Category.MOD, source = AppSource.Page("https://www.nexusmods.com/m/1"))
+            .copy(packageName = "")
+        val pm = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().packageManager
+        org.robolectric.Shadows.shadowOf(pm).installPackage(android.content.pm.PackageInfo().apply { packageName = pageApp.packageName; versionName = "1"; longVersionCode = 1 })
+        val vm = BrowseViewModel(source, releases, resolveDelayMs = 0, installedApps = io.github.poudigne.twinstall.apps.InstalledApps(pm)) {}
+        source.value = CatalogState(catalog.copy(apps = listOf(pageApp, mod)), CatalogOrigin.SAVED, CatalogSync.LIVE)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        Thread.sleep(200) // the installed list is read on Dispatchers.IO
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        vm.select("stardual")
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+        assertEquals(emptyList<AppSource>(), resolved)
+        assertEquals(0, vm.uiState.value.updateCount)
+        assertEquals(io.github.poudigne.twinstall.apps.PrimaryAction.OPEN, vm.uiState.value.actionFor(pageApp))
+        vm.selectCategory(BrowseCategory.INSTALLED)
+        assertEquals(listOf("pageapp"), vm.visibleIds())
+    }
 }

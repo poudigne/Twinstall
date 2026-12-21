@@ -35,6 +35,14 @@ class PrimaryActionTest {
     }
 
     @Test
+    fun downloadPageAppsGetFromThePageOrOpen() {
+        assertEquals(PrimaryAction.GET_FROM_PAGE, primaryAction(null, null, null, downloadPage = true))
+        assertEquals(PrimaryAction.OPEN, primaryAction(installed("1.0"), null, null, downloadPage = true))
+        // Never an update, even if a release were somehow known.
+        assertEquals(PrimaryAction.OPEN, primaryAction(installed("1.0"), latest("v9.0"), null, downloadPage = true))
+    }
+
+    @Test
     fun jobsTakePrecedence() {
         assertEquals(PrimaryAction.CANCEL, primaryAction(null, latest("1"), DownloadState.Queued))
         assertEquals(PrimaryAction.CANCEL, primaryAction(installed("0"), latest("1"), DownloadState.Downloading(40)))

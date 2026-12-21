@@ -35,6 +35,7 @@ class CatalogFileTest {
                     val groups = Pattern.compile(source.versionPattern).matcher("").groupCount()
                     assertTrue("${app.id}: versionPattern needs a capture group", groups >= 1)
                 }
+                is AppSource.Page -> Unit // no patterns: never resolved
             }
         }
     }

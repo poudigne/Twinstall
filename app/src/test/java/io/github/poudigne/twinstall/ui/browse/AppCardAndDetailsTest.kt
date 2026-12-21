@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.github.poudigne.twinstall.catalog.AppSource
 import io.github.poudigne.twinstall.ui.theme.TwinstallTheme
+import io.github.poudigne.twinstall.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -104,6 +105,29 @@ class AppCardAndDetailsTest {
             sourceLabel(AppSource.Html("https://www.pokedaisy.com/releases/latest", "a", "(a)")),
         )
         assertEquals(SourceLabel(SourceLabel.Kind.WEBSITE, "dl.example.org"), sourceLabel(AppSource.Html("https://dl.example.org/x", "a", "(a)")))
+        assertEquals(SourceLabel(SourceLabel.Kind.WEBSITE, "nexusmods.com"), sourceLabel(AppSource.Page("https://www.nexusmods.com/m/1")))
+    }
+
+    @Test
+    fun downloadPageDetailsShowTheHostAndGetItButton() {
+        val mod = TestApps.app("stardual", io.github.poudigne.twinstall.catalog.Category.MOD, "Stardual Valley",
+            source = AppSource.Page("https://www.nexusmods.com/stardewvalley/mods/55498")).copy(packageName = "")
+        var clicked = 0
+        compose.setContent {
+            TwinstallTheme {
+                AppDetailsPane(
+                    mod, onOpenUrl = {}, controller = DetailsController(),
+                    action = io.github.poudigne.twinstall.apps.PrimaryAction.GET_FROM_PAGE,
+                    onAction = { clicked++ },
+                )
+            }
+        }
+        compose.onNodeWithText("Download from nexusmods.com", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Checking the latest version…", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Get it on nexusmods.com", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("action-stardual").performClick()
+        compose.runOnIdle { assertEquals(1, clicked) }
+        assertEquals(R.string.action_get, actionLabel(io.github.poudigne.twinstall.apps.PrimaryAction.GET_FROM_PAGE))
     }
 
     @Test

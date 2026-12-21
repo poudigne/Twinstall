@@ -55,7 +55,7 @@ object CatalogParser {
         val entries = root["apps"] as? JsonArray ?: return Result.Invalid("missing apps")
         val apps = entries.mapNotNull { entry ->
             try {
-                json.decodeFromJsonElement(CatalogApp.serializer(), entry).takeIf { it.patternsCompile() }
+                json.decodeFromJsonElement(CatalogApp.serializer(), entry).takeIf { it.isUsable() }
             } catch (e: SerializationException) {
                 null
             } catch (e: IllegalArgumentException) {
@@ -79,8 +79,11 @@ object CatalogParser {
             null
         }
 
-    private fun CatalogApp.patternsCompile(): Boolean = try {
+    /** Only a page source may omit the package name; patterns must compile. */
+    private fun CatalogApp.isUsable(): Boolean = try {
+        if (packageName.isBlank() && source !is AppSource.Page) return false
         when (val s = source) {
+            is AppSource.Page -> Unit
             is AppSource.GitHub -> Pattern.compile(s.assetPattern)
             is AppSource.Html -> {
                 Pattern.compile(s.apkPattern)

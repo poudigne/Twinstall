@@ -55,6 +55,7 @@ fun sourceLabel(source: AppSource): SourceLabel = when (source) {
         SourceLabel.Kind.WEBSITE,
         runCatching { URI(source.url).host }.getOrNull()?.removePrefix("www.") ?: source.url,
     )
+    is AppSource.Page -> SourceLabel(SourceLabel.Kind.WEBSITE, source.host)
 }
 
 /**
@@ -117,7 +118,7 @@ fun AppDetailsPane(
                 }
                 if (action != null) {
                     Spacer(Modifier.height(10.dp))
-                    ActionRow(app.id, action, download, onAction, onMore = onMore)
+                    ActionRow(app.id, action, download, onAction, onMore = onMore, pageHost = (app.source as? AppSource.Page)?.host)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(app.description, style = MaterialTheme.typography.bodyLarge)
@@ -206,6 +207,7 @@ fun categoryLabel(category: Category): Int = when (category) {
     Category.EMULATOR -> R.string.category_emulator
     Category.APP -> R.string.category_app
     Category.TOOL -> R.string.category_tool
+    Category.MOD -> R.string.category_mod
 }
 
 fun dualScreenLabel(dualScreen: DualScreen): Int = when (dualScreen) {

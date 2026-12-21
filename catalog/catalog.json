@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T22:18:28Z",
+  "updatedAt": "2026-12-21T00:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -2159,6 +2159,28 @@
         "repo": "samyost1/zelda3-android",
         "assetPattern": "^zelda3-dualscreen\\.apk$",
         "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "stardual-valley",
+      "name": "Stardual Valley",
+      "category": "mod",
+      "description": "A SMAPI mod for Stardew Valley 1.6 that turns the second screen into a live companion drawn with the game's own frames, fonts and icons: time, weather, energy and your backpack with touch controls, the world map with villagers, farm status, bundles, calendar, relationships, crafting, progress and an offline wiki. It can also hide the game's HUD on the top screen.",
+      "dualScreen": "native",
+      "setup": "No game files are included. You need your own copy of Stardew Valley 1.6 for Android, running with SMAPI 4.0 or later. Download the mod from its Nexus Mods page (a free Nexus account is required), unzip it, and copy the `StardualValley` folder into SMAPI's `Mods` folder. Settings are in the mod's `config.json`. See the mod page for details.",
+      "minSdk": 21,
+      "homepage": "https://www.nexusmods.com/stardewvalley/mods/55498",
+      "tags": [
+        "smapi",
+        "stardew-valley",
+        "companion"
+      ],
+      "source": {
+        "type": "page",
+        "url": "https://www.nexusmods.com/stardewvalley/mods/55498"
       },
       "compatibility": {
         "status": "untested"

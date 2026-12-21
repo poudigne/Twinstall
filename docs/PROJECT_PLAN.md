@@ -62,10 +62,11 @@ Twinstall/
   ]
 }
 ```
-- `category`: `game` | `emulator` | `app` | `tool`
+- `category`: `game` | `emulator` | `app` | `tool` | `mod`
 - `dualScreen`: `native` (built for two screens) | `optional` | `none`
 - `source.type: "github"`: `repo`, `assetPattern`, `includePrerelease`. Latest = newest matching release.
 - `source.type: "html"`: `url`, `apkPattern`, `versionPattern`. Latest = first link on the page matching `apkPattern`; group 1 of `versionPattern` is the version (same model as Obtainium's HTML source).
+- `source.type: "page"`: `url` only. A page where the user downloads it themselves (sign-in sites like Nexus Mods). Never fetched or resolved: A opens the page in the browser, and the app never has an update. `packageName` is optional for these entries; without it (mods) the entry is link-only.
 - Optional: `icon` (PNG, WebP, JPEG or SVG; omitted when the project publishes no image, and the app shows a letter tile), `screenshots`, `tags`. All URLs are HTTPS. Regexes are Java regexes kept within the subset Python also accepts.
 
 ### Controller mapping
@@ -125,6 +126,7 @@ Planned for v1.1 and v1.2, once v1 is released. Same workflow: one OpenSpec chan
 | 9 | `sort-and-filter` | A sort/filter panel opened with Start or Select (D-pad and A to choose, B to close); the active choice shows in the header. Sort: A–Z, Z–A, last updated (latest release date, from Milestone 6's lookup of every app), most recently added (needs a new per-app `added` date in `catalog.json` and `schema.json`). Filter: installed, not installed, update available, platform (Milestone 12's `platforms`), compatibility (including showing broken entries, hidden by default). | ☐ |
 | 10 | `update-changelog` | Show what changed in an available update: the release notes (GitHub release body, rendered as plain text or simple Markdown) in the details when an update is available, before updating. v1.1 or v1.2. | ☐ |
 | 12 | `catalog-platforms-compatibility` | Catalog `platforms` (canonical values in the `catalog-format` spec) and `compatibility` on the Duo (`playable`, `working`, `untested`, `broken`, with tested version and note): status badge on cards, platforms and compatibility in the details, broken entries hidden unless installed. Done before Milestone 9 and before adding GAFT games. | ✅ Done ([PR #13](https://github.com/poudigne/Twinstall/pull/13), archived 2026-12-11) |
+| 13 | `manual-download-source` | Catalog `page` source for apps and mods that need a sign-in to download (first: Stardual Valley on Nexus Mods): A opens the page, never resolved or updated; optional `packageName` (link-only entries); `mod` category with a Mods tab. | ☐ |
 
 ## Verification strategy
 - Unit tests: catalog parsing, asset-pattern matching, version comparison

@@ -23,6 +23,7 @@
     <string name="category_installed">Installed</string>
     <string name="installed_empty">No catalog apps installed yet.</string>
     <string name="category_games">Games</string>
+    <string name="category_mods">Mods</string>
     <string name="category_emulators">Emulators</string>
     <string name="category_apps">Apps</string>
     <string name="category_tools">Tools</string>
@@ -31,6 +32,7 @@
     <string name="category_emulator">Emulator</string>
     <string name="category_app">App</string>
     <string name="category_tool">Tool</string>
+    <string name="category_mod">Mod</string>
 
     <!-- Dual-screen support -->
     <string name="badge_dual_screen_native">2 screens</string>
@@ -89,6 +91,7 @@
     <string name="menu_open">Open without updating</string>
     <string name="menu_skip_update">Skip %1$s</string>
     <string name="menu_unskip_update">Offer %1$s again</string>
+    <string name="menu_open_page">Open download page</string>
     <string name="menu_uninstall">Uninstall</string>
     <string name="menu_close">Close</string>
 
@@ -138,6 +141,7 @@
     <!-- Latest release (release-resolution spec) -->
     <string name="release_checking">Checking the latest version…</string>
     <string name="release_latest">Latest: %1$s</string>
+    <string name="release_download_from">Download from %1$s</string>
     <string name="release_error_offline">No internet connection. Connect to check the latest version.</string>
     <string name="release_error_unreachable">Couldn’t reach %1$s. Try again later.</string>
     <string name="release_error_rate_limited">GitHub limits how often Twinstall can check. Try again in a few minutes.</string>
@@ -149,6 +153,8 @@
     <string name="action_install">Install</string>
     <string name="action_update">Update</string>
     <string name="action_open">Open</string>
+    <string name="action_get">Get it</string>
+    <string name="action_get_on">Get it on %1$s</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_installing">Installing…</string>
     <string name="download_queued">Queued</string>

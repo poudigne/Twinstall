@@ -40,8 +40,18 @@ class ReleaseRepository(
     /** The latest known release info per app id. */
     val releases: StateFlow<Map<String, ReleaseInfo>> = _releases.asStateFlow()
 
-    /** The app's latest release, from the cache when still fresh, otherwise from its source. */
+    /**
+     * The app's latest release, from the cache when still fresh, otherwise from its source. A
+     * download page app is never resolved (release-resolution spec): no request, nothing published.
+     */
     suspend fun resolve(app: CatalogApp, force: Boolean = false): ResolveResult =
+        if (app.source is AppSource.Page) {
+            ResolveResult.Failure(ResolutionError.ManualDownload)
+        } else {
+            resolveFromSource(app, force)
+        }
+
+    private suspend fun resolveFromSource(app: CatalogApp, force: Boolean): ResolveResult =
         locks.getOrPut(app.id) { Mutex() }.withLock {
             val cached = entries[app.id]
             if (!force && cached != null && now().isBefore(cached.expiresAt)) return@withLock cached.result
@@ -78,6 +88,7 @@ class ReleaseRepository(
             when (source) {
                 is AppSource.GitHub -> github.resolve(source)
                 is AppSource.Html -> html.resolve(source)
+                is AppSource.Page -> ResolveResult.Failure(ResolutionError.ManualDownload)
             }
         }
     }

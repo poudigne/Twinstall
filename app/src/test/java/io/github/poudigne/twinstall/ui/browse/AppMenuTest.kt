@@ -31,6 +31,19 @@ class AppMenuTest {
         assertEquals(listOf(MenuAction.UNINSTALL), menuActions(gbaduo, installed))
     }
 
+    @Test
+    fun downloadPageAppsOfferTheirPageAndLinkOnlyEntriesHaveNoMenu() {
+        val pageApp = TestApps.app("pageapp", Category.GAME, source = io.github.poudigne.twinstall.catalog.AppSource.Page("https://example.com/dl"))
+        val installed = BrowseUiState(installed = mapOf(pageApp.packageName to InstalledApp(pageApp.packageName, "1", 1)))
+        val actions = menuActions(pageApp, installed)
+        assertEquals(listOf(MenuAction.OPEN_PAGE, MenuAction.UNINSTALL), actions)
+        assertEquals(MenuAction.OPEN_PAGE, initialMenuAction(pageApp, installed, actions))
+        assertEquals(emptyList<MenuAction>(), menuActions(pageApp, BrowseUiState()))
+
+        val mod = pageApp.copy(id = "stardual", packageName = "", category = Category.MOD)
+        assertEquals(emptyList<MenuAction>(), menuActions(mod, installed))
+    }
+
     private fun withUpdate(skipped: Map<String, String> = emptyMap(), latest: String = "v1.0.6") = BrowseUiState(
         installed = mapOf(gbaduo.packageName to InstalledApp(gbaduo.packageName, "1.0.5", 1)),
         releases = mapOf(gbaduo.id to ReleaseInfo.Resolved(Resolution(latest, "u"))),

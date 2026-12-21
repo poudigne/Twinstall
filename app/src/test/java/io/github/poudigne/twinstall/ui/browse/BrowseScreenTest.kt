@@ -131,10 +131,15 @@ class BrowseScreenTest {
         compose.onNodeWithTag("tab-GAMES").assertIsSelected()
         compose.onNodeWithTag("card-melonds").assertDoesNotExist()
 
-        press("card-pokedaisy", Key.ButtonR1) // EMULATORS
+        press("card-pokedaisy", Key.ButtonR1) // MODS: none in this catalog
+        compose.onNodeWithTag("tab-MODS").assertIsSelected()
+        compose.onNodeWithText("No apps in this category yet.").assertIsDisplayed()
+
+        press("tab-MODS", Key.ButtonR1) // EMULATORS: the shoulder buttons still work on an empty tab
         compose.onNodeWithTag("card-melonds").assertIsFocused()
 
-        press("card-melonds", Key.ButtonL1)
+        press("card-melonds", Key.ButtonL1) // MODS
+        press("tab-MODS", Key.ButtonL1) // GAMES
         press("card-pokedaisy", Key.ButtonL1) // INSTALLED
         press("card-pokedaisy", Key.ButtonL1) // ALL
         press("card-pokedaisy", Key.ButtonL1) // wraps to TOOLS

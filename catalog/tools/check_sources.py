@@ -13,6 +13,8 @@ Resolution rules (the app follows the same rules):
 - html: fetch url, take every href on the page, resolve it against the page URL, and
   keep the first one where apkPattern matches. Version = group 1 of versionPattern
   applied to that link.
+- page: a page where the user downloads the app themselves (often behind a sign-in).
+  Never fetched, since such sites refuse automated requests; reported as `manual download`.
 
 Usage: python catalog/tools/check_sources.py [catalog.json] [--only <id> ...]
 """
@@ -104,7 +106,12 @@ def resolve_html(source):
     raise SourceError(f"no link on {source['url']} matches {source['apkPattern']!r}")
 
 
-RESOLVERS = {"github": resolve_github, "html": resolve_html}
+def resolve_page(source):
+    """Never fetched: the user downloads from the page themselves."""
+    return "manual download", source["url"]
+
+
+RESOLVERS = {"github": resolve_github, "html": resolve_html, "page": resolve_page}
 
 
 def main():

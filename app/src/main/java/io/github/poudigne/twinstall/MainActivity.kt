@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.poudigne.twinstall.apps.PrimaryAction
+import io.github.poudigne.twinstall.catalog.AppSource
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.dualscreen.DetailsPresentation
 import io.github.poudigne.twinstall.dualscreen.SecondScreen
@@ -304,6 +305,7 @@ class MainActivity : ComponentActivity() {
             PrimaryAction.OPEN -> openApp(app)
             PrimaryAction.INSTALL, PrimaryAction.UPDATE -> requestInstall(app)
             PrimaryAction.CANCEL -> viewModel.cancel(app)
+            PrimaryAction.GET_FROM_PAGE -> (app.source as? AppSource.Page)?.let { openInBrowser(it.url) }
             PrimaryAction.BUSY, PrimaryAction.UNAVAILABLE -> Unit
         }
     }

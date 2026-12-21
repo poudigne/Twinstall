@@ -34,6 +34,17 @@ class ReleaseRepositoryTest {
     }
 
     @Test
+    fun downloadPageAppsAreNeverResolved() = runTest {
+        val mod = TestApps.app("stardual", Category.MOD, source = AppSource.Page("https://www.nexusmods.com/stardewvalley/mods/55498"))
+
+        val result = repository.resolve(mod, force = true)
+
+        assertEquals(ResolveResult.Failure(ResolutionError.ManualDownload), result)
+        assertEquals(emptyList<AppSource>(), calls)
+        assertEquals(null, repository.releases.value["stardual"])
+    }
+
+    @Test
     fun forceBypassesTheCache() = runTest {
         repository.resolve(gbaduo)
         repository.resolve(gbaduo, force = true)

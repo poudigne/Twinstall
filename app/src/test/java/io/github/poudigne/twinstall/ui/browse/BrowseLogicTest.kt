@@ -35,6 +35,15 @@ class BrowseLogicTest {
         assertEquals(listOf("melonds", "azahar"), ids(BrowseCategory.EMULATORS))
         assertEquals(listOf("launcher"), ids(BrowseCategory.APPS))
         assertEquals(emptyList<String>(), ids(BrowseCategory.TOOLS))
+        assertEquals(emptyList<String>(), ids(BrowseCategory.MODS))
+    }
+
+    @Test
+    fun modsTabListsModsAndLinkOnlyModsAreNeverInstalled() {
+        val mod = app("stardual", Category.MOD, "Stardual Valley").copy(packageName = "", source = AppSource.Page("https://www.nexusmods.com/m/1"))
+        assertEquals(listOf("stardual"), filterApps(apps + mod, BrowseCategory.MODS, "").map { it.id })
+        // Even with an empty package "installed" (it never is), a link-only entry isn't in Installed.
+        assertEquals(emptyList<String>(), filterApps(listOf(mod), BrowseCategory.INSTALLED, "", installedPackages = setOf("com.example.melonds")).map { it.id })
     }
 
     @Test
@@ -67,6 +76,8 @@ class BrowseLogicTest {
     fun categoriesWrapAround() {
         assertEquals(BrowseCategory.INSTALLED, BrowseCategory.ALL.next())
         assertEquals(BrowseCategory.GAMES, BrowseCategory.INSTALLED.next())
+        assertEquals(BrowseCategory.MODS, BrowseCategory.GAMES.next())
+        assertEquals(BrowseCategory.EMULATORS, BrowseCategory.MODS.next())
         assertEquals(BrowseCategory.ALL, BrowseCategory.TOOLS.next())
         assertEquals(BrowseCategory.TOOLS, BrowseCategory.ALL.previous())
         assertEquals(BrowseCategory.EMULATORS, BrowseCategory.APPS.previous())

@@ -30,6 +30,7 @@ fun actionLabel(action: PrimaryAction): Int = when (action) {
     PrimaryAction.OPEN -> R.string.action_open
     PrimaryAction.CANCEL -> R.string.action_cancel
     PrimaryAction.BUSY -> R.string.action_installing
+    PrimaryAction.GET_FROM_PAGE -> R.string.action_get
 }
 
 /** Whether A does anything for [action]. */
@@ -70,6 +71,8 @@ fun ActionRow(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     onMore: (() -> Unit)? = null,
+    /** A download page's host: the button then reads "Get it on <host>" (app-install spec). */
+    pageHost: String? = null,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -77,7 +80,12 @@ fun ActionRow(
             if (action == PrimaryAction.CANCEL) {
                 OutlinedButton(onClick = onAction, modifier = buttonModifier) { Text(stringResource(actionLabel(action))) }
             } else {
-                Button(onClick = onAction, enabled = action.runnable, modifier = buttonModifier) { Text(stringResource(actionLabel(action))) }
+                val label = if (action == PrimaryAction.GET_FROM_PAGE && pageHost != null) {
+                    stringResource(R.string.action_get_on, pageHost)
+                } else {
+                    stringResource(actionLabel(action))
+                }
+                Button(onClick = onAction, enabled = action.runnable, modifier = buttonModifier) { Text(label) }
             }
             // "More" opens the Select menu (for touch; the controller uses Select).
             if (onMore != null) {
