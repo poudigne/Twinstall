@@ -22,7 +22,7 @@ The main screen SHALL show the apps of the current catalog as a grid of cards, i
 - **THEN** its card shows a placeholder with the first letter of the app's name, and the grid layout is unchanged
 
 ### Requirement: Categories
-The browser SHALL offer the tabs All, Installed, Games, Emulators, Apps and Tools, and SHALL show only the apps of the selected tab. Installed SHALL list every installed catalog app, apps with an update first, and its label SHALL show how many have an update ("Installed · 2") when there are any. L1 and R1 SHALL select the previous and next category, wrapping around at the ends.
+The browser SHALL offer the tabs All, Installed, Games, Mods, Emulators, Apps and Tools, and SHALL show only the apps of the selected tab. Installed SHALL list every installed catalog app, apps with an update first, and its label SHALL show how many have an update ("Installed · 2") when there are any. L1 and R1 SHALL select the previous and next category, wrapping around at the ends.
 
 #### Scenario: Switch category with shoulder buttons
 - **WHEN** "All" is selected and the user presses R1
@@ -39,6 +39,10 @@ The browser SHALL offer the tabs All, Installed, Games, Emulators, Apps and Tool
 #### Scenario: Installed tab
 - **WHEN** GBADuo (with an update) and PokeDaisy (up to date) are installed and the user selects Installed
 - **THEN** the grid shows GBADuo then PokeDaisy, and the tab reads "Installed · 1"
+
+#### Scenario: Mods tab
+- **WHEN** "Games" is selected and the user presses R1
+- **THEN** "Mods" is selected and the grid shows only entries with category `mod`, such as Stardual Valley
 
 ### Requirement: Search
 Pressing Y SHALL open a search field. The grid SHALL show only apps of the selected category whose name, description or tags contain every word of the query, ignoring case and accents. B SHALL clear and close the search.
