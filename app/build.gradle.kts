@@ -9,7 +9,7 @@ plugins {
 // later release has a higher code. The release workflow checks the pushed tag is "v" + versionName.
 val versionMajor = 1
 val versionMinor = 1
-val versionPatch = 0
+val versionPatch = 1
 
 // Release signing from the environment (or -Ptwinstall.* Gradle properties); never committed.
 // Without all four, the release build is unsigned.
