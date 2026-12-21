@@ -14,6 +14,7 @@ import io.github.poudigne.twinstall.apps.primaryAction
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.catalog.CatalogState
 import io.github.poudigne.twinstall.catalog.CatalogSync
+import io.github.poudigne.twinstall.catalog.isDownloadPage
 import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.install.InstallManager
 import io.github.poudigne.twinstall.release.ResolveResult
@@ -76,7 +77,7 @@ data class BrowseUiState(
 
     /** What A does for [app] right now. A skipped update leaves Open. */
     fun actionFor(app: CatalogApp): PrimaryAction {
-        val action = primaryAction(installed[app.packageName], releases[app.id], downloads[app.id], tracked[app.packageName], app.versionNamePattern)
+        val action = primaryAction(installed[app.packageName], releases[app.id], downloads[app.id], tracked[app.packageName], app.versionNamePattern, app.isDownloadPage)
         return if (action == PrimaryAction.UPDATE && isSkipped(app)) PrimaryAction.OPEN else action
     }
 
@@ -197,7 +198,8 @@ class BrowseViewModel(
             // (app-tracking spec). The repository's cache keeps repeats free.
             viewModelScope.launch {
                 combine(catalogState, installedApps.installed) { catalog, installed ->
-                    catalog.catalog?.apps.orEmpty().filter { it.packageName in installed }
+                    // Download page apps are never looked up (release-resolution spec).
+                    catalog.catalog?.apps.orEmpty().filter { it.packageName in installed && !it.isDownloadPage }
                 }.distinctUntilChanged().collect { apps ->
                     apps.forEach { app -> launch { releaseRepository.resolve(app) } }
                 }

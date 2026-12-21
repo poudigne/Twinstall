@@ -14,6 +14,9 @@ enum class BrowseCategory(val category: Category?) {
     /** Installed catalog apps, whatever their category (catalog-browsing spec: the Installed tab). */
     INSTALLED(null),
     GAMES(Category.GAME),
+
+    /** Mods for another game, often link-only (catalog-browsing spec). */
+    MODS(Category.MOD),
     EMULATORS(Category.EMULATOR),
     APPS(Category.APP),
     TOOLS(Category.TOOL),

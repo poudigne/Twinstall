@@ -54,6 +54,43 @@ class CatalogParserTest {
     }
 
     @Test
+    fun parsesPageModWithoutPackageName() {
+        val mod = """
+            {
+              "id": "stardual", "name": "Stardual Valley", "category": "mod", "description": "d",
+              "dualScreen": "native", "setup": "s", "minSdk": 29, "homepage": "https://example.com",
+              "source": { "type": "page", "url": "https://www.nexusmods.com/stardewvalley/mods/55498" }
+            }
+        """
+        val app = success(document(mod)).catalog.apps.single()
+
+        assertEquals(AppSource.Page("https://www.nexusmods.com/stardewvalley/mods/55498"), app.source)
+        assertEquals("nexusmods.com", (app.source as AppSource.Page).host)
+        assertEquals(Category.MOD, app.category)
+        assertEquals("", app.packageName)
+        assertTrue(app.isDownloadPage)
+        assertTrue(app.isLinkOnly)
+    }
+
+    @Test
+    fun pageAppWithPackageNameIsNotLinkOnly() {
+        val app = success(document(entry("one", """{ "type": "page", "url": "https://example.com/dl" }"""))).catalog.apps.single()
+
+        assertTrue(app.isDownloadPage)
+        assertEquals(false, app.isLinkOnly)
+        assertEquals("example.com", (app.source as AppSource.Page).host)
+    }
+
+    @Test
+    fun skipsGitHubEntryWithoutPackageName() {
+        val noPackage = entry("two").replace(""""packageName": "com.example.two",""", "")
+        val catalog = success(document(entry("one"), noPackage)).catalog
+
+        assertEquals(listOf("one"), catalog.apps.map { it.id })
+        assertEquals(1, catalog.skippedEntries)
+    }
+
+    @Test
     fun skipsBadEntriesAmongGoodOnes() {
         val missingFields = """{ "id": "broken" }"""
         val badRegex = """{ "type": "github", "repo": "a/b", "assetPattern": "(", "includePrerelease": false }"""

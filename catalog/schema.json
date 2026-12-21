@@ -45,7 +45,6 @@
       "required": [
         "id",
         "name",
-        "packageName",
         "category",
         "description",
         "dualScreen",
@@ -67,7 +66,7 @@
           "minLength": 1
         },
         "packageName": {
-          "description": "Android application ID of the APK.",
+          "description": "Android application ID of the APK. Required unless the source is `page`; a `page` entry without it (e.g. a mod) is link-only.",
           "type": "string",
           "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$"
         },
@@ -76,7 +75,8 @@
             "game",
             "emulator",
             "app",
-            "tool"
+            "tool",
+            "mod"
           ]
         },
         "description": {
@@ -142,12 +142,36 @@
             },
             {
               "$ref": "#/$defs/htmlSource"
+            },
+            {
+              "$ref": "#/$defs/pageSource"
             }
           ]
         },
         "compatibility": {
           "$ref": "#/$defs/compatibility"
         }
+      },
+      "if": {
+        "not": {
+          "properties": {
+            "source": {
+              "properties": {
+                "type": {
+                  "const": "page"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "packageName"
+        ]
       }
     },
     "githubSource": {
@@ -198,6 +222,23 @@
         },
         "versionPattern": {
           "$ref": "#/$defs/regex"
+        }
+      }
+    },
+    "pageSource": {
+      "description": "A page where the user downloads the app or mod themselves (e.g. behind a sign-in). Twinstall never downloads from, reads or resolves a version for it: A opens the page in the browser.",
+      "type": "object",
+      "required": [
+        "type",
+        "url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "page"
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
         }
       }
     },

@@ -41,9 +41,11 @@ The catalog is [`catalog/catalog.json`](catalog/catalog.json), described by [`ca
 
 - `github`: a repo whose releases include the APK. `assetPattern` picks the asset; set `includePrerelease` for beta-only projects.
 - `html`: a page that always links to the current APK (like PokeDaisy's). `apkPattern` picks the link, `versionPattern`'s first group is the version.
+- `page`: a page where users download it themselves, for sites that need an account (like Nexus Mods). Only `url`. Twinstall never downloads from it or checks it for updates: A shows "Get it on <site>" and opens the page in the browser. Leave out `packageName` when there's no APK to detect (a mod, category `mod`); the entry is then link-only and never shows as installed.
 
 Rules:
-- `packageName` must be the APK's real application ID (check with `aapt2 dump badging <apk>`).
+- `packageName` must be the APK's real application ID (check with `aapt2 dump badging <apk>`). Only `page` entries may leave it out.
+- `category`: `game`, `emulator`, `app`, `tool` or `mod` (a mod for another game, such as a SMAPI mod).
 - `setup` says what the user must supply (their own ROM, game files…) and how. Never link to ROMs, BIOS, firmware or game data.
 - Every URL is HTTPS.
 - `screenshots` (optional): 3–5 images the project itself publishes (README, `docs/` or site images; raw GitHub URLs), ideally showing the second screen. Skip animated clips. Don't host screenshots in this repo.

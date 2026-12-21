@@ -2,7 +2,7 @@
 """Validate a Twinstall catalog.
 
 Checks the JSON Schema (catalog/schema.json), then the rules a schema can't express:
-unique ids and package names, regexes that compile, and a capture group in every
+unique ids and package names (when given), regexes that compile, and a capture group in every
 versionPattern and versionNamePattern. Problems are printed as `<id>.<field>: <problem>`.
 
 Usage: python catalog/tools/validate_catalog.py [catalog.json] [--schema schema.json]
@@ -32,7 +32,7 @@ def entry_label(catalog, path):
     return ".".join(str(p) for p in parts) or "(document)"
 
 
-SOURCE_DEFS = {"github": "githubSource", "html": "htmlSource"}
+SOURCE_DEFS = {"github": "githubSource", "html": "htmlSource", "page": "pageSource"}
 
 
 def schema_problems(catalog, schema):
@@ -45,7 +45,7 @@ def schema_problems(catalog, schema):
         if error.validator == "oneOf" and path[-1:] == ["source"]:
             declared = error.instance.get("type") if isinstance(error.instance, dict) else None
             if declared not in SOURCE_DEFS:
-                problems.append(f"{entry_label(catalog, path)}.type: unknown source type {declared!r} (expected github or html)")
+                problems.append(f"{entry_label(catalog, path)}.type: unknown source type {declared!r} (expected github, html or page)")
                 continue
             sub_schema = {"$defs": schema["$defs"], "$ref": f"#/$defs/{SOURCE_DEFS[declared]}"}
             for sub in jsonschema.Draft202012Validator(sub_schema).iter_errors(error.instance):

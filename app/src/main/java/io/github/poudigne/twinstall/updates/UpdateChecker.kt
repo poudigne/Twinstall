@@ -3,6 +3,7 @@ package io.github.poudigne.twinstall.updates
 import io.github.poudigne.twinstall.apps.InstalledApp
 import io.github.poudigne.twinstall.catalog.Catalog
 import io.github.poudigne.twinstall.catalog.CatalogApp
+import io.github.poudigne.twinstall.catalog.isDownloadPage
 import io.github.poudigne.twinstall.release.ResolveResult
 import io.github.poudigne.twinstall.tracking.TrackedInstall
 import io.github.poudigne.twinstall.tracking.updateAvailable
@@ -24,7 +25,8 @@ class UpdateChecker(
     private val readSkipped: () -> Map<String, String> = { emptyMap() },
 ) {
     suspend fun check(): List<FoundUpdate> {
-        val apps = loadCatalog()?.apps.orEmpty()
+        // Download page apps never have updates (app-tracking spec): not looked up at all.
+        val apps = loadCatalog()?.apps.orEmpty().filterNot { it.isDownloadPage }
         if (apps.isEmpty()) return emptyList()
         val installed = readInstalled(apps.map { it.packageName })
         val tracked = readTracked(installed)

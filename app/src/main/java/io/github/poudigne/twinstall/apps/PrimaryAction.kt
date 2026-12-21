@@ -21,6 +21,9 @@ enum class PrimaryAction {
 
     /** Not installed and its latest release isn't known (yet, or it failed). */
     UNAVAILABLE,
+
+    /** A download page app that isn't installed: A opens the page in the browser (app-install spec). */
+    GET_FROM_PAGE,
 }
 
 /**
@@ -34,7 +37,10 @@ fun primaryAction(
     download: DownloadState?,
     record: TrackedInstall? = null,
     versionNamePattern: String? = null,
+    downloadPage: Boolean = false,
 ): PrimaryAction {
+    // Never downloaded, resolved or updated by Twinstall: the page, or Open once installed.
+    if (downloadPage) return if (installed == null) PrimaryAction.GET_FROM_PAGE else PrimaryAction.OPEN
     when (download) {
         DownloadState.Queued, is DownloadState.Downloading -> return PrimaryAction.CANCEL
         DownloadState.Installing -> return PrimaryAction.BUSY

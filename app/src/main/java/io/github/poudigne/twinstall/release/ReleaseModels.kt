@@ -28,6 +28,9 @@ sealed interface ResolutionError {
 
     /** The download page no longer links to an APK matching the catalog's pattern. */
     data object PageChanged : ResolutionError
+
+    /** A download page source: the user downloads it themselves, so it's never resolved. */
+    data object ManualDownload : ResolutionError
 }
 
 sealed interface ResolveResult {

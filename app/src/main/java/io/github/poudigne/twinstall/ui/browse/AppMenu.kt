@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.poudigne.twinstall.R
 import io.github.poudigne.twinstall.catalog.CatalogApp
+import io.github.poudigne.twinstall.catalog.isDownloadPage
 import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.install.InstallFailure
 import io.github.poudigne.twinstall.install.dialogButton
@@ -45,12 +46,16 @@ enum class MenuAction(@param:StringRes val label: Int) {
     OPEN(R.string.menu_open),
     SKIP_UPDATE(R.string.menu_skip_update),
     UNSKIP_UPDATE(R.string.menu_unskip_update),
+
+    /** A download page app: check the site for a new version (Twinstall never updates it). */
+    OPEN_PAGE(R.string.menu_open_page),
     UNINSTALL(R.string.menu_uninstall),
 }
 
 /**
  * The menu's actions for [app]: with an update, Open and Skip; with a skipped update, the way back;
- * Uninstall whenever it is installed. Empty means Select does nothing.
+ * the download page for an installed download page app; Uninstall whenever it is installed. Empty
+ * (not installed, or a link-only entry) means Select does nothing.
  */
 fun menuActions(app: CatalogApp, state: BrowseUiState): List<MenuAction> = buildList {
     if (app.packageName !in state.installed) return@buildList
@@ -59,6 +64,7 @@ fun menuActions(app: CatalogApp, state: BrowseUiState): List<MenuAction> = build
         add(MenuAction.SKIP_UPDATE)
     }
     if (state.isSkipped(app)) add(MenuAction.UNSKIP_UPDATE)
+    if (app.isDownloadPage) add(MenuAction.OPEN_PAGE)
     add(MenuAction.UNINSTALL)
 }
 

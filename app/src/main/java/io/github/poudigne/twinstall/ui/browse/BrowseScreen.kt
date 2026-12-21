@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.poudigne.twinstall.R
+import io.github.poudigne.twinstall.catalog.AppSource
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.dualscreen.DetailsButton
 import io.github.poudigne.twinstall.dualscreen.SecondScreen
@@ -345,6 +346,7 @@ fun BrowseScreen(
                             MenuAction.OPEN -> actions.openApp(menuApp)
                             MenuAction.SKIP_UPDATE -> actions.skipUpdate(menuApp, true)
                             MenuAction.UNSKIP_UPDATE -> actions.skipUpdate(menuApp, false)
+                            MenuAction.OPEN_PAGE -> (menuApp.source as? AppSource.Page)?.let { actions.openUrl(it.url) }
                             MenuAction.UNINSTALL -> actions.uninstall(menuApp)
                         }
                     },
@@ -646,6 +648,7 @@ private fun categoryTabLabel(category: BrowseCategory): Int = when (category) {
     BrowseCategory.ALL -> R.string.category_all
     BrowseCategory.INSTALLED -> R.string.category_installed
     BrowseCategory.GAMES -> R.string.category_games
+    BrowseCategory.MODS -> R.string.category_mods
     BrowseCategory.EMULATORS -> R.string.category_emulators
     BrowseCategory.APPS -> R.string.category_apps
     BrowseCategory.TOOLS -> R.string.category_tools

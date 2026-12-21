@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.poudigne.twinstall.R
+import io.github.poudigne.twinstall.catalog.AppSource
 import io.github.poudigne.twinstall.catalog.CatalogApp
 import io.github.poudigne.twinstall.release.ReleaseInfo
 import io.github.poudigne.twinstall.release.Resolution
@@ -57,12 +58,21 @@ fun resolutionErrorMessage(error: ResolutionError): Int = when (error) {
     is ResolutionError.RateLimited -> if (error.resetAt != null) R.string.release_error_rate_limited_until else R.string.release_error_rate_limited
     ResolutionError.NoMatchingApk -> R.string.release_error_no_apk
     ResolutionError.PageChanged -> R.string.release_error_page_changed
+    ResolutionError.ManualDownload -> R.string.release_download_from
 }
 
-/** Under the app's name in the details: its latest release, a spinner while checking, or why it failed. */
+/**
+ * Under the app's name in the details: its latest release, a spinner while checking, or why it
+ * failed. A download page app is never resolved: "Download from <host>" (release-resolution spec).
+ */
 @Composable
 fun ReleaseRow(app: CatalogApp, release: ReleaseInfo?, modifier: Modifier = Modifier) {
     val tagged = modifier.testTag("release-${app.id}")
+    val page = app.source as? AppSource.Page
+    if (page != null) {
+        Text(stringResource(R.string.release_download_from, page.host), style = MaterialTheme.typography.bodyMedium, modifier = tagged)
+        return
+    }
     when (release) {
         null, ReleaseInfo.Loading -> Row(tagged, verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)

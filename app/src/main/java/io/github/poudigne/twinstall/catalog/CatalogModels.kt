@@ -17,7 +17,11 @@ data class Catalog(
 data class CatalogApp(
     val id: String,
     val name: String,
-    val packageName: String,
+    /**
+     * Android application ID. Only a [AppSource.Page] entry may omit it (empty here): the entry is
+     * then link-only and never matches an installed package (catalog-format spec).
+     */
+    val packageName: String = "",
     val category: Category,
     val description: String,
     val dualScreen: DualScreen,
@@ -38,12 +42,19 @@ data class CatalogApp(
     val compatibility: Compatibility = Compatibility(),
 )
 
+/** Downloaded by the user from a page: never resolved, downloaded or updated by Twinstall. */
+val CatalogApp.isDownloadPage: Boolean get() = source is AppSource.Page
+
+/** A download page entry without a package name (e.g. a mod): never installed (app-install spec). */
+val CatalogApp.isLinkOnly: Boolean get() = isDownloadPage && packageName.isEmpty()
+
 @Serializable
 enum class Category {
     @SerialName("game") GAME,
     @SerialName("emulator") EMULATOR,
     @SerialName("app") APP,
     @SerialName("tool") TOOL,
+    @SerialName("mod") MOD,
 }
 
 @Serializable
@@ -84,4 +95,16 @@ sealed interface AppSource {
         val apkPattern: String,
         val versionPattern: String,
     ) : AppSource
+
+    /**
+     * A page where the user downloads the app themselves (e.g. behind a sign-in). Never fetched:
+     * A opens it in the browser.
+     */
+    @Serializable
+    @SerialName("page")
+    data class Page(val url: String) : AppSource {
+        /** The page's host without a leading `www.`, as shown in "Get it on <host>". */
+        val host: String
+            get() = (runCatching { java.net.URI(url).host }.getOrNull() ?: url).removePrefix("www.")
+    }
 }

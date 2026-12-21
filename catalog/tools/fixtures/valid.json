@@ -104,6 +104,41 @@
       "platforms": [
         "wii"
       ]
+    },
+    {
+      "id": "example-page-mod",
+      "name": "Example Page Mod",
+      "category": "mod",
+      "description": "Fixture entry: a mod downloaded from a page, with no package name.",
+      "dualScreen": "native",
+      "setup": "Copy the mod folder into the mod loader's Mods folder.",
+      "minSdk": 29,
+      "homepage": "https://example.com/mods/1",
+      "source": {
+        "type": "page",
+        "url": "https://example.com/mods/1"
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "example-page-app",
+      "name": "Example Page App",
+      "packageName": "com.example.page",
+      "category": "game",
+      "description": "Fixture entry: an APK downloaded from a page.",
+      "dualScreen": "optional",
+      "setup": "Nothing to supply.",
+      "minSdk": 29,
+      "homepage": "https://example.com/page-app",
+      "source": {
+        "type": "page",
+        "url": "https://example.com/page-app/download"
+      },
+      "compatibility": {
+        "status": "untested"
+      }
     }
   ]
 }

@@ -9,6 +9,7 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import io.github.poudigne.twinstall.MainActivity
 import io.github.poudigne.twinstall.apps.InstalledApp
+import io.github.poudigne.twinstall.catalog.AppSource
 import io.github.poudigne.twinstall.catalog.Category
 import io.github.poudigne.twinstall.release.Resolution
 import io.github.poudigne.twinstall.release.ResolveResult
@@ -47,6 +48,20 @@ class UpdateChecksTest {
         )
         // GBADuo is outdated, RetroDS is up to date, melonDS isn't installed.
         assertEquals(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.6")), checker.check())
+    }
+
+    @Test
+    fun downloadPageAppsAreNeverCheckedOrAnnounced() = runTest {
+        val page = TestApps.app("pageapp", Category.GAME, source = AppSource.Page("https://example.com/dl"))
+        val resolved = mutableListOf<String>()
+        val checker = UpdateChecker(
+            loadCatalog = { TestApps.catalog.copy(apps = listOf(page)) },
+            readInstalled = { _ -> mapOf(page.packageName to InstalledApp(page.packageName, "1.0.0", 1)) },
+            readTracked = { emptyMap() },
+            resolve = { app -> resolved += app.id; ResolveResult.Success(Resolution("v9.0.0", "u")) },
+        )
+        assertEquals(emptyList<FoundUpdate>(), checker.check())
+        assertEquals(emptyList<String>(), resolved)
     }
 
     @Test
