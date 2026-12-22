@@ -40,11 +40,39 @@ class InstallManager(
     private val notifyConfirmation: (PendingConfirmation) -> Unit = {},
     private val uiStarted: () -> Boolean = { true },
     private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 },
+    /**
+     * Committed installs saved on the device until Android's result arrives, so a success after
+     * Twinstall's process ended is still recorded (app-tracking spec, "Records survive restarts").
+     */
+    private val committedStore: InstallQueue? = null,
+    private val wallClockMs: () -> Long = System::currentTimeMillis,
 ) {
     private val progress = MutableStateFlow<Map<String, Int?>>(emptyMap())
 
     /** Installs handed to Android and waiting for their result, by app id: what to record on success. */
     private val committed = java.util.concurrent.ConcurrentHashMap<String, QueueItem>()
+
+    init {
+        // A confirmation abandoned for a day won't be answered: forget it.
+        committedStore?.items?.value
+            ?.filter { (it.committedAt ?: 0) < wallClockMs() - COMMITTED_MAX_AGE_MS }
+            ?.forEach { committedStore.remove(it.appId) }
+    }
+
+    private fun saveCommitted(item: QueueItem) {
+        val store = committedStore ?: return
+        store.remove(item.appId)
+        store.add(item.copy(committedAt = wallClockMs()))
+    }
+
+    /** The committed install of [appId]: from memory, or saved by an earlier process. */
+    private fun committedItem(appId: String): QueueItem? =
+        committed[appId] ?: committedStore?.items?.value?.firstOrNull { it.appId == appId }
+
+    private fun forgetCommitted(appId: String) {
+        committed.remove(appId)
+        committedStore?.remove(appId)
+    }
     private val installing = MutableStateFlow<Set<String>>(emptySet())
     private val failures = MutableStateFlow<Map<String, InstallFailure>>(emptyMap())
     private val _confirmations = MutableStateFlow<List<PendingConfirmation>>(emptyList())
@@ -125,10 +153,11 @@ class InstallManager(
                 is DownloadResult.Done -> {
                     installing.update { it + item.appId }
                     committed[item.appId] = item
+                    saveCommitted(item)
                     val failure = installer.install(result.file, item)
                     if (failure != null) {
                         installing.update { it - item.appId }
-                        committed.remove(item.appId)
+                        forgetCommitted(item.appId)
                         result.file.delete()
                         fail(item, failure)
                     } else {
@@ -152,12 +181,12 @@ class InstallManager(
             }
             InstallStatus.Success -> {
                 failures.update { it - appId }
-                onInstalled(committed[appId])
+                onInstalled(committedItem(appId))
             }
             is InstallStatus.Failure -> failures.update { it + (appId to status.reason) }
         }
         installing.update { it - appId }
-        committed.remove(appId)
+        forgetCommitted(appId)
         _confirmations.update { list -> list.filterNot { it.appId == appId } }
         downloader.fileFor(appId).delete()
         publish()
@@ -193,6 +222,9 @@ class InstallManager(
 }
 
 private const val NOTIFICATION_INTERVAL_MS = 500L
+
+/** Committed installs older than this are dropped when Twinstall starts. */
+private const val COMMITTED_MAX_AGE_MS = 24 * 60 * 60 * 1000L
 
 /** PackageInstaller's status, reduced to what Twinstall acts on. */
 sealed interface InstallStatus {

@@ -19,7 +19,8 @@ data class FoundUpdate(val appId: String, val name: String, val version: String)
 class UpdateChecker(
     private val loadCatalog: suspend () -> Catalog?,
     private val readInstalled: suspend (packages: Collection<String>) -> Map<String, InstalledApp>,
-    private val readTracked: suspend (installed: Map<String, InstalledApp>) -> Map<String, TrackedInstall>,
+    /** Prunes records of the [checked] packages against [installed], then returns the records. */
+    private val readTracked: suspend (checked: Set<String>, installed: Map<String, InstalledApp>) -> Map<String, TrackedInstall>,
     private val resolve: suspend (CatalogApp) -> ResolveResult,
     /** Skipped releases (tag by package name): never announced (app-tracking spec, "Skip this version"). */
     private val readSkipped: () -> Map<String, String> = { emptyMap() },
@@ -28,8 +29,9 @@ class UpdateChecker(
         // Download page apps never have updates (app-tracking spec): not looked up at all.
         val apps = loadCatalog()?.apps.orEmpty().filterNot { it.isDownloadPage }
         if (apps.isEmpty()) return emptyList()
-        val installed = readInstalled(apps.map { it.packageName })
-        val tracked = readTracked(installed)
+        val packages = apps.map { it.packageName }
+        val installed = readInstalled(packages)
+        val tracked = readTracked(packages.toSet(), installed)
         val skipped = readSkipped()
         return apps.mapNotNull { app ->
             val installedApp = installed[app.packageName] ?: return@mapNotNull null

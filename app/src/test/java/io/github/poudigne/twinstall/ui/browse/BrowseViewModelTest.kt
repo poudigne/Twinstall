@@ -256,4 +256,36 @@ class BrowseViewModelTest {
         vm.selectCategory(BrowseCategory.INSTALLED)
         assertEquals(listOf("pageapp"), vm.visibleIds())
     }
+
+    @Test
+    fun recordsSurviveAColdStartWhereResumeRefreshesFirst() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(context, io.github.poudigne.twinstall.tracking.TwinstallDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            val dao = db.trackedInstalls()
+            kotlinx.coroutines.runBlocking {
+                dao.upsert(
+                    io.github.poudigne.twinstall.tracking.TrackedInstall(
+                        "com.example.melonds", "melonds", tag = "v1.0", assetUrl = "https://x/m.apk", versionCode = 1, installedAt = 1,
+                    ),
+                )
+            }
+            val pm = context.packageManager
+            org.robolectric.Shadows.shadowOf(pm).installPackage(android.content.pm.PackageInfo().apply { packageName = "com.example.melonds"; versionName = "0.1"; longVersionCode = 1 })
+            // A fresh process: the saved catalog is already there, and the first refresh is the resume one.
+            source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+            val apps = io.github.poudigne.twinstall.apps.InstalledApps(pm)
+            val tracked = io.github.poudigne.twinstall.tracking.TrackedInstalls(dao, kotlinx.coroutines.MainScope())
+            val vm = BrowseViewModel(source, installedApps = apps, trackedInstalls = tracked) {}
+            vm.refreshInstalled()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(300) // the installed list is read on Dispatchers.IO
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+            assertEquals(listOf("com.example.melonds"), kotlinx.coroutines.runBlocking { dao.all() }.map { it.packageName })
+        } finally {
+            db.close()
+        }
+    }
 }

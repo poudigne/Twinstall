@@ -22,6 +22,8 @@ data class QueueItem(
     /** Epoch milliseconds, when the source published the release. */
     val publishedAt: Long? = null,
     val channel: String = "stable",
+    /** Wall-clock epoch milliseconds when it was handed to Android's installer (committed installs only). */
+    val committedAt: Long? = null,
 )
 
 /**

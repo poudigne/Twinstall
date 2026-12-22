@@ -90,7 +90,9 @@ class AppMenuTest {
         skips.set("a", "v2")
         skips.set("b", "v3")
         assertEquals(mapOf("a" to "v2", "b" to "v3"), SkippedUpdates(store).skipped.value) // survives a restart
-        skips.prune(setOf("a"))
+        skips.prune(checked = setOf("a"), installedPackages = setOf("a"))
+        assertEquals(mapOf("a" to "v2", "b" to "v3"), skips.skipped.value) // b wasn't checked: kept
+        skips.prune(checked = setOf("a", "b"), installedPackages = setOf("a"))
         assertEquals(mapOf("a" to "v2"), skips.skipped.value)
         assertEquals(mapOf("a" to "v2"), store.values)
         skips.set("a", null)

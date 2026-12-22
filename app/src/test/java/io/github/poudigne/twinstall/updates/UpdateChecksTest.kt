@@ -43,7 +43,7 @@ class UpdateChecksTest {
                     retrods.packageName to InstalledApp(retrods.packageName, "1.2.0", 5),
                 )
             },
-            readTracked = { emptyMap() },
+            readTracked = { _, _ -> emptyMap() },
             resolve = { app -> ResolveResult.Success(Resolution(if (app.id == "gbaduo") "v1.0.6" else "v1.2.0", "u")) },
         )
         // GBADuo is outdated, RetroDS is up to date, melonDS isn't installed.
@@ -57,7 +57,7 @@ class UpdateChecksTest {
         val checker = UpdateChecker(
             loadCatalog = { TestApps.catalog.copy(apps = listOf(page)) },
             readInstalled = { _ -> mapOf(page.packageName to InstalledApp(page.packageName, "1.0.0", 1)) },
-            readTracked = { emptyMap() },
+            readTracked = { _, _ -> emptyMap() },
             resolve = { app -> resolved += app.id; ResolveResult.Success(Resolution("v9.0.0", "u")) },
         )
         assertEquals(emptyList<FoundUpdate>(), checker.check())
@@ -70,7 +70,7 @@ class UpdateChecksTest {
         val checker = UpdateChecker(
             loadCatalog = { TestApps.catalog.copy(apps = listOf(gbaduo)) },
             readInstalled = { _ -> mapOf(gbaduo.packageName to InstalledApp(gbaduo.packageName, "1.0.5", 22)) },
-            readTracked = { emptyMap() },
+            readTracked = { _, _ -> emptyMap() },
             resolve = { ResolveResult.Success(Resolution(latest, "u")) },
             readSkipped = { mapOf(gbaduo.packageName to "v1.0.6") },
         )
