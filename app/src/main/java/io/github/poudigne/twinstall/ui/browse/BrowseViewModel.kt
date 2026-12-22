@@ -274,15 +274,17 @@ class BrowseViewModel(
     }
 
     /**
-     * Re-reads installed versions ([packages], or the last set), then drops tracking records of apps
-     * that were uninstalled or replaced. Never prunes against an empty package list (no catalog yet).
+     * Re-reads installed versions ([packages], or the current catalog's), then drops tracking records
+     * and skips of the checked apps that were uninstalled or replaced. Does nothing without a catalog:
+     * an empty check would look like "nothing installed" (app-tracking spec, "Records survive restarts").
      */
     private suspend fun refreshInstalledAndPrune(packages: Collection<String>?) {
         val apps = installedApps ?: return
-        if (packages != null) apps.refresh(packages) else apps.refresh()
-        if (packages?.isEmpty() == true || currentPackages().isEmpty()) return
-        trackedInstalls?.prune(apps.installed.value)
-        skippedUpdates?.prune(apps.installed.value.keys)
+        val list = packages ?: currentPackages()
+        if (list.isEmpty()) return
+        val result = apps.refresh(list)
+        trackedInstalls?.prune(result.checked, result.installed)
+        skippedUpdates?.prune(result.checked, result.installed.keys)
     }
 
     private fun currentPackages(): List<String> = uiState.value.catalogState.catalog?.apps.orEmpty().map { it.packageName }

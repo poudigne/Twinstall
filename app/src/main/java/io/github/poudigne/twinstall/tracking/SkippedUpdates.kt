@@ -27,9 +27,9 @@ class SkippedUpdates(private val store: Store) {
         state.value = if (tag == null) state.value - packageName else state.value + (packageName to tag)
     }
 
-    /** Forgets skips of packages that are no longer installed. */
-    fun prune(installedPackages: Set<String>) {
-        state.value.keys.filter { it !in installedPackages }.forEach { set(it, null) }
+    /** Forgets skips of packages that were [checked] and are no longer installed. */
+    fun prune(checked: Set<String>, installedPackages: Set<String>) {
+        state.value.keys.filter { it in checked && it !in installedPackages }.forEach { set(it, null) }
     }
 
     companion object {

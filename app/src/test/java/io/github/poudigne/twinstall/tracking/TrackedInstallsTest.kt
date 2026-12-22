@@ -50,8 +50,18 @@ class TrackedInstallsTest {
             "com.replaced" to InstalledApp("com.replaced", "1.0.6", 9),
         )
         val tracked = TrackedInstalls(dao, backgroundScope)
-        tracked.prune(installed)
+        tracked.prune(setOf("com.kept", "com.gone", "com.replaced"), installed)
         assertEquals(listOf("com.kept"), dao.all().map { it.packageName })
         assertTrue(TrackedInstalls.isValid(record("com.kept"), installed["com.kept"]))
+    }
+
+    @Test
+    fun pruneKeepsRecordsOfPackagesThatWereNotChecked() = runTest {
+        dao.upsert(record("com.balatro", code = 1))
+        val tracked = TrackedInstalls(dao, backgroundScope)
+        // A check with nothing in it (e.g. a cold start before the catalog) proves nothing.
+        tracked.prune(emptySet(), emptyMap())
+        tracked.prune(setOf("com.other"), emptyMap())
+        assertEquals(listOf("com.balatro"), dao.all().map { it.packageName })
     }
 }

@@ -57,12 +57,10 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
                 // Twinstall's own source is checked too, from its hard-coded source (self-update spec).
                 catalogRepository.state.value.catalog?.withSelf()
             },
-            readInstalled = { packages ->
-                installedApps.refresh(packages)
-                installedApps.installed.value
-            },
-            readTracked = { installed ->
-                trackedInstalls.prune(installed)
+            // The refresh's own result, not the shared map another refresh may have replaced.
+            readInstalled = { packages -> installedApps.refresh(packages).installed },
+            readTracked = { checked, installed ->
+                trackedInstalls.prune(checked, installed)
                 trackedInstalls.current()
             },
             resolve = { app -> releaseRepository.resolve(app) },
@@ -123,7 +121,8 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
     private suspend fun recordInstall(item: QueueItem?) {
         installedApps.refresh()
         if (item == null) return
-        val installed = installedApps.installed.value[item.packageName] ?: return
+        // Looked up directly: in a fresh process the last refreshed list may not include it.
+        val installed = installedApps.lookupNow(item.packageName) ?: return
         trackedInstalls.record(
             TrackedInstall(
                 packageName = item.packageName,
@@ -146,6 +145,7 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
         val notifications = InstallNotifications(this).also { it.createChannels() }
         InstallManager(
             queue = InstallQueue(File(filesDir, "install-queue.json")),
+            committedStore = InstallQueue(File(filesDir, "install-committed.json")),
             downloader = ApkDownloader(httpClient, File(cacheDir, "downloads")),
             installer = PackageInstallerApkInstaller(this),
             scheduleWorker = { DownloadWorker.schedule(this) },

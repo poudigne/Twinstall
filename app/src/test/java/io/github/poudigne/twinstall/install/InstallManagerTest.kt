@@ -60,8 +60,12 @@ class InstallManagerTest {
             onInstalled = { refreshed++; recorded += it },
             notifyConfirmation = { notified += it.appId },
             uiStarted = { uiStarted },
+            committedStore = InstallQueue(File(tmp.root, "committed.json")),
+            wallClockMs = { wallClock },
         )
     }
+
+    private var wallClock = 1_000_000_000L
 
     @After
     fun tearDown() = server.close()
@@ -168,5 +172,43 @@ class InstallManagerTest {
         restarted.resume()
         assertEquals(2, scheduled)
         assertEquals(DownloadState.Queued, restarted.states.value["gbaduo"])
+    }
+
+    private fun restartedManager() = InstallManager(
+        InstallQueue(File(tmp.root, "queue.json")), downloader, { _, _ -> null },
+        scheduleWorker = {}, onInstalled = { recorded += it },
+        committedStore = InstallQueue(File(tmp.root, "committed.json")), wallClockMs = { wallClock },
+    )
+
+    @Test
+    fun anInstallConfirmedAfterTheProcessEndedIsStillRecorded() = runTest {
+        manager.request(gbaduo, resolution("gbaduo"))
+        serve()
+        manager.processQueue { _, _ -> }
+        // Twinstall's process ends while Android shows the confirmation; a new one gets the result.
+        val restarted = restartedManager()
+        restarted.onInstallResult("gbaduo", "Gbaduo", InstallStatus.Success)
+
+        assertEquals("gbaduo", recorded.single()?.appId)
+        assertEquals("v1", recorded.single()?.version)
+        // Handled once: nothing left to record again.
+        assertTrue(InstallQueue(File(tmp.root, "committed.json")).items.value.isEmpty())
+    }
+
+    @Test
+    fun aFailedOrAbandonedCommittedInstallIsForgotten() = runTest {
+        manager.request(gbaduo, resolution("gbaduo"))
+        serve()
+        manager.processQueue { _, _ -> }
+        restartedManager().onInstallResult("gbaduo", "Gbaduo", InstallStatus.Failure(InstallFailure.ABORTED))
+        assertTrue(InstallQueue(File(tmp.root, "committed.json")).items.value.isEmpty())
+
+        manager.request(retrods, resolution("retrods"))
+        serve()
+        manager.processQueue { _, _ -> }
+        wallClock += 25 * 60 * 60 * 1000L // a day later, nobody answered the prompt
+        restartedManager()
+        assertTrue(InstallQueue(File(tmp.root, "committed.json")).items.value.isEmpty())
+        assertTrue(recorded.isEmpty())
     }
 }

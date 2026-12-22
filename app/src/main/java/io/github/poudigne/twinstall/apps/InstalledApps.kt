@@ -13,6 +13,9 @@ import kotlinx.coroutines.withContext
  * at runtime. Refreshed when Twinstall returns to the foreground and after an install.
  */
 class InstalledApps(private val packageManager: PackageManager) {
+    /** One refresh: the packages it looked up, and those of them that are installed. */
+    data class Refresh(val checked: Set<String>, val installed: Map<String, InstalledApp>)
+
     private val _installed = MutableStateFlow<Map<String, InstalledApp>>(emptyMap())
 
     @Volatile
@@ -21,12 +24,22 @@ class InstalledApps(private val packageManager: PackageManager) {
     /** Installed catalog apps by package name. */
     val installed: StateFlow<Map<String, InstalledApp>> = _installed.asStateFlow()
 
-    /** Re-reads [packages] (by default, the ones from the previous refresh). */
-    suspend fun refresh(packages: Collection<String> = lastPackages) = withContext(Dispatchers.IO) {
+    /**
+     * Re-reads [packages] (by default, the ones from the previous refresh), publishes them in
+     * [installed] and returns what this call checked and found. Callers that prune records use the
+     * returned value, never [installed]: another refresh may have replaced it (app-tracking spec,
+     * "Records survive restarts").
+     */
+    suspend fun refresh(packages: Collection<String> = lastPackages): Refresh = withContext(Dispatchers.IO) {
         val list = packages.toList()
         lastPackages = list
-        _installed.value = list.mapNotNull(::lookup).associateBy { it.packageName }
+        val found = list.mapNotNull(::lookup).associateBy { it.packageName }
+        _installed.value = found
+        Refresh(checked = list.toSet(), installed = found)
     }
+
+    /** [packageName] as installed now, or null; doesn't change [installed]. */
+    suspend fun lookupNow(packageName: String): InstalledApp? = withContext(Dispatchers.IO) { lookup(packageName) }
 
     private fun lookup(packageName: String): InstalledApp? = try {
         val info = packageManager.getPackageInfo(packageName, 0)

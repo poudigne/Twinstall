@@ -22,12 +22,13 @@ class TrackedInstalls(private val dao: TrackedInstallDao, scope: CoroutineScope)
     suspend fun current(): Map<String, TrackedInstall> = dao.all().associateBy { it.packageName }
 
     /**
-     * Drops records whose package is gone (uninstalled) or whose version code changed (replaced by
-     * another installer). Called after every refresh of the installed apps.
+     * Drops records whose package was [checked] and found gone (uninstalled) or with another version
+     * code (replaced by another installer). Packages that weren't checked keep their records
+     * (app-tracking spec, "Records survive restarts"). Called after every refresh of the installed apps.
      */
-    suspend fun prune(installed: Map<String, InstalledApp>) {
+    suspend fun prune(checked: Set<String>, installed: Map<String, InstalledApp>) {
         for (record in dao.all()) {
-            if (!isValid(record, installed[record.packageName])) dao.delete(record.packageName)
+            if (record.packageName in checked && !isValid(record, installed[record.packageName])) dao.delete(record.packageName)
         }
     }
 
