@@ -12,6 +12,7 @@ import io.github.poudigne.twinstall.catalog.Category
 import io.github.poudigne.twinstall.catalog.DualScreen
 import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.release.ReleaseInfo
+import io.github.poudigne.twinstall.settings.UpdateChannel
 
 /**
  * Twinstall's own release source (self-update spec). Hard-coded rather than read from the catalog,
@@ -23,10 +24,20 @@ object SelfUpdate {
     /** The release build's package. Dev builds (`.dev`) update the release app, never themselves. */
     const val RELEASE_PACKAGE = "io.github.poudigne.twinstall"
     const val REPO = "poudigne/Twinstall"
+    const val ID = "twinstall-self"
+
+    /** Stable channel: releases only (`twinstall-vX.Y.Z.apk`). */
     const val ASSET_PATTERN = "^twinstall-v[0-9.]+\\.apk$"
 
-    val app = CatalogApp(
-        id = "twinstall-self",
+    /** Nightly channel: releases and the rolling `nightly` pre-release (`twinstall-X.Y.Z-nightly.N.apk`). */
+    const val NIGHTLY_ASSET_PATTERN = "^twinstall-(v[0-9]+\\.[0-9]+\\.[0-9]+|[0-9]+\\.[0-9]+\\.[0-9]+-nightly\\.[0-9]+)\\.apk$"
+
+    /**
+     * Twinstall's source for [channel] (self-update spec, "Releases per channel"). The id is the
+     * same on both channels, so downloads, notifications and About don't depend on it.
+     */
+    fun app(channel: UpdateChannel): CatalogApp = CatalogApp(
+        id = ID,
         name = "Twinstall",
         packageName = RELEASE_PACKAGE,
         category = Category.TOOL,
@@ -35,7 +46,10 @@ object SelfUpdate {
         setup = "",
         minSdk = 29,
         homepage = "https://github.com/$REPO",
-        source = AppSource.GitHub(repo = REPO, assetPattern = ASSET_PATTERN, includePrerelease = false),
+        source = when (channel) {
+            UpdateChannel.STABLE -> AppSource.GitHub(repo = REPO, assetPattern = ASSET_PATTERN, includePrerelease = false)
+            UpdateChannel.NIGHTLY -> AppSource.GitHub(repo = REPO, assetPattern = NIGHTLY_ASSET_PATTERN, includePrerelease = true, versionFromAsset = true)
+        },
     )
 
     /** The running copy. */
@@ -52,8 +66,8 @@ fun CatalogState.withoutSelf(): CatalogState {
     return copy(catalog = catalog.copy(apps = catalog.apps.filterNot(SelfUpdate::isSelf)))
 }
 
-/** [this] catalog plus Twinstall's own source, for the background check. */
-fun Catalog.withSelf(): Catalog = copy(apps = apps.filterNot(SelfUpdate::isSelf) + SelfUpdate.app)
+/** [this] catalog plus Twinstall's own source for [channel], for the background check. */
+fun Catalog.withSelf(channel: UpdateChannel): Catalog = copy(apps = apps.filterNot(SelfUpdate::isSelf) + SelfUpdate.app(channel))
 
 /** What About shows (self-update spec, "About"). */
 data class SelfUpdateState(
@@ -64,9 +78,16 @@ data class SelfUpdateState(
     val checking: Boolean = false,
     /** When the last check started from About finished. */
     val checkedAt: java.time.Instant? = null,
+    val channel: UpdateChannel = UpdateChannel.STABLE,
 ) {
+    /**
+     * A nightly build on the Stable channel: Android can't downgrade, so it stays on this build until
+     * a newer release is out (self-update spec, "Update channel").
+     */
+    val onNightlyWhileStable: Boolean get() = channel == UpdateChannel.STABLE && "-nightly." in versionName
+
     /** UPDATE, CANCEL, BUSY or OPEN (up to date, or not known yet). */
-    val action: PrimaryAction get() = primaryAction(SelfUpdate.installed, release, download)
+    val action: PrimaryAction get() = primaryAction(SelfUpdate.installed.copy(versionName = versionName), release, download)
 
     val latestVersion: String? get() = (release as? ReleaseInfo.Resolved)?.resolution?.version
 

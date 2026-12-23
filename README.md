@@ -112,6 +112,7 @@ Twinstall checks your installed catalog apps for updates in the background (ever
 
 Press **Start**, then **Settings**:
 - **Check for updates:** Off, every 6, 12 or 24 hours (A changes it).
+- **Twinstall updates:** **Stable** (default) or **Nightly** (A switches). Nightly also offers the nightly build of `main`, published each night when the app changed: newer features, less tested. Twinstall offers whichever is newer, the nightly or a release. Switching back to Stable on a nightly keeps that build until a newer release is out (Android can't downgrade), and About says so. Catalog apps aren't affected.
 - **GitHub token:** optional. A GitHub [personal access token](https://github.com/settings/tokens) with no scopes raises GitHub's limit from 60 to 5,000 checks per hour, useful on shared networks. It stays on the device, is never shown again, and if GitHub rejects it Settings says so and Twinstall carries on without it.
 - **Notifications:** opens Android's notification settings for Twinstall.
 

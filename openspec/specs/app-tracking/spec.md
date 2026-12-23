@@ -33,7 +33,7 @@ For an app with a valid record, Twinstall SHALL offer an update only when the ne
 - **THEN** the app has no update
 
 ### Requirement: Lenient comparison for other installs
-For an installed app without a valid record, Twinstall SHALL compare its version name (after the entry's `versionNamePattern`, when present) with the latest release of the default channel: prefix before the first digit dropped, numeric parts compared in order (missing parts are 0), prerelease markers ranked alpha < beta < rc < release, other suffixes ignored. An update SHALL be offered only when the latest version is greater.
+For an installed app without a valid record, Twinstall SHALL compare its version name (after the entry's `versionNamePattern`, when present) with the latest release of the default channel: prefix before the first digit dropped, numeric parts compared in order (missing parts are 0), prerelease markers ranked nightly < alpha < beta < rc < release, other suffixes ignored. An update SHALL be offered only when the latest version is greater.
 
 #### Scenario: Quirky suffix from another installer
 - **WHEN** Azahar installed by Obtainium reports `2127.1-vanilla` and the latest tag is `2127.1`
@@ -46,6 +46,10 @@ For an installed app without a valid record, Twinstall SHALL compare its version
 #### Scenario: Prerelease ordering
 - **WHEN** an app reports `0.1.5-beta13` and the latest tag is `android-0.1.5-beta14`
 - **THEN** the app has an update, and `0.1.5-rc1` installed against `0.1.5-beta14` has none
+
+#### Scenario: Nightly before its release
+- **WHEN** an app reports `1.1.3-nightly.9` and the latest version is `1.1.3`
+- **THEN** the app has an update, and `1.1.3-nightly.9` against `1.1.3-nightly.7` has none
 
 ### Requirement: Skip this version
 From the More options menu, the user SHALL be able to skip an app's latest release. A skipped release SHALL not count as an update: no update mark, not in the Installed tab's count or its updates-first order, and A SHALL offer Open. A later release (any other tag) SHALL be offered again. The menu SHALL offer to undo the skip ("Offer <tag> again") while that release is the latest. Skips SHALL persist across restarts and SHALL be forgotten when the app is uninstalled.

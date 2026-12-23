@@ -31,6 +31,16 @@ class UpdateDetectionTest {
     }
 
     @Test
+    fun nightliesRankBelowAlphaAndByNumber() {
+        older("1.1.3-nightly.9", "1.1.3")
+        older("1.1.3-nightly.7", "1.1.3-nightly.9")
+        older("1.1.3-nightly.9", "v1.1.3")
+        older("1.1.3-nightly.9", "1.1.3-alpha1")
+        older("v1.1.2", "1.1.3-nightly.4")
+        assertTrue(compareVersions("1.1.3-nightly.4", "v1.1.2") > 0)
+    }
+
+    @Test
     fun versionNamePattern() {
         assertEquals("42", applyVersionNamePattern("build-42-release", "^build-(\\d+)"))
         assertEquals("1.0", applyVersionNamePattern("1.0", "^build-(\\d+)")) // no match: unchanged

@@ -82,6 +82,13 @@ sealed interface AppSource {
         val repo: String,
         val assetPattern: String,
         val includePrerelease: Boolean,
+        /**
+         * Read the version from the asset name (group 1 of [assetPattern]) instead of the tag, and
+         * take the highest version among matching releases. Only Twinstall's own source sets it
+         * (its rolling `nightly` tag says nothing about the version); never read from a catalog.
+         */
+        @kotlinx.serialization.Transient
+        val versionFromAsset: Boolean = false,
     ) : AppSource
 
     /**

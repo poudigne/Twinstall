@@ -56,6 +56,7 @@ import io.github.poudigne.twinstall.ui.browse.awaitFocus
 /** What the Settings screen shows (app-settings spec). The token itself is never part of it. */
 data class SettingsUiState(
     val interval: UpdateInterval = UpdateInterval.H24,
+    val channel: UpdateChannel = UpdateChannel.STABLE,
     val tokenSet: Boolean = false,
     val tokenRejected: Boolean = false,
     val notificationsEnabled: Boolean = true,
@@ -64,6 +65,9 @@ data class SettingsUiState(
 /** What the Start menu, Settings and About can ask for; implemented by MainActivity (and fakes in tests). */
 interface SettingsActions {
     fun cycleInterval()
+
+    /** Switches Twinstall's update channel, Stable or Nightly. */
+    fun cycleChannel()
     fun saveToken(token: String?)
     fun openNotificationSettings()
 
@@ -163,6 +167,12 @@ fun SettingsDialog(state: SettingsUiState, actions: SettingsActions, onDismiss: 
                     modifier = Modifier.focusRequester(first),
                 )
                 SettingRow(
+                    label = stringResource(R.string.settings_channel),
+                    value = stringResource(if (state.channel == UpdateChannel.NIGHTLY) R.string.settings_channel_nightly else R.string.settings_channel_stable),
+                    onClick = actions::cycleChannel,
+                    tag = "setting-channel",
+                )
+                SettingRow(
                     label = stringResource(R.string.settings_token),
                     value = stringResource(
                         when {
@@ -226,6 +236,9 @@ fun AboutDialog(state: SelfUpdateState, actions: SettingsActions, onDismiss: () 
             Column(Modifier.closeOnB(onDismiss), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.about_version, state.versionName), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(selfUpdateStatus(state), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("about-status"))
+                if (state.onNightlyWhileStable) {
+                    Text(stringResource(R.string.about_nightly_on_stable), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("about-nightly-on-stable"))
+                }
                 when (state.action) {
                     PrimaryAction.UPDATE -> AboutButton(
                         stringResource(R.string.about_update, state.latestVersion.orEmpty()),

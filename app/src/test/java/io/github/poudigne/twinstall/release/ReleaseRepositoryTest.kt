@@ -45,6 +45,15 @@ class ReleaseRepositoryTest {
     }
 
     @Test
+    fun aResultForAnotherSourceIsNotReused() = runTest {
+        repository.resolve(gbaduo)
+        val otherSource = gbaduo.copy(source = AppSource.GitHub("khumam/gba-duo", "^other\\.apk$", includePrerelease = true))
+        repository.resolve(otherSource)
+        repository.resolve(otherSource)
+        assertEquals(listOf(gbaduo.source, otherSource.source), calls)
+    }
+
+    @Test
     fun forceBypassesTheCache() = runTest {
         repository.resolve(gbaduo)
         repository.resolve(gbaduo, force = true)

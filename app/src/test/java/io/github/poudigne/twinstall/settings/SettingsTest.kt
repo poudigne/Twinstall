@@ -41,6 +41,15 @@ class SettingsTest {
     }
 
     @Test
+    fun channelDefaultsToStableAndPersists() {
+        val settings = Settings(context)
+        assertEquals(UpdateChannel.STABLE, settings.updateChannel.value)
+        settings.setUpdateChannel(UpdateChannel.STABLE.next())
+        assertEquals(UpdateChannel.NIGHTLY, Settings(context).updateChannel.value)
+        assertEquals(UpdateChannel.STABLE, UpdateChannel.NIGHTLY.next())
+    }
+
+    @Test
     fun intervalsCycle() {
         assertEquals(listOf(UpdateInterval.H6, UpdateInterval.H12, UpdateInterval.H24, UpdateInterval.OFF), UpdateInterval.entries.map { it.next() })
     }

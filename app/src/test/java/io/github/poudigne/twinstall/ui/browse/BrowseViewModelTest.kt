@@ -242,6 +242,28 @@ class BrowseViewModelTest {
     }
 
     @Test
+    fun aChannelChangeLooksTwinstallUpAgainOnTheNewChannel() {
+        val sources = mutableListOf<AppSource.GitHub>()
+        val releases = ReleaseRepository({ src ->
+            sources += src as AppSource.GitHub
+            ResolveResult.Success(Resolution(if (src.includePrerelease) "1.1.3-nightly.4" else "v1.1.2", "u"))
+        })
+        val channel = kotlinx.coroutines.flow.MutableStateFlow(io.github.poudigne.twinstall.settings.UpdateChannel.STABLE)
+        val vm = BrowseViewModel(source, releases, resolveDelayMs = 0, selfChannel = channel) {}
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val self = { sources.filter { it.repo == "poudigne/Twinstall" } }
+        assertEquals(listOf(false), self().map { it.includePrerelease })
+        assertEquals("v1.1.2", vm.uiState.value.selfUpdate.latestVersion)
+
+        channel.value = io.github.poudigne.twinstall.settings.UpdateChannel.NIGHTLY
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+        assertEquals(listOf(false, true), self().map { it.includePrerelease })
+        assertEquals("1.1.3-nightly.4", vm.uiState.value.selfUpdate.latestVersion)
+        assertEquals(io.github.poudigne.twinstall.settings.UpdateChannel.NIGHTLY, vm.uiState.value.selfUpdate.channel)
+    }
+
+    @Test
     fun brokenEntriesAreHiddenUnlessInstalled() {
         val broken = io.github.poudigne.twinstall.catalog.Compatibility(io.github.poudigne.twinstall.catalog.CompatibilityStatus.BROKEN, "v1", "Crashes.")
         val withBroken = catalog.copy(

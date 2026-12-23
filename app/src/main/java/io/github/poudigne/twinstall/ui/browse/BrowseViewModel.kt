@@ -21,6 +21,7 @@ import io.github.poudigne.twinstall.release.ResolveResult
 import io.github.poudigne.twinstall.tracking.TrackedInstall
 import io.github.poudigne.twinstall.selfupdate.SelfUpdate
 import io.github.poudigne.twinstall.selfupdate.SelfUpdateState
+import io.github.poudigne.twinstall.settings.UpdateChannel
 import io.github.poudigne.twinstall.selfupdate.withoutSelf
 import io.github.poudigne.twinstall.tracking.SkippedUpdates
 import io.github.poudigne.twinstall.tracking.TrackedInstalls
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -63,16 +65,19 @@ data class BrowseUiState(
     val skipped: Map<String, String> = emptyMap(),
     /** About's "Check for updates": running, and when it last finished (self-update spec). */
     val selfCheck: SelfCheck = SelfCheck(),
+    /** Twinstall's update channel (self-update spec). */
+    val selfChannel: UpdateChannel = UpdateChannel.STABLE,
 ) {
     val selectedRelease: ReleaseInfo? get() = selectedApp?.let { releases[it.id] }
 
     /** Twinstall's own update status, for About and the Start legend (self-update spec). */
     val selfUpdate: SelfUpdateState
         get() = SelfUpdateState(
-            release = releases[SelfUpdate.app.id],
-            download = downloads[SelfUpdate.app.id],
+            release = releases[SelfUpdate.ID],
+            download = downloads[SelfUpdate.ID],
             checking = selfCheck.checking,
             checkedAt = selfCheck.checkedAt,
+            channel = selfChannel,
         )
 
     /** What A does for [app] right now. A skipped update leaves Open. */
@@ -129,6 +134,8 @@ class BrowseViewModel(
     private val trackedInstalls: TrackedInstalls? = null,
     private val skippedUpdates: SkippedUpdates? = null,
     downloads: StateFlow<Map<String, DownloadState>>? = installManager?.states,
+    /** Twinstall's update channel; a change looks its latest release up again (self-update spec). */
+    private val selfChannel: StateFlow<UpdateChannel> = MutableStateFlow(UpdateChannel.STABLE),
     refresh: suspend () -> Unit,
 ) : ViewModel() {
     private val category = MutableStateFlow(BrowseCategory.ALL)
@@ -179,12 +186,21 @@ class BrowseViewModel(
             val selected = resolveSelection(selectedId, visible)
             withStatus.copy(visibleApps = visible, selectedApp = visible.firstOrNull { it.id == selected })
         }.combine(selfCheck) { state, check -> state.copy(selfCheck = check) }
+            .combine(selfChannel) { state, channel -> state.copy(selfChannel = channel) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, BrowseUiState(catalogState = catalogState.value))
 
     init {
         viewModelScope.launch { refresh() }
         // Twinstall's own latest release, from its hard-coded source (self-update spec).
-        if (releaseRepository != null) viewModelScope.launch { releaseRepository.resolve(SelfUpdate.app) }
+        if (releaseRepository != null) {
+            viewModelScope.launch { releaseRepository.resolve(selfApp()) }
+            // A channel change looks up again at once, so About and the Start legend follow it.
+            viewModelScope.launch {
+                selfChannel.drop(1).collect { channel ->
+                    launch { releaseRepository.resolve(SelfUpdate.app(channel), force = true) }
+                }
+            }
+        }
         if (installedApps != null) {
             viewModelScope.launch {
                 catalogState.map { state -> state.catalog?.apps.orEmpty().map { it.packageName }.toSet() }
@@ -247,7 +263,7 @@ class BrowseViewModel(
         viewModelScope.launch {
             val started = System.nanoTime()
             try {
-                repository.resolve(SelfUpdate.app, force = true)
+                repository.resolve(selfApp(), force = true)
             } finally {
                 // Keep "Checking…" readable even when GitHub answers at once (not modified).
                 val elapsedMs = (System.nanoTime() - started) / 1_000_000
@@ -270,10 +286,12 @@ class BrowseViewModel(
         val installed = installedApps?.installed?.value.orEmpty()
         val apps = state.catalogState.catalog?.apps.orEmpty()
             .filter { it.packageName in installed && !it.isDownloadPage } + listOfNotNull(state.selectedApp)
-        (listOf(SelfUpdate.app) + apps).distinctBy { it.id }.forEach { app ->
+        (listOf(selfApp()) + apps).distinctBy { it.id }.forEach { app ->
             viewModelScope.launch { repository.resolve(app) }
         }
     }
+
+    private fun selfApp(): CatalogApp = SelfUpdate.app(selfChannel.value)
 
     /** Cancels [app]'s queued or running download. */
     fun cancel(app: CatalogApp) {
@@ -322,6 +340,7 @@ class BrowseViewModel(
                     installManager = application.installManager,
                     trackedInstalls = application.trackedInstalls,
                     skippedUpdates = application.skippedUpdates,
+                    selfChannel = application.settings.updateChannel,
                     refresh = repository::refresh,
                 )
             }
