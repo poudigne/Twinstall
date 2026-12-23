@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T00:00:00Z",
+  "updatedAt": "2026-12-23T00:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -107,6 +107,35 @@
         "type": "github",
         "repo": "iosue-iulianus/retro-ds",
         "assetPattern": "^retrods-v[0-9.]+-android\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
+      }
+    },
+    {
+      "id": "md-companion",
+      "name": "MD Companion",
+      "packageName": "app.mdcompanion.player",
+      "category": "emulator",
+      "description": "Mega Drive / Genesis emulator with second-screen panels and quality-of-life tweaks for 62 games: live maps, battle info, shop comparisons, widescreen and more. Built with the Retroid Pocket Duo in mind.",
+      "dualScreen": "native",
+      "setup": "No games are included. Supply your own legally dumped Mega Drive / Genesis ROMs (ZIP and 7z work), then choose Add games and pick your ROM folder. Unlisted games run without companion panels.",
+      "minSdk": 30,
+      "homepage": "https://github.com/MDCompanion/md-companion",
+      "icon": "https://raw.githubusercontent.com/MDCompanion/md-companion/main/apps/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "tags": [
+        "genesis",
+        "mega-drive",
+        "companion"
+      ],
+      "platforms": [
+        "genesis"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "MDCompanion/md-companion",
+        "assetPattern": "^MDCompanion-[0-9.]+-android\\.apk$",
         "includePrerelease": false
       },
       "compatibility": {
