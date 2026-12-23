@@ -257,6 +257,24 @@ class BrowseViewModel(
         }
     }
 
+    /**
+     * The GitHub token was saved or cleared: forgets failed lookups (a rate limit included) and looks
+     * up again, with the new token, the apps that need it now: Twinstall itself, the installed apps
+     * and the selected app (release-resolution spec, "Token change rechecks failed lookups").
+     * Successes stay cached, so they cost no request.
+     */
+    fun tokenChanged() {
+        val repository = releaseRepository ?: return
+        repository.forgetFailures()
+        val state = uiState.value
+        val installed = installedApps?.installed?.value.orEmpty()
+        val apps = state.catalogState.catalog?.apps.orEmpty()
+            .filter { it.packageName in installed && !it.isDownloadPage } + listOfNotNull(state.selectedApp)
+        (listOf(SelfUpdate.app) + apps).distinctBy { it.id }.forEach { app ->
+            viewModelScope.launch { repository.resolve(app) }
+        }
+    }
+
     /** Cancels [app]'s queued or running download. */
     fun cancel(app: CatalogApp) {
         installManager?.cancel(app.id)

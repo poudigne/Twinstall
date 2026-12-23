@@ -204,6 +204,44 @@ class BrowseViewModelTest {
     }
 
     @Test
+    fun aTokenChangeRetriesFailedLookupsOfInstalledAndSelectedApps() {
+        val catalog = catalog.copy(apps = catalog.apps.map { it.copy(source = AppSource.GitHub("o/${it.id}", "x", false)) })
+        val resolved = mutableListOf<String>()
+        var limited = true
+        val releases = ReleaseRepository({ src ->
+            val repo = (src as AppSource.GitHub).repo
+            resolved += repo
+            when {
+                repo == "o/azahar" -> ResolveResult.Success(Resolution("v1", "u")) // fine before the token
+                limited -> ResolveResult.Failure(io.github.poudigne.twinstall.release.ResolutionError.RateLimited(Instant.now().plusSeconds(3600)))
+                else -> ResolveResult.Success(Resolution("v2", "u"))
+            }
+        })
+        val pm = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().packageManager
+        listOf("com.example.melonds", "com.example.azahar").forEach { pkg ->
+            org.robolectric.Shadows.shadowOf(pm).installPackage(android.content.pm.PackageInfo().apply { packageName = pkg; versionName = "1"; longVersionCode = 1 })
+        }
+        val vm = BrowseViewModel(source, releases, resolveDelayMs = 0, installedApps = io.github.poudigne.twinstall.apps.InstalledApps(pm)) {}
+        source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        Thread.sleep(200) // the installed list is read on Dispatchers.IO
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        // Launch: self, the selected pokedaisy, installed melonds (limited) and azahar (fine).
+        assertEquals(setOf("poudigne/Twinstall", "o/pokedaisy", "o/melonds", "o/azahar"), resolved.toSet())
+        assertTrue(vm.uiState.value.releases["melonds"] is ReleaseInfo.Failed)
+
+        resolved.clear()
+        limited = false
+        vm.tokenChanged()
+
+        // Failed ones are asked again; azahar's success is reused; launcher (not installed, not selected) isn't looked up.
+        assertEquals(setOf("poudigne/Twinstall", "o/pokedaisy", "o/melonds"), resolved.toSet())
+        assertEquals(3, resolved.size)
+        assertEquals(ReleaseInfo.Resolved(Resolution("v2", "u")), vm.uiState.value.releases["melonds"])
+        assertEquals(ReleaseInfo.Resolved(Resolution("v2", "u")), vm.uiState.value.selectedRelease)
+    }
+
+    @Test
     fun brokenEntriesAreHiddenUnlessInstalled() {
         val broken = io.github.poudigne.twinstall.catalog.Compatibility(io.github.poudigne.twinstall.catalog.CompatibilityStatus.BROKEN, "v1", "Crashes.")
         val withBroken = catalog.copy(
