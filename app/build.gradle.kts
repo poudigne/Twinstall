@@ -10,7 +10,7 @@ plugins {
 // pushed tag is "v" + versionName.
 val versionMajor = 1
 val versionMinor = 1
-val versionPatch = 1
+val versionPatch = 2
 
 // Nightly builds (nightly.yml): -Ptwinstall.nightly=N -Ptwinstall.nightlyBase=X.Y.Z give versionName
 // "X.Y.Z-nightly.N" and S = min(N, 998), so a nightly sits above the release before it and below
