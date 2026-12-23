@@ -109,7 +109,10 @@ class MainActivity : ComponentActivity() {
             UpdateSchedule.apply(this@MainActivity, next)
         }
 
-        override fun saveToken(token: String?) = app.settings.setGithubToken(token)
+        override fun saveToken(token: String?) {
+            app.settings.setGithubToken(token)
+            viewModel.tokenChanged() // failed lookups are retried with the new token right away
+        }
 
         override fun openNotificationSettings() {
             try {

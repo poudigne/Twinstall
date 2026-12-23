@@ -67,6 +67,40 @@ class ReleaseRepositoryTest {
     }
 
     @Test
+    fun forgettingFailuresRetriesThemAndKeepsSuccesses() = runTest {
+        val azahar = TestApps.app("azahar", Category.EMULATOR)
+        repository.resolve(gbaduo) // success
+        next = ResolveResult.Failure(ResolutionError.RateLimited(clock + Duration.ofMinutes(40)))
+        repository.resolve(azahar)
+        assertEquals(2, calls.size)
+
+        repository.forgetFailures()
+        next = ResolveResult.Success(Resolution("2127.1", "u"))
+        repository.resolve(gbaduo) // still cached
+        assertEquals(2, calls.size)
+        repository.resolve(azahar) // asked again despite the reset being 40 minutes away
+        assertEquals(3, calls.size)
+        assertEquals(ReleaseInfo.Resolved(Resolution("2127.1", "u")), repository.releases.value["azahar"])
+    }
+
+    @Test
+    fun aForgottenFailurePublishesLoadingWhileResolving() = runTest {
+        val seen = mutableListOf<ReleaseInfo?>()
+        lateinit var repo: ReleaseRepository
+        repo = ReleaseRepository(
+            resolveSource = { seen += repo.releases.value["gbaduo"]; next },
+            now = { clock },
+        )
+        next = ResolveResult.Failure(ResolutionError.RateLimited(clock + Duration.ofMinutes(40)))
+        repo.resolve(gbaduo)
+        repo.forgetFailures()
+        next = ResolveResult.Success(Resolution("v1.0.6", "u"))
+        repo.resolve(gbaduo)
+        assertEquals(listOf(ReleaseInfo.Loading, ReleaseInfo.Loading), seen)
+        assertEquals(ReleaseInfo.Resolved(Resolution("v1.0.6", "u")), repo.releases.value["gbaduo"])
+    }
+
+    @Test
     fun rateLimitWaitsForTheReset() = runTest {
         next = ResolveResult.Failure(ResolutionError.RateLimited(clock + Duration.ofMinutes(20)))
         repository.resolve(gbaduo)

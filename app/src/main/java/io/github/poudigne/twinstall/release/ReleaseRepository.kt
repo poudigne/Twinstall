@@ -69,6 +69,15 @@ class ReleaseRepository(
             result
         }
 
+    /**
+     * Forgets every remembered failure, rate limited included, and keeps successes (release-resolution
+     * spec, "Token change rechecks failed lookups"). The next [resolve] of a forgotten app asks its
+     * source again and publishes [ReleaseInfo.Loading] meanwhile.
+     */
+    fun forgetFailures() {
+        entries.entries.removeIf { it.value.result is ResolveResult.Failure }
+    }
+
     private fun expiryFor(result: ResolveResult): Instant {
         val at = now()
         return when (result) {
