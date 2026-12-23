@@ -109,6 +109,11 @@ class MainActivity : ComponentActivity() {
             UpdateSchedule.apply(this@MainActivity, next)
         }
 
+        override fun cycleChannel() {
+            // The view model looks Twinstall's release up again on the new channel.
+            app.settings.setUpdateChannel(app.settings.updateChannel.value.next())
+        }
+
         override fun saveToken(token: String?) {
             app.settings.setGithubToken(token)
             viewModel.tokenChanged() // failed lookups are retried with the new token right away
@@ -122,8 +127,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        override fun updateSelf() = requestInstall(SelfUpdate.app)
-        override fun cancelSelfUpdate() = viewModel.cancel(SelfUpdate.app)
+        override fun updateSelf() = requestInstall(selfApp())
+        override fun cancelSelfUpdate() = viewModel.cancel(selfApp())
         override fun checkSelf() = viewModel.checkSelf()
     }
 
@@ -152,6 +157,7 @@ class MainActivity : ComponentActivity() {
                     menu = appMenu,
                     settings = SettingsUiState(
                         interval = app.settings.updateInterval.collectAsStateWithLifecycle().value,
+                        channel = app.settings.updateChannel.collectAsStateWithLifecycle().value,
                         tokenSet = app.settings.githubToken.collectAsStateWithLifecycle().value != null,
                         tokenRejected = app.settings.tokenRejected.collectAsStateWithLifecycle().value,
                         notificationsEnabled = notificationsEnabled,
@@ -316,9 +322,12 @@ class MainActivity : ComponentActivity() {
     /** Installs need "install unknown apps": explain and open the setting first if it's missing. */
     private fun requestInstall(app: CatalogApp) = permissionGate.request(app.id)
 
+    /** Twinstall's own source, on the chosen update channel. */
+    private fun selfApp(): CatalogApp = SelfUpdate.app(app.settings.updateChannel.value)
+
     /** A catalog app, or Twinstall's own source (self-update). */
     private fun catalogApp(appId: String): CatalogApp? =
-        if (appId == SelfUpdate.app.id) SelfUpdate.app
+        if (appId == SelfUpdate.ID) selfApp()
         else viewModel.uiState.value.catalogState.catalog?.apps?.firstOrNull { it.id == appId }
 
     private fun startInstall(app: CatalogApp) {

@@ -6,8 +6,8 @@ import io.github.poudigne.twinstall.release.Resolution
 /**
  * Compares two version strings leniently (app-tracking spec, "Lenient comparison for other
  * installs"): the prefix before the first digit is dropped (`v`, `android-`), the numeric parts
- * are compared in order (missing parts are 0), prerelease markers rank alpha < beta < rc <
- * release, and any other suffix (`-vanilla`, `P2`, build metadata) is ignored.
+ * are compared in order (missing parts are 0), prerelease markers rank nightly < alpha < beta <
+ * rc < release, and any other suffix (`-vanilla`, `P2`, build metadata) is ignored.
  * Returns a negative number when [a] is older than [b], 0 when equal, positive when newer.
  */
 fun compareVersions(a: String, b: String): Int {
@@ -26,7 +26,7 @@ fun compareVersions(a: String, b: String): Int {
 private data class ParsedVersion(val numbers: List<Long>, val prereleaseRank: Int, val prereleaseNumber: Long) {
     companion object {
         private val CORE = Regex("""\d+(\.\d+)*""")
-        private val MARKER = Regex("""(alpha|beta|rc|pre|a|b)[.\-_]?(\d*)""", RegexOption.IGNORE_CASE)
+        private val MARKER = Regex("""(nightly|alpha|beta|rc|pre|a|b)[.\-_]?(\d*)""", RegexOption.IGNORE_CASE)
         private const val RELEASE = 3
 
         fun parse(version: String): ParsedVersion {
@@ -44,6 +44,7 @@ private data class ParsedVersion(val numbers: List<Long>, val prereleaseRank: In
                 word.length > 1 || m.groupValues[2].isNotEmpty() || m.range.last == tail.lastIndex
             }
             val rank = when (marker?.groupValues?.get(1)?.lowercase()) {
+                "nightly" -> -1
                 "alpha", "a" -> 0
                 "beta", "b" -> 1
                 "rc", "pre" -> 2

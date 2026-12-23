@@ -55,7 +55,7 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
             loadCatalog = {
                 catalogRepository.refresh()
                 // Twinstall's own source is checked too, from its hard-coded source (self-update spec).
-                catalogRepository.state.value.catalog?.withSelf()
+                catalogRepository.state.value.catalog?.withSelf(settings.updateChannel.value)
             },
             // The refresh's own result, not the shared map another refresh may have replaced.
             readInstalled = { packages -> installedApps.refresh(packages).installed },

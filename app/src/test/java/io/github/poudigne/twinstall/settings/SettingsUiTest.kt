@@ -49,6 +49,10 @@ class SettingsUiTest {
             state = state.copy(interval = state.interval.next())
         }
 
+        override fun cycleChannel() {
+            state = state.copy(channel = state.channel.next())
+        }
+
         override fun saveToken(token: String?) {
             savedTokens += token
             state = state.copy(tokenSet = token != null)
@@ -113,8 +117,15 @@ class SettingsUiTest {
         pressOn("setting-interval", Key.ButtonA)
         compose.onNode(hasTestTag("setting-interval") and hasAnyDescendant(hasText("Off")), useUnmergedTree = true).assertExists()
 
-        // D-pad down twice: Notifications.
+        // D-pad down: Twinstall updates; A switches Stable → Nightly.
         pressOn("setting-interval", Key.DirectionDown)
+        compose.onNodeWithTag("setting-channel").assertIsFocused()
+        compose.onNode(hasTestTag("setting-channel") and hasAnyDescendant(hasText("Stable")), useUnmergedTree = true).assertExists()
+        pressOn("setting-channel", Key.ButtonA)
+        compose.onNode(hasTestTag("setting-channel") and hasAnyDescendant(hasText("Nightly")), useUnmergedTree = true).assertExists()
+
+        // D-pad down twice more: Notifications.
+        pressOn("setting-channel", Key.DirectionDown)
         compose.onNodeWithTag("setting-token").assertIsFocused()
         pressOn("setting-token", Key.DirectionDown)
         compose.onNodeWithTag("setting-notifications").assertIsFocused()

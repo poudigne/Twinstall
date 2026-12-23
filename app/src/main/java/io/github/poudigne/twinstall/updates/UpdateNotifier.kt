@@ -96,4 +96,4 @@ class UpdateNotifier(private val context: Context) {
  * listed among the apps), otherwise the Installed tab.
  */
 fun openTarget(found: List<FoundUpdate>): String =
-    if (found.isNotEmpty() && found.all { it.appId == SelfUpdate.app.id }) MainActivity.TAB_ABOUT else MainActivity.TAB_INSTALLED
+    if (found.isNotEmpty() && found.all { it.appId == SelfUpdate.ID }) MainActivity.TAB_ABOUT else MainActivity.TAB_INSTALLED

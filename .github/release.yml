@@ -1,0 +1,7 @@
+# Generated release notes (gh release create --generate-notes in workflows/release.yml).
+# Catalog-only pull requests are labelled "catalog" by workflows/label-catalog-prs.yml and left
+# out: the catalog is published from main on its own, not with app releases.
+changelog:
+  exclude:
+    labels:
+      - catalog

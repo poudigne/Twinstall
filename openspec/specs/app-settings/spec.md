@@ -15,9 +15,10 @@ Start SHALL open a Twinstall menu from the browser in every layout, operated wit
 
 ### Requirement: Settings
 Settings SHALL list, as focusable rows driven with the D-pad and A, and closed with B:
-- Check for updates: Off, every 6, 12 or 24 hours; A moves to the next value and the schedule follows.
-- GitHub token: shows "Not set" or "Set", never the token; A opens a dialog to enter or clear it.
-- Notifications: shows whether Twinstall may post notifications; A opens Android's notification settings for Twinstall.
+- Check for updates: Off, every 6, 12 or 24 hours; A picks the next one.
+- Twinstall updates: Stable or Nightly; A switches.
+- GitHub token: "Not set" or "Set", never the token; A opens a dialog to enter or clear it.
+- Notifications: whether Twinstall may notify; A opens Android's notification settings.
 
 Settings SHALL persist across restarts.
 
@@ -28,6 +29,10 @@ Settings SHALL persist across restarts.
 #### Scenario: Token stays hidden
 - **WHEN** the user enters a GitHub token and closes the dialog
 - **THEN** the row reads "Set" and the token is not shown anywhere
+
+#### Scenario: Change the channel
+- **WHEN** "Twinstall updates" reads "Stable" and the user presses A on it
+- **THEN** it reads "Nightly", and after a restart it still reads "Nightly"
 
 ### Requirement: Rejected token is reported
 When GitHub rejects the stored token (HTTP 401), Twinstall SHALL retry the request without it and SHALL show in Settings that the token was rejected, until the token is changed or cleared.

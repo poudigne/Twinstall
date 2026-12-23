@@ -1,6 +1,7 @@
 package io.github.poudigne.twinstall.release
 
 import io.github.poudigne.twinstall.catalog.AppSource
+import io.github.poudigne.twinstall.tracking.compareVersions
 import java.io.File
 import java.io.IOException
 import java.net.UnknownHostException
@@ -112,6 +113,7 @@ class GitHubResolver(
         /** The rule itself, separate from the network for tests. [releases] is newest first. */
         fun pickRelease(releases: JsonArray, source: AppSource.GitHub): Resolution? {
             val pattern = Regex(source.assetPattern)
+            if (source.versionFromAsset) return pickByAssetVersion(releases, source, pattern)
             for (element in releases) {
                 val release = element as? JsonObject ?: continue
                 if (release.bool("draft")) continue
@@ -120,22 +122,41 @@ class GitHubResolver(
                 val asset = assets.mapNotNull { it as? JsonObject }
                     .firstOrNull { pattern.containsMatchIn(it.string("name").orEmpty()) }
                     ?: continue
-                return Resolution(
-                    version = release.string("tag_name") ?: continue,
-                    apkUrl = asset.string("browser_download_url") ?: continue,
-                    sizeBytes = asset["size"]?.jsonPrimitive?.longOrNull,
-                    sha256 = asset.string("digest")?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")?.lowercase(),
-                    publishedAt = release.string("published_at")?.let {
-                        try {
-                            Instant.parse(it)
-                        } catch (e: DateTimeParseException) {
-                            null
-                        }
-                    },
-                )
+                return resolution(release, asset, release.string("tag_name") ?: continue) ?: continue
             }
             return null
         }
+
+        /**
+         * Every allowed release with a matching asset, versioned from the asset name; the highest
+         * version wins whatever the list order (self-update spec, "Releases per channel").
+         */
+        private fun pickByAssetVersion(releases: JsonArray, source: AppSource.GitHub, pattern: Regex): Resolution? =
+            releases.mapNotNull { element ->
+                val release = element as? JsonObject ?: return@mapNotNull null
+                if (release.bool("draft")) return@mapNotNull null
+                if (release.bool("prerelease") && !source.includePrerelease) return@mapNotNull null
+                val assets = release["assets"] as? JsonArray ?: return@mapNotNull null
+                assets.mapNotNull { it as? JsonObject }.firstNotNullOfOrNull { asset ->
+                    val match = pattern.find(asset.string("name").orEmpty()) ?: return@firstNotNullOfOrNull null
+                    val version = match.groupValues.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: match.value
+                    resolution(release, asset, version)
+                }
+            }.reduceOrNull { best, next -> if (compareVersions(next.version, best.version) > 0) next else best }
+
+        private fun resolution(release: JsonObject, asset: JsonObject, version: String): Resolution? = Resolution(
+            version = version,
+            apkUrl = asset.string("browser_download_url") ?: return null,
+            sizeBytes = asset["size"]?.jsonPrimitive?.longOrNull,
+            sha256 = asset.string("digest")?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")?.lowercase(),
+            publishedAt = release.string("published_at")?.let {
+                try {
+                    Instant.parse(it)
+                } catch (e: DateTimeParseException) {
+                    null
+                }
+            },
+        )
 
         private fun JsonObject.string(key: String): String? = (this[key] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
         private fun JsonObject.bool(key: String): Boolean = (this[key] as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull == true

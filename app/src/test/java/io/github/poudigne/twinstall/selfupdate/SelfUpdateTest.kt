@@ -43,6 +43,7 @@ import io.github.poudigne.twinstall.install.DownloadState
 import io.github.poudigne.twinstall.settings.AboutDialog
 import io.github.poudigne.twinstall.settings.SettingsActions
 import io.github.poudigne.twinstall.settings.SettingsUiState
+import io.github.poudigne.twinstall.settings.UpdateChannel
 import io.github.poudigne.twinstall.updates.FoundUpdate
 import io.github.poudigne.twinstall.updates.openTarget
 import org.junit.Assert.assertFalse
@@ -80,14 +81,14 @@ class SelfUpdateTest {
         val self = TestApps.app("twinstall", Category.TOOL, name = "Twinstall").copy(packageName = BuildConfig.APPLICATION_ID)
         val state = CatalogState(TestApps.catalog.copy(apps = TestApps.catalog.apps + self), CatalogOrigin.SAVED, CatalogSync.LIVE)
         assertEquals(TestApps.catalog.apps, state.withoutSelf().catalog!!.apps) // an old saved catalog listing it
-        assertEquals(AppSource.GitHub("poudigne/Twinstall", "^twinstall-v[0-9.]+\\.apk$", false), SelfUpdate.app.source)
+        assertEquals(AppSource.GitHub("poudigne/Twinstall", "^twinstall-v[0-9.]+\\.apk$", false), SelfUpdate.app(UpdateChannel.STABLE).source)
         // The background check covers it once, whatever the catalog says.
-        assertEquals(listOf(SelfUpdate.app), TestApps.catalog.copy(apps = listOf(self)).withSelf().apps)
+        assertEquals(listOf(SelfUpdate.app(UpdateChannel.STABLE)), TestApps.catalog.copy(apps = listOf(self)).withSelf(UpdateChannel.STABLE).apps)
     }
 
     @Test
     fun notificationOpensAboutOnlyForTwinstallAlone() {
-        val selfFound = FoundUpdate(SelfUpdate.app.id, "Twinstall", "v1.0.1")
+        val selfFound = FoundUpdate(SelfUpdate.ID, "Twinstall", "v1.0.1")
         val other = FoundUpdate("gbaduo", "GBADuo", "v1.0.6")
         assertEquals(MainActivity.TAB_ABOUT, openTarget(listOf(selfFound)))
         assertEquals(MainActivity.TAB_INSTALLED, openTarget(listOf(selfFound, other)))
@@ -105,11 +106,39 @@ class SelfUpdateTest {
     }
 
     @Test
+    fun aboutExplainsANightlyOnTheStableChannel() {
+        val settingsActions = object : SettingsActions {
+            override fun cycleInterval() = Unit
+            override fun cycleChannel() = Unit
+            override fun saveToken(token: String?) = Unit
+            override fun openNotificationSettings() = Unit
+            override fun updateSelf() = Unit
+            override fun cancelSelfUpdate() = Unit
+            override fun checkSelf() = Unit
+        }
+        // Running 1.1.3-nightly.4 on Stable while the latest release is v1.1.2: no downgrade offered.
+        var state by androidx.compose.runtime.mutableStateOf(
+            SelfUpdateState(versionName = "1.1.3-nightly.4", release = resolved("v1.1.2"), channel = UpdateChannel.STABLE),
+        )
+        compose.setContent { TwinstallTheme { AboutDialog(state, settingsActions, onDismiss = {}) } }
+        compose.onNodeWithText("Up to date.").assertExists()
+        compose.onNodeWithTag("about-update").assertDoesNotExist()
+        compose.onNodeWithText("You’re on a nightly build. Stable updates resume when a release newer than this build is out.").assertExists()
+
+        // On Nightly the line goes; a newer release is offered on either channel.
+        compose.runOnIdle { state = state.copy(channel = UpdateChannel.NIGHTLY) }
+        compose.onNodeWithTag("about-nightly-on-stable").assertDoesNotExist()
+        compose.runOnIdle { state = state.copy(release = resolved("v1.1.3")) }
+        compose.onNodeWithText("Update to v1.1.3").assertExists()
+    }
+
+    @Test
     @Config(qualifiers = "w834dp-h468dp-land")
     fun startMenuAboutWithAnUpdate() {
         val calls = mutableListOf<String>()
         val settingsActions = object : SettingsActions {
             override fun cycleInterval() = Unit
+            override fun cycleChannel() = Unit
             override fun saveToken(token: String?) = Unit
             override fun openNotificationSettings() = Unit
             override fun updateSelf() { calls += "update" }
@@ -120,7 +149,7 @@ class SelfUpdateTest {
             catalogState = CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE),
             visibleApps = TestApps.catalog.apps,
             selectedApp = TestApps.catalog.apps.first(),
-            releases = mapOf(SelfUpdate.app.id to resolved("v99.0.0")),
+            releases = mapOf(SelfUpdate.ID to resolved("v99.0.0")),
         )
         compose.setContent {
             TwinstallTheme { BrowseScreen(state, BuildConfig.VERSION_NAME, actions, settings = SettingsUiState(), settingsActions = settingsActions) }
@@ -152,6 +181,7 @@ class SelfUpdateTest {
     fun aboutUpToDate() {
         val settingsActions = object : SettingsActions {
             override fun cycleInterval() = Unit
+            override fun cycleChannel() = Unit
             override fun saveToken(token: String?) = Unit
             override fun openNotificationSettings() = Unit
             override fun updateSelf() = Unit
@@ -172,6 +202,7 @@ class SelfUpdateTest {
         var checks = 0
         val settingsActions = object : SettingsActions {
             override fun cycleInterval() = Unit
+            override fun cycleChannel() = Unit
             override fun saveToken(token: String?) = Unit
             override fun openNotificationSettings() = Unit
             override fun updateSelf() = Unit

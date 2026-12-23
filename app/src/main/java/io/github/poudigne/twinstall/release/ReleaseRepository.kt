@@ -31,7 +31,7 @@ class ReleaseRepository(
     private val successTtl: Duration = Duration.ofMinutes(30),
     private val failureTtl: Duration = Duration.ofMinutes(1),
 ) {
-    private data class Entry(val result: ResolveResult, val expiresAt: Instant)
+    private data class Entry(val result: ResolveResult, val expiresAt: Instant, val source: AppSource)
 
     private val entries = ConcurrentHashMap<String, Entry>()
     private val locks = ConcurrentHashMap<String, Mutex>()
@@ -54,11 +54,12 @@ class ReleaseRepository(
     private suspend fun resolveFromSource(app: CatalogApp, force: Boolean): ResolveResult =
         locks.getOrPut(app.id) { Mutex() }.withLock {
             val cached = entries[app.id]
-            if (!force && cached != null && now().isBefore(cached.expiresAt)) return@withLock cached.result
+            // A result for another source (Twinstall's other update channel) is never reused.
+            if (!force && cached != null && cached.source == app.source && now().isBefore(cached.expiresAt)) return@withLock cached.result
 
             if (cached == null) publish(app.id, ReleaseInfo.Loading)
             val result = resolveSource(app.source)
-            entries[app.id] = Entry(result, expiryFor(result))
+            entries[app.id] = Entry(result, expiryFor(result), app.source)
             publish(
                 app.id,
                 when (result) {

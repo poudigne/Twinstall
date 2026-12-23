@@ -5,11 +5,23 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Release version (app-release spec). versionCode = MAJOR*10000 + MINOR*100 + PATCH, so every
-// later release has a higher code. The release workflow checks the pushed tag is "v" + versionName.
+// Release version (app-release spec). versionCode = (MAJOR*10000 + MINOR*100 + PATCH) * 1000 + S,
+// S = 999 for a release, so every later release has a higher code. The release workflow checks the
+// pushed tag is "v" + versionName.
 val versionMajor = 1
 val versionMinor = 1
 val versionPatch = 1
+
+// Nightly builds (nightly.yml): -Ptwinstall.nightly=N -Ptwinstall.nightlyBase=X.Y.Z give versionName
+// "X.Y.Z-nightly.N" and S = min(N, 998), so a nightly sits above the release before it and below
+// release X.Y.Z. Without them it's a release build.
+val nightlyNumber = providers.gradleProperty("twinstall.nightly").orNull?.takeIf { it.isNotBlank() }?.toInt()
+val versionBase: List<Int> = providers.gradleProperty("twinstall.nightlyBase").orNull?.takeIf { nightlyNumber != null && it.isNotBlank() }
+    ?.split('.')?.map { it.toInt() }?.also { require(it.size == 3) { "twinstall.nightlyBase must be X.Y.Z" } }
+    ?: listOf(versionMajor, versionMinor, versionPatch)
+val appVersionCode = (versionBase[0] * 10000 + versionBase[1] * 100 + versionBase[2]) * 1000 +
+    (if (nightlyNumber != null) minOf(nightlyNumber, 998) else 999)
+val appVersionName = versionBase.joinToString(".") + (nightlyNumber?.let { "-nightly.$it" } ?: "")
 
 // Release signing from the environment (or -Ptwinstall.* Gradle properties); never committed.
 // Without all four, the release build is unsigned.
@@ -32,8 +44,8 @@ android {
         applicationId = "io.github.poudigne.twinstall"
         minSdk = 29
         targetSdk = 36
-        versionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
-        versionName = "$versionMajor.$versionMinor.$versionPatch"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         // Published catalog feed (catalog-sync spec). A copy is also bundled in the APK.
         // Local testing can point at another branch: ./gradlew assembleDebug -Ptwinstall.catalogUrl=<url>
