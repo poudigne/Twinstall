@@ -139,7 +139,8 @@
         "includePrerelease": false
       },
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "v0.70"
       }
     },
     {
@@ -262,7 +263,8 @@
         "includePrerelease": false
       },
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "0.8.1"
       }
     },
     {
