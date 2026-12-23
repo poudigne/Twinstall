@@ -233,31 +233,32 @@
       }
     },
     {
-      "id": "melonds",
-      "name": "melonDS",
-      "packageName": "me.magnum.melonds",
+      "id": "watermelonds",
+      "name": "WatermelonDS",
+      "packageName": "me.magnum.melondualds",
       "category": "emulator",
-      "description": "Android port of the melonDS Nintendo DS emulator. Can show the bottom DS screen on a second display.",
-      "dualScreen": "optional",
-      "setup": "No games are included. Supply your own legally dumped Nintendo DS ROMs. DS BIOS and firmware are optional and must be dumped from your own console.",
+      "description": "Controller-first Nintendo DS and DSi emulator built on melonDS, with layouts for dual-screen handhelds like the Retroid Pocket Duo, a Vulkan renderer, local multiplayer and RetroAchievements.",
+      "dualScreen": "native",
+      "setup": "No games are included. Supply your own legally dumped Nintendo DS ROMs and add their folder in the app. DS BIOS and firmware are optional and must be dumped from your own console.",
       "minSdk": 24,
-      "homepage": "https://github.com/rafaelvcaetano/melonDS-android",
-      "icon": "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "homepage": "https://github.com/SapphireRhodonite/WatermelonDS",
+      "icon": "https://raw.githubusercontent.com/SapphireRhodonite/WatermelonDS/Develop/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "screenshots": [
-        "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/.github/images/screenshot_mobile0.png",
-        "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/.github/images/screenshot_mobile1.png",
-        "https://raw.githubusercontent.com/rafaelvcaetano/melonDS-android/master/.github/images/screenshot_mobile2.png"
+        "https://raw.githubusercontent.com/SapphireRhodonite/WatermelonDS/Develop/.github/images/readme/library.jpg",
+        "https://raw.githubusercontent.com/SapphireRhodonite/WatermelonDS/Develop/.github/images/readme/mario-kart-ds.jpg"
       ],
       "tags": [
-        "nds"
+        "nds",
+        "dsi",
+        "melonds"
       ],
       "platforms": [
         "nds"
       ],
       "source": {
         "type": "github",
-        "repo": "rafaelvcaetano/melonDS-android",
-        "assetPattern": "^app-gitHub-prod-release\\.apk$",
+        "repo": "SapphireRhodonite/WatermelonDS",
+        "assetPattern": "^WatermelonDS-[0-9.]+\\.apk$",
         "includePrerelease": false
       },
       "compatibility": {
