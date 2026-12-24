@@ -134,6 +134,33 @@ class SelfUpdateTest {
 
     @Test
     @Config(qualifiers = "w834dp-h468dp-land")
+    fun theHeaderMarksTheVersionWhileAnUpdateIsAvailable() {
+        val newer = resolved("v99.0.0")
+        var state by androidx.compose.runtime.mutableStateOf(
+            BrowseUiState(
+                catalogState = CatalogState(TestApps.catalog, CatalogOrigin.SAVED, CatalogSync.LIVE),
+                visibleApps = TestApps.catalog.apps,
+                selectedApp = TestApps.catalog.apps.first(),
+                releases = mapOf(SelfUpdate.ID to newer),
+            ),
+        )
+        compose.setContent { TwinstallTheme { BrowseScreen(state, BuildConfig.VERSION_NAME, actions) } }
+        compose.onNodeWithTag("update-${SelfUpdate.ID}").assertExists()
+        compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
+
+        // Downloading: the mark goes (no update to start any more).
+        compose.runOnIdle { state = state.copy(downloads = mapOf(SelfUpdate.ID to DownloadState.Downloading(40))) }
+        compose.onNodeWithTag("update-${SelfUpdate.ID}").assertDoesNotExist()
+
+        // Up to date, or the lookup failed: no mark.
+        compose.runOnIdle { state = state.copy(downloads = emptyMap(), releases = mapOf(SelfUpdate.ID to resolved("v${BuildConfig.VERSION_NAME}"))) }
+        compose.onNodeWithTag("update-${SelfUpdate.ID}").assertDoesNotExist()
+        compose.runOnIdle { state = state.copy(releases = mapOf(SelfUpdate.ID to ReleaseInfo.Failed(io.github.poudigne.twinstall.release.ResolutionError.Offline))) }
+        compose.onNodeWithTag("update-${SelfUpdate.ID}").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w834dp-h468dp-land")
     fun startMenuAboutWithAnUpdate() {
         val calls = mutableListOf<String>()
         val settingsActions = object : SettingsActions {
