@@ -70,6 +70,7 @@ import io.github.poudigne.twinstall.settings.SettingsActions
 import io.github.poudigne.twinstall.settings.SettingsDialog
 import io.github.poudigne.twinstall.settings.SettingsUiState
 import io.github.poudigne.twinstall.settings.TwinstallMenuDialog
+import io.github.poudigne.twinstall.selfupdate.SelfUpdate
 import io.github.poudigne.twinstall.settings.AboutDialog
 import io.github.poudigne.twinstall.settings.StartDialog
 import io.github.poudigne.twinstall.settings.StartMenuState
@@ -494,6 +495,12 @@ private fun Header(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
         )
+        // A newer Twinstall release: the cards' update mark beside the version (self-update spec,
+        // "Update mark in the header"). An indicator only; Start → About updates.
+        if (selfUpdateAvailable) {
+            Spacer(Modifier.width(6.dp))
+            UpdateMark(SelfUpdate.ID, diameter = 16.dp)
+        }
         if (statusBesideTitle) {
             Spacer(Modifier.weight(1f))
             StatusText(status, Modifier.padding(start = 16.dp))

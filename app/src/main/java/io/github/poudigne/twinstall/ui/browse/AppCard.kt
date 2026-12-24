@@ -186,13 +186,13 @@ private fun StatusMark(appId: String, hasUpdate: Boolean, modifier: Modifier = M
  * mark, in the primary color so it stands apart from it.
  */
 @Composable
-fun UpdateMark(appId: String, modifier: Modifier = Modifier) {
+fun UpdateMark(appId: String, modifier: Modifier = Modifier, diameter: Dp = 22.dp) {
     val fill = MaterialTheme.colorScheme.primary
     val arrow = MaterialTheme.colorScheme.onPrimary
     val description = stringResource(R.string.badge_update)
     Canvas(
         modifier
-            .size(22.dp)
+            .size(diameter)
             .semantics { contentDescription = description }
             .testTag("update-$appId"),
     ) {
