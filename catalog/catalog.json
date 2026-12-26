@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T00:00:00Z",
+  "updatedAt": "2026-12-25T00:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -76,6 +76,43 @@
       },
       "compatibility": {
         "status": "playable"
+      }
+    },
+    {
+      "id": "gba-ds",
+      "name": "GBA DS",
+      "packageName": "io.github.kyannon.gbads",
+      "category": "emulator",
+      "description": "Game Boy Advance emulator (mGBA) built for dual-screen handhelds. The game plays on one screen while the other keeps the game's own map up to date as you explore, like the DS Castlevanias; 149 games have second-screen support, from Metroid and Castlevania maps to Mario Kart's race HUD. Other GBA, Game Boy and Game Boy Color games play on one screen.",
+      "dualScreen": "native",
+      "setup": "No games are included. Supply your own legally dumped GBA, Game Boy or Game Boy Color ROMs: allow All files access and put them in ROMs/gba. Romhack patches (.ips, .ups, .bps, .xdelta) can be switched on per game from the pause menu.",
+      "minSdk": 26,
+      "homepage": "https://github.com/kyannon/gba-ds",
+      "icon": "https://raw.githubusercontent.com/kyannon/gba-ds/main/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/fusion.png",
+        "https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/cotm.png",
+        "https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/mario-kart-race.png",
+        "https://raw.githubusercontent.com/kyannon/gba-ds/main/docs/sma2.png"
+      ],
+      "tags": [
+        "game-boy",
+        "gba",
+        "mgba"
+      ],
+      "platforms": [
+        "gba",
+        "gbc",
+        "gb"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "kyannon/gba-ds",
+        "assetPattern": "^gba-ds-v[0-9.]+-android\\.apk$",
+        "includePrerelease": false
+      },
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
