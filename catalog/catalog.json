@@ -112,7 +112,8 @@
         "includePrerelease": false
       },
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "v1.9.6"
       }
     },
     {
