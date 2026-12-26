@@ -5,8 +5,17 @@ import io.github.poudigne.twinstall.release.ReleaseInfo
 import io.github.poudigne.twinstall.tracking.TrackedInstall
 import io.github.poudigne.twinstall.tracking.updateAvailable
 
-/** An installed package, as Android reports it. */
-data class InstalledApp(val packageName: String, val versionName: String?, val versionCode: Long)
+/**
+ * An installed package, as Android reports it. [apkPath] is the installed APK, or null when it is
+ * installed as split APKs (app-tracking spec, "Latest release recognized by its hash").
+ */
+data class InstalledApp(
+    val packageName: String,
+    val versionName: String?,
+    val versionCode: Long,
+    val apkPath: String? = null,
+    val lastUpdateTime: Long = 0,
+)
 
 /** What A does for an app (app-install spec, "Installed state and primary action"). */
 enum class PrimaryAction {

@@ -23,23 +23,32 @@ fun newUpdates(previous: Map<String, String>, found: List<FoundUpdate>): List<Fo
     found.filter { previous[it.appId] != it.version }
 
 /**
- * Posts the "updates available" notification (update-checks spec), once per release: what was
- * notified is remembered per app, and apps that were updated or uninstalled are forgotten.
+ * What to remember after a check: the releases [found], plus what was remembered for the apps the
+ * check couldn't look up ([unresolved]), so a failed lookup doesn't announce them again later
+ * (update-checks spec, "Notify each release once"). Apps found updated, uninstalled or up to date
+ * are forgotten.
+ */
+fun rememberedAfter(previous: Map<String, String>, found: List<FoundUpdate>, unresolved: Set<String>): Map<String, String> =
+    previous.filterKeys { it in unresolved } + found.associate { it.appId to it.version }
+
+/**
+ * Posts the "updates available" notification (update-checks spec), once per release. The title
+ * counts every app with an update; the text names only the releases not notified before.
  */
 class UpdateNotifier(private val context: Context) {
     private val prefs = context.getSharedPreferences("update_notifier", Context.MODE_PRIVATE)
 
-    fun notifyNew(found: List<FoundUpdate>) {
+    fun notifyNew(found: List<FoundUpdate>, unresolved: Set<String> = emptySet()) {
         val previous = loadNotified()
         val fresh = newUpdates(previous, found)
         // Remember the current set even without permission, so allowing notifications later
         // doesn't replay old updates.
-        saveNotified(found.associate { it.appId to it.version })
+        saveNotified(rememberedAfter(previous, found, unresolved))
         if (fresh.isEmpty()) return
         if (!canNotify()) return
         createChannel()
-        // List every current update, not only the new ones, so the notification is complete.
-        val lines = found.joinToString(", ") { "${it.name} ${it.version}" }
+        // Only the new releases: the ones already announced stay in the Installed tab.
+        val lines = fresh.joinToString(", ") { "${it.name} ${it.version}" }
         val open = PendingIntent.getActivity(
             context,
             0,

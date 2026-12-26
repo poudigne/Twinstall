@@ -43,7 +43,10 @@ class InstalledApps(private val packageManager: PackageManager) {
 
     private fun lookup(packageName: String): InstalledApp? = try {
         val info = packageManager.getPackageInfo(packageName, 0)
-        InstalledApp(packageName, info.versionName, info.longVersionCode)
+        val appInfo = info.applicationInfo
+        // Split installs never match a single release asset, so they have no APK to hash.
+        val apkPath = appInfo?.sourceDir?.takeIf { appInfo.splitSourceDirs.isNullOrEmpty() }
+        InstalledApp(packageName, info.versionName, info.longVersionCode, apkPath, info.lastUpdateTime)
     } catch (e: PackageManager.NameNotFoundException) {
         null
     }
