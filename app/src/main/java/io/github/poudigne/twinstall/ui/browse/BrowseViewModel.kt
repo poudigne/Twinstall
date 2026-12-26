@@ -23,6 +23,7 @@ import io.github.poudigne.twinstall.selfupdate.SelfUpdate
 import io.github.poudigne.twinstall.selfupdate.SelfUpdateState
 import io.github.poudigne.twinstall.settings.UpdateChannel
 import io.github.poudigne.twinstall.selfupdate.withoutSelf
+import io.github.poudigne.twinstall.tracking.InstallRecognizer
 import io.github.poudigne.twinstall.tracking.SkippedUpdates
 import io.github.poudigne.twinstall.tracking.TrackedInstalls
 import io.github.poudigne.twinstall.tracking.updateAvailable
@@ -136,6 +137,8 @@ class BrowseViewModel(
     downloads: StateFlow<Map<String, DownloadState>>? = installManager?.states,
     /** Twinstall's update channel; a change looks its latest release up again (self-update spec). */
     private val selfChannel: StateFlow<UpdateChannel> = MutableStateFlow(UpdateChannel.STABLE),
+    /** Records releases installed elsewhere, recognized by their APK's SHA-256 (app-tracking spec). */
+    private val recognizer: InstallRecognizer? = null,
     refresh: suspend () -> Unit,
 ) : ViewModel() {
     private val category = MutableStateFlow(BrowseCategory.ALL)
@@ -218,6 +221,25 @@ class BrowseViewModel(
                     catalog.catalog?.apps.orEmpty().filter { it.packageName in installed && !it.isDownloadPage }
                 }.distinctUntilChanged().collect { apps ->
                     apps.forEach { app -> launch { releaseRepository.resolve(app) } }
+                }
+            }
+        }
+        if (recognizer != null) {
+            // An installed app without a valid record whose latest release publishes a SHA-256:
+            // hash its APK once and record the release when it matches (app-tracking spec, "Latest
+            // release recognized by its hash"). The records flow then updates its mark.
+            val attempted = mutableSetOf<Triple<String, Long, String>>()
+            viewModelScope.launch {
+                status.collect { status ->
+                    for (app in uiState.value.catalogState.catalog?.apps.orEmpty()) {
+                        val installed = status.installed[app.packageName] ?: continue
+                        val latest = (status.releases[app.id] as? ReleaseInfo.Resolved)?.resolution ?: continue
+                        if (latest.sha256 == null) continue
+                        val record = status.tracked[app.packageName]
+                        if (record != null && TrackedInstalls.isValid(record, installed)) continue
+                        if (!attempted.add(Triple(app.packageName, installed.versionCode, latest.version))) continue
+                        launch { recognizer.recognize(app, installed, record, latest) }
+                    }
                 }
             }
         }
@@ -341,6 +363,7 @@ class BrowseViewModel(
                     trackedInstalls = application.trackedInstalls,
                     skippedUpdates = application.skippedUpdates,
                     selfChannel = application.settings.updateChannel,
+                    recognizer = application.installRecognizer,
                     refresh = repository::refresh,
                 )
             }

@@ -17,6 +17,8 @@ import io.github.poudigne.twinstall.install.InstallQueue
 import io.github.poudigne.twinstall.install.PackageInstallerApkInstaller
 import io.github.poudigne.twinstall.install.QueueItem
 import io.github.poudigne.twinstall.selfupdate.withSelf
+import io.github.poudigne.twinstall.tracking.ApkHashes
+import io.github.poudigne.twinstall.tracking.InstallRecognizer
 import io.github.poudigne.twinstall.tracking.SkippedUpdates
 import io.github.poudigne.twinstall.tracking.TrackedInstall
 import io.github.poudigne.twinstall.tracking.TrackedInstalls
@@ -65,7 +67,13 @@ class TwinstallApplication : Application(), SingletonImageLoader.Factory {
             },
             resolve = { app -> releaseRepository.resolve(app) },
             readSkipped = { skippedUpdates.skipped.value },
+            recognize = installRecognizer::recognize,
         )
+    }
+
+    /** Recognizes releases installed outside Twinstall by their APK's SHA-256 (app-tracking spec). */
+    val installRecognizer: InstallRecognizer by lazy {
+        InstallRecognizer(ApkHashes(File(filesDir, "apk-hashes.json")), trackedInstalls::record)
     }
     val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()

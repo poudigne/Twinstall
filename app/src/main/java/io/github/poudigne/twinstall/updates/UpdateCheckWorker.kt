@@ -18,15 +18,15 @@ import java.util.concurrent.TimeUnit
 class UpdateCheckWorker internal constructor(
     context: Context,
     params: WorkerParameters,
-    private val check: suspend () -> List<FoundUpdate>,
-    private val notify: (List<FoundUpdate>) -> Unit,
+    private val check: suspend () -> CheckResult,
+    private val notify: (CheckResult) -> Unit,
 ) : CoroutineWorker(context, params) {
     @Suppress("unused") // WorkManager's default factory uses this one.
     constructor(context: Context, params: WorkerParameters) : this(
         context,
         params,
         (context.applicationContext as TwinstallApplication).updateChecker::check,
-        UpdateNotifier(context.applicationContext)::notifyNew,
+        UpdateNotifier(context.applicationContext).let { notifier -> { result: CheckResult -> notifier.notifyNew(result.found, result.unresolved) } },
     )
 
     override suspend fun doWork(): Result = try {

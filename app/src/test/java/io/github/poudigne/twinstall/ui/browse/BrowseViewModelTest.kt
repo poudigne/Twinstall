@@ -318,6 +318,51 @@ class BrowseViewModelTest {
     }
 
     @Test
+    fun theLatestReleaseInstalledElsewhereIsRecognizedAndLosesItsUpdateMark() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(context, io.github.poudigne.twinstall.tracking.TwinstallDatabase::class.java)
+            .allowMainThreadQueries().build()
+        try {
+            val dir = java.nio.file.Files.createTempDirectory("vm").toFile()
+            val apk = java.io.File(dir, "base.apk").apply { writeText("melonds v1.0") }
+            val sha = io.github.poudigne.twinstall.tracking.ApkHashes.sha256Of(apk)!!
+            val pm = context.packageManager
+            // Installed elsewhere, reporting 0.1 for release v1.0: the version comparison says "update".
+            org.robolectric.Shadows.shadowOf(pm).installPackage(
+                android.content.pm.PackageInfo().apply {
+                    packageName = "com.example.melonds"; versionName = "0.1"; longVersionCode = 3
+                    applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = "com.example.melonds"; sourceDir = apk.path }
+                },
+            )
+            val releases = ReleaseRepository({ src ->
+                if ((src as AppSource.GitHub).repo == "o/melonds") ResolveResult.Success(Resolution("v1.0", "https://x/m.apk", sha256 = sha)) else ResolveResult.Success(Resolution("v1", "u"))
+            })
+            val catalog = catalog.copy(apps = catalog.apps.map { it.copy(source = AppSource.GitHub("o/${it.id}", "x", false)) })
+            val dao = db.trackedInstalls()
+            val tracked = io.github.poudigne.twinstall.tracking.TrackedInstalls(dao, kotlinx.coroutines.MainScope())
+            val recognizer = io.github.poudigne.twinstall.tracking.InstallRecognizer(
+                io.github.poudigne.twinstall.tracking.ApkHashes(java.io.File(dir, "apk-hashes.json")),
+                tracked::record,
+            )
+            val vm = BrowseViewModel(source, releases, resolveDelayMs = 0, installedApps = io.github.poudigne.twinstall.apps.InstalledApps(pm), trackedInstalls = tracked, recognizer = recognizer) {}
+            source.value = CatalogState(catalog, CatalogOrigin.SAVED, CatalogSync.LIVE)
+            repeat(6) {
+                org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                Thread.sleep(100) // installed list, hashing and Room run off the main thread
+            }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+            val record = kotlinx.coroutines.runBlocking { dao.all() }.single()
+            assertEquals("v1.0", record.tag)
+            assertEquals(3L, record.versionCode)
+            val melonds = catalog.apps.first { it.id == "melonds" }
+            assertFalse(vm.uiState.value.hasUpdate(melonds))
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
     fun recordsSurviveAColdStartWhereResumeRefreshesFirst() {
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val db = androidx.room.Room.inMemoryDatabaseBuilder(context, io.github.poudigne.twinstall.tracking.TwinstallDatabase::class.java)

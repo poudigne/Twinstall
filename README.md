@@ -96,7 +96,7 @@ Installed catalog apps carry a small check on their card; apps with an update ca
 
 How Twinstall decides there's an update:
 - **Apps Twinstall installed:** it remembers the release it installed (channel, tag, file, date) and offers an update only when the channel's newest release is a later one. Version names don't matter, so an app that calls itself `2127.1-vanilla` is still up to date on release `2127.1`.
-- **Apps installed elsewhere** (e.g. by Obtainium): their version name is compared with the latest tag, leniently: numbers in order, alpha < beta < rc < release, other suffixes ignored. A catalog entry can add `versionNamePattern` for an app this still gets wrong.
+- **Apps installed elsewhere** (e.g. by Obtainium, or sideloaded): when the installed APK is exactly the latest release (its SHA-256 matches the one GitHub publishes for the release file), Twinstall records it as if it had installed it, so an app whose version name doesn't follow its release tags (Balatro Dual Screen reports `0.1` for `v1.0`) shows no false update. Otherwise their version name is compared with the latest tag, leniently: numbers in order, alpha < beta < rc < release, other suffixes ignored. A catalog entry can add `versionNamePattern` for an app this still gets wrong.
 
 Every app has one channel ("stable") for now; tracking is ready for more (nightly, beta) later.
 

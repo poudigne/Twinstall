@@ -47,7 +47,7 @@ class UpdateChecksTest {
             resolve = { app -> ResolveResult.Success(Resolution(if (app.id == "gbaduo") "v1.0.6" else "v1.2.0", "u")) },
         )
         // GBADuo is outdated, RetroDS is up to date, melonDS isn't installed.
-        assertEquals(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.6")), checker.check())
+        assertEquals(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.6")), checker.check().found)
     }
 
     @Test
@@ -60,7 +60,7 @@ class UpdateChecksTest {
             readTracked = { _, _ -> emptyMap() },
             resolve = { app -> resolved += app.id; ResolveResult.Success(Resolution("v9.0.0", "u")) },
         )
-        assertEquals(emptyList<FoundUpdate>(), checker.check())
+        assertEquals(emptyList<FoundUpdate>(), checker.check().found)
         assertEquals(emptyList<String>(), resolved)
     }
 
@@ -74,9 +74,44 @@ class UpdateChecksTest {
             resolve = { ResolveResult.Success(Resolution(latest, "u")) },
             readSkipped = { mapOf(gbaduo.packageName to "v1.0.6") },
         )
-        assertEquals(emptyList<FoundUpdate>(), checker.check())
+        assertEquals(emptyList<FoundUpdate>(), checker.check().found)
         latest = "v1.0.7"
-        assertEquals(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.7")), checker.check())
+        assertEquals(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.7")), checker.check().found)
+    }
+
+    @Test
+    fun aRecognizedInstallHasNoUpdateAndAFailedLookupIsReported() = runTest {
+        val recognized = mutableListOf<String>()
+        val checker = UpdateChecker(
+            loadCatalog = { TestApps.catalog.copy(apps = listOf(gbaduo, retrods)) },
+            readInstalled = { _ ->
+                mapOf(
+                    // Reports 0.1 for release v1.0, like Balatro Dual Screen.
+                    gbaduo.packageName to InstalledApp(gbaduo.packageName, "0.1", 3),
+                    retrods.packageName to InstalledApp(retrods.packageName, "1.2.0", 5),
+                )
+            },
+            readTracked = { _, _ -> emptyMap() },
+            resolve = { app -> if (app.id == "gbaduo") ResolveResult.Success(Resolution("v1.0", "u", sha256 = "ab")) else ResolveResult.Failure(io.github.poudigne.twinstall.release.ResolutionError.Offline) },
+            recognize = { app, installed, _, latest ->
+                recognized += app.id
+                io.github.poudigne.twinstall.tracking.TrackedInstall(installed.packageName, app.id, tag = latest.version, assetUrl = latest.apkUrl, versionCode = installed.versionCode, installedAt = 1)
+            },
+        )
+        val result = checker.check()
+        assertEquals(emptyList<FoundUpdate>(), result.found)
+        assertEquals(setOf("retrods"), result.unresolved)
+        assertEquals(listOf("gbaduo"), recognized)
+    }
+
+    @Test
+    fun aFailedLookupKeepsWhatWasNotified() {
+        val previous = mapOf("gbaduo" to "v1.0.7", "retrods" to "v1.2.1", "updated" to "v2")
+        // GBADuo couldn't be looked up, RetroDS is still pending, "updated" was installed since.
+        val remembered = rememberedAfter(previous, listOf(FoundUpdate("retrods", "RetroDS", "v1.2.1")), unresolved = setOf("gbaduo"))
+        assertEquals(mapOf("gbaduo" to "v1.0.7", "retrods" to "v1.2.1"), remembered)
+        // The next check finds GBADuo v1.0.7 again: not new.
+        assertEquals(emptyList<FoundUpdate>(), newUpdates(remembered, listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.7"))))
     }
 
     @Test
@@ -110,12 +145,19 @@ class UpdateChecksTest {
         assertTrue(shadowOf(manager).allNotifications.isEmpty())
         notifier.notifyNew(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.8"))) // newer release
         assertEquals("1 update available", shadowOf(shadowOf(manager).allNotifications.single()).contentTitle.toString())
+
+        // One new release among announced ones: the title counts both, the text names only the new one.
+        manager.cancelAll()
+        notifier.notifyNew(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.8"), FoundUpdate("brawl", "Brawl Recompiled", "builder-v0.5.16")))
+        val mixed = shadowOf(shadowOf(manager).allNotifications.single())
+        assertEquals("2 updates available", mixed.contentTitle.toString())
+        assertEquals("Brawl Recompiled builder-v0.5.16", mixed.contentText.toString())
     }
 
     @Test
     fun workerChecksThenNotifies() {
-        val notified = mutableListOf<List<FoundUpdate>>()
-        val found = listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.6"))
+        val notified = mutableListOf<CheckResult>()
+        val found = CheckResult(listOf(FoundUpdate("gbaduo", "GBADuo", "v1.0.6")))
         val worker = TestListenableWorkerBuilder<UpdateCheckWorker>(context)
             .setWorkerFactory(
                 object : WorkerFactory() {
