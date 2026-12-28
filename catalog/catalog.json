@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T00:00:00Z",
+  "updatedAt": "2026-12-28T00:00:00Z",
   "apps": [
     {
       "id": "pokedaisy",
@@ -303,6 +303,41 @@
       "compatibility": {
         "status": "playable",
         "testedVersion": "0.8.1"
+      }
+    },
+    {
+      "id": "ppsspp-duo",
+      "name": "PPSSPP Duo",
+      "packageName": "org.ppsspp.ppssppduo",
+      "category": "emulator",
+      "description": "PSP emulator: a fork of PPSSPP (v2.0) for dual-screen handhelds. The game stays on the main screen while the second shows quick actions, a gamepad, or a companion mod for the game you're playing: Patapon's drums, GTA: Liberty City Stories' city map, Gran Turismo telemetry, Persona 3 Portable's Analyze screen and more. Installs next to regular PPSSPP.",
+      "dualScreen": "native",
+      "setup": "No games are included. Supply your own PSP games, dumped from your own UMDs or bought digitally. Turn on Settings > General > Use second screen. The game mods were tested with specific releases (some support only the US or the European one); see the project README.",
+      "minSdk": 21,
+      "homepage": "https://github.com/mkaflowski/PPSSPP-Duo",
+      "icon": "https://raw.githubusercontent.com/mkaflowski/PPSSPP-Duo/main/docs/images/duo/logo.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mkaflowski/PPSSPP-Duo/main/docs/images/duo/map.png",
+        "https://raw.githubusercontent.com/mkaflowski/PPSSPP-Duo/main/docs/images/duo/gran_turismo.png",
+        "https://raw.githubusercontent.com/mkaflowski/PPSSPP-Duo/main/docs/images/duo/lumines.png",
+        "https://raw.githubusercontent.com/mkaflowski/PPSSPP-Duo/main/docs/images/duo/drums.png"
+      ],
+      "tags": [
+        "psp",
+        "ppsspp"
+      ],
+      "platforms": [
+        "psp"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "mkaflowski/PPSSPP-Duo",
+        "assetPattern": "^PPSSPP-Duo-v[0-9.]+-arm64\\.apk$",
+        "includePrerelease": false
+      },
+      "versionNamePattern": "^([0-9.]+)",
+      "compatibility": {
+        "status": "untested"
       }
     },
     {
