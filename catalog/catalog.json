@@ -337,7 +337,8 @@
       },
       "versionNamePattern": "^([0-9.]+)",
       "compatibility": {
-        "status": "untested"
+        "status": "playable",
+        "testedVersion": "duo-v0.14.0"
       }
     },
     {
